@@ -1,5 +1,6 @@
 from typing import List, Optional
 from openai import AzureOpenAI
+import os
 
 
 class ChatMessage:
@@ -19,7 +20,7 @@ class ChatClient:
     def __init__(self, api_key: str, model: str = "gpt-4o-mini"):
         self.api_key = api_key
         self.model = model
-        self.client = AzureOpenAI(api_version="2024-12-01-preview", azure_endpoint="https://ai-text-adventure.openai.azure.com/", api_key=api_key)
+        self.client = AzureOpenAI(api_version="2024-12-01-preview", azure_deployment=os.getenv("AZURE_OPENAI_DEPLOYMENT_NAME"), azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"), api_key=os.getenv("AZURE_OPENAI_API_KEY"))
 
     def send(self, messages: List[ChatMessage]) -> ChatMessage:
         """
