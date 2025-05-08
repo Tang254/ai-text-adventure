@@ -57,27 +57,22 @@
             "corridors": [
                 {
                     "id": "c1",
-                    "unlocked": true,
                     "description": "this is corridor c1"
                 },
                 {
                     "id": "c2",
-                    "unlocked": false,
                     "description": "this is corridor c2"
                 },
                 {
                     "id": "c3",
-                    "unlocked": false,
                     "description": "this is corridor c3"
                 },
                 {
                     "id": "c5",
-                    "unlocked": false,
                     "description": "this is corridor c5"
                 },
                 {
                     "id": "c6",
-                    "unlocked": false,
                     "description": "this is corridor c6"
                 }
             ]
