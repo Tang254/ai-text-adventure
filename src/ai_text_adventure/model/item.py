@@ -2,6 +2,7 @@ from typing import List
 
 from ai_text_adventure.model.unlockable import Unlockable
 from ai_text_adventure.model.npc import NPC
+from __main__ import combination_rules
 
 
 class Item:
@@ -25,10 +26,20 @@ class Item:
         """
         Return a new Item if these two can be merged into something else.
         """
-        pass
+        # sorted to ensure the order of keys doesn't matter
+        key = ",".join(sorted([self.id, other.id]))
+        if key in combination_rules:
+            rule = combination_rules[key]
+            return Item(
+                id=rule["id"],
+                name=rule["name"],
+                description=rule["description"]
+            )
+        return None
+
 
     def unlocks(self, unlockable: 'Unlockable') -> bool:
         """
         Return True if this item is the correct key for that Unlockable.
         """
-        return False
+        return getattr(unlockable, 'key_id', None) == self.id

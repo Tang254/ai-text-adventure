@@ -10,15 +10,20 @@ class Inventory:
 
     def add_item(self, item: Item) -> None:
         """Add an item to the inventory."""
-        pass
+        if item not in self.items:
+            self.items.append(item)
+
 
     def remove_item(self, item: Item) -> None:
         """Remove an item from the inventory."""
-        pass
+        if item in self.items:
+            self.items.remove(item)
+
 
     def has_item(self, item_id: str) -> bool:
         """Check if an item with this ID exists."""
-        pass
+        return any(item.id == item_id for item in self.items)
+        
 
     def list_items(self) -> List[Item]:
         """Return the current list of items."""

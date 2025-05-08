@@ -1,0 +1,12 @@
+{
+    "key,ring": {
+      "id": "keyring",
+      "name": "keyring",
+      "description": "A ring with a key."
+    },
+    "wood,stone": {
+      "id": "campfire",
+      "name": "campfire",
+        "description": "A small fire."
+    }
+  }
