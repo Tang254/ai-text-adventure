@@ -1,6 +1,7 @@
-from typing import List, Union
+from typing import List, Union, TYPE_CHECKING
 
 from ai_text_adventure.utils.random_utils import load_json, visualize_map
+
 
 class FloorMap:
     """
@@ -38,8 +39,9 @@ class GameMap:
         from ai_text_adventure.model.unlockable import ElevatorLink
 
         file  = load_json(map_file, write=False)
-        self.elevators = [ElevatorLink(elevator_dict["id"], elevator_dict["from_position"], elevator_dict["to_position"], elevator_dict["description"]) \
-                           for elevator_dict in file["elevators"]]
+        self.elevators = [ElevatorLink(elevator_dict["id"], elevator_dict["from_position"], \
+                                       elevator_dict["to_position"], elevator_dict["description"], elevator_dict["locked"]) \
+                                        for elevator_dict in file["elevators"]]
         
         
         ## TODO: parse characters
@@ -48,11 +50,13 @@ class GameMap:
         ## TODO: parse items
         self.items = []
 
-
         self.floors = [FloorMap(map_dict["level"], self.parse_grid(map_dict), map_dict["description"]) \
                        for map_dict in file["floors"]]
+        
+    from ai_text_adventure.model.room import Room, Corridor
+    from ai_text_adventure.model.unlockable import ElevatorLink
 
-    def parse_grid(self, map_dict: dict) -> List[List[Union['Corridor', 'Room', 'ElevatorLink']]]:
+    def parse_grid(self, map_dict: dict) -> List[List[Union[Corridor, Room, ElevatorLink]]]:
         """
         Convert the grid of unlockable IDs into a grid of unlockable objects.
         """
@@ -94,12 +98,13 @@ class GameMap:
             output_grid.append(output_row)
         return output_grid
     
-    def parse_doors(self, doors: List[dict]) -> List['Door']:
+    from ai_text_adventure.model.unlockable import Door
+
+    def parse_doors(self, doors: List[dict]) -> List[Door]:
         """
         Convert the list of door dictionaries into Door objects.
         """
         from ai_text_adventure.model.unlockable import Door
-
         output_doors = []
         for door in doors:
             door_obj = Door(
@@ -110,16 +115,9 @@ class GameMap:
             )
             output_doors.append(door_obj)
         return output_doors
-
-    def parse_characters(self, characters: List[dict]) -> List['NPC']:
-        """
-        Convert the list of character dictionaries into NPC objects.
-        """
-        from ai_text_adventure.model.npc import NPC
-
-        pass
     
-    def parse_items(self, items: List[dict]) -> List['Item']:
+    from ai_text_adventure.model.item import Item
+    def parse_items(self, items: List[dict]) -> List[Item]:
         """
         Convert the list of item dictionaries into Item objects.
         """
@@ -127,7 +125,7 @@ class GameMap:
 
         pass
     
-    def get_by_id(self, id: str) -> Union['Room', 'Corridor', 'ElevatorLink', None]:
+    def get_by_id(self, id: str) -> Union[Room, Corridor, ElevatorLink, None]:
         """
         Get a room, corridor, or elevator link by its ID.
         """
@@ -138,11 +136,19 @@ class GameMap:
                         return cell
         return None
 
-    def randomly_place_npcs(self, npc_list: List['NPC']) -> None:
+    from ai_text_adventure.model.npc import NPC
+    def parse_characters(self, characters: List[dict]) -> List[NPC]:
+        """
+        Convert the list of character dictionaries into NPC objects.
+        """
+        from ai_text_adventure.model.npc import NPC
+
+        pass
+
+    def randomly_place_npcs(self, npc_list: List[NPC]) -> None:
         """
         Scatter key & side NPCs across rooms each run for replayability.
         """
-        from ai_text_adventure.model.npc import NPC
         pass
 
 
@@ -151,16 +157,3 @@ if __name__ == "__main__":
     map = GameMap("map.json")
     print(map.floors[0])
     
-    player_position = [[0,2],1]	
-
-    item = map.floors[0].floor_grid[0][2].get_by_id("test", "npc",player_position)
-
-    map.floors[0].floor_grid[0][2].enter(player_position)
-    item = map.floors[0].floor_grid[0][2].get_by_id("test", "npc",player_position)
-    print("######")
-    player_position = [[1,2],1]	
-
-    item = map.floors[0].floor_grid[1][2].get_by_id("test", "npc",player_position)
-
-    map.floors[0].floor_grid[1][2].enter(player_position)
-    item = map.floors[0].floor_grid[1][2].get_by_id("test", "npc",player_position)

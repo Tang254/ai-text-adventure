@@ -13,7 +13,7 @@ def load_json(file: str, write: bool = False) -> dict:
         return json.load(f)
     
 
-def visualize_map(floor_grid: List[List[object]]) -> None:
+def visualize_map(floor_grid: List[List[object]]) -> str:
     """
     Visualize the map in a human-readable format.
     """
@@ -25,6 +25,8 @@ def visualize_map(floor_grid: List[List[object]]) -> None:
     door_unlocked_symbol = "🔓"
     npc_symbol = "👤"
     item_symbol = "📦"
+    door_emoji = "🚪"
+    elevator_emoji = "⇧⇩"
 
     # Fixed cell dimensions
     CELL_WIDTH = 15  # Fixed width for each cell
@@ -46,7 +48,12 @@ def visualize_map(floor_grid: List[List[object]]) -> None:
                 # Add door symbol if the cell has a door
                 if hasattr(cell, "door") and cell.door:
                     cell_content += (
-                        f" {door_unlocked_symbol}" if not cell.door.locked else f" {door_locked_symbol}"
+                        door_emoji + (door_unlocked_symbol if not cell.door.locked else door_locked_symbol)
+                    )
+
+                elif hasattr(cell, "locked"):
+                    cell_content += (
+                        elevator_emoji + (door_unlocked_symbol if not cell.locked else door_locked_symbol)
                     )
 
                 # Add NPC symbol if the cell has NPCs

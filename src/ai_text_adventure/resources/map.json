@@ -95,7 +95,7 @@
                 ],
                 "floor": 2
             },
-            "unlocked": true,
+            "locked": true,
             "description": "this is elevator 1"
         }
     ]
