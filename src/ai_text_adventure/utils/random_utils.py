@@ -4,6 +4,15 @@ from typing import List
 from wcwidth import wcswidth  # Import wcwidth to handle emoji widths
 
 from ai_text_adventure.resources import JSON_DIR
+from pathlib import Path
+
+
+# Dynamically set the project's root directory
+ROOT_DIR = Path(__file__).parent.parent.parent.parent  # /group-2
+
+def get_npc_persona_db_path():
+    """Returns the path to the npc_personas database file."""
+    return ROOT_DIR / "data_dir" / "npc_personas.json"
 
 def load_json(file: str, write: bool = False) -> dict:
     """
