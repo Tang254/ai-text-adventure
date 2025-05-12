@@ -1,14 +1,19 @@
-from typing import List
-from ai_text_adventure.ai.npc_agent import NPCAgent
-from ai_text_adventure.ai.chat_client import ChatMessage
+import json
+from typing import List, Dict, Optional, TYPE_CHECKING
 
+from ai_text_adventure.ai.chat_client import ChatClient, ChatMessage
+from ai_text_adventure.ai.persona import Persona
+from ai_text_adventure.ai.context import Context
+from ai_text_adventure.ai.function_handler import FunctionCallHandler
+from ai_text_adventure.ai.npc_agent import NPCAgent
 
 class DialogueManager:
     """
     Routes player inputs to the correct NPCAgent.
     """
     def __init__(self, agents: List[NPCAgent]):
-        self.agents = agents
+        # Build a lookup map: npc_id → agent
+        self.agents: Dict[str, NPCAgent] = {a.persona.npc_id: a for a in agents}
 
     def find_agent(self, npc_id: str) -> NPCAgent:
         """Lookup agent by its persona.npc_id."""
@@ -21,13 +26,35 @@ class DialogueManager:
         """
         Send `player_input` to the NPCAgent with `npc_id` and return its reply.
         """
-        agent = self.find_agent(npc_id)
+        agent = self.agents.get(npc_id)
+        if not agent:
+            raise KeyError(f"No NPC agent with id '{npc_id}'")
         return agent.reply(player_input)
 
-    @staticmethod
-    def load_all() -> "DialogueManager":
+    @classmethod
+    def load_all(
+            cls,
+            personas_path: str,
+            function_defs: Optional[List[Dict]] = None,
+    ) -> "DialogueManager":
         """
-        Factory to create all NPCAgents from data (e.g. persona templates & keys).
+        Factory: read persona JSON, instantiate ChatClient, Context, FunctionHandler,
+        and wire up one NPCAgent per NPC.
         """
-        # TODO: read persona definitions from data_dir/, instantiate ChatClient & Context
-        raise NotImplementedError
+        # 1) Load all system prompts
+        with open(personas_path, "r") as f:
+            persona_data = json.load(f)
+
+        # 2) Shared client and function handler
+        client = ChatClient()
+        fn_handler = FunctionCallHandler()
+        # TODO: fn_handler.register("unlock_door", unlock_door_fn) etc.
+
+        # 3) Build each NPCAgent
+        agents: List[NPCAgent] = []
+        for npc_id, prompt in persona_data.items():
+            pers = Persona(npc_id, prompt)
+            ctx = Context()
+            agents.append(NPCAgent(pers, client, ctx, fn_handler, function_defs))
+
+        return cls(agents)
