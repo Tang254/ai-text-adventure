@@ -1,0 +1,73 @@
+/* Title Animation: Flickering Horror Effect */
+@keyframes horror-flicker {
+    0% {
+        text-shadow: 0 0 5px #8B0000, 0 0 10px #480082, 0 0 15px #8B0000;
+    }
+    50% {
+        text-shadow: 0 0 10px #480082, 0 0 15px #8B0000, 0 0 20px #480082;
+    }
+    100% {
+        text-shadow: 0 0 5px #8B0000, 0 0 10px #480082, 0 0 15px #8B0000;
+    }
+}
+
+/* Button Animation: Pulsating Glow */
+@keyframes button-pulse {
+    0% {
+        box-shadow: 0 0 10px #FF4500, 0 0 20px #FF6347, 0 0 30px #FF4500;
+    }
+    50% {
+        box-shadow: 0 0 15px #FF6347, 0 0 25px #FF4500, 0 0 35px #FF6347;
+    }
+    100% {
+        box-shadow: 0 0 10px #FF4500, 0 0 20px #FF6347, 0 0 30px #FF4500;
+    }
+}
+@font-face {
+    font-family: 'MedievalSharp';
+    src: url(data:font/ttf;base64,{font_base64}) format('truetype');
+}
+
+body, p, h1, h2, h3, h4, h5, h6, ul, ol, li {
+    font-family: 'MedievalSharp';
+    font-size: 12px; /* Adjust as needed */
+    color: white; /* Adjust text color if needed */
+}
+
+/* Title Styling */
+.title {
+    font-size: 25px !important;
+    color: #8B0000 !important; /* Blood Red */
+    animation: horror-flicker 3s infinite; /* Subtle flickering effect */
+    text-shadow: 2px 2px #480082; /* Deep Purple shadow for contrast */
+}
+
+/* Subtitle Styling */
+.sub-title {
+    font-size: 18px !important;
+    color: #FF6347 !important; /* Lighter Fiery Orange */
+    animation: horror-flicker 3s infinite; /* Subtle flickering effect */
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+/* Button Styling */
+button[kind="primary"] {
+    font-family: 'MedievalSharp';
+    background-color: #2F2F2F; /* Dark Gray */
+    color: #F5F5F5; /* Pale White */
+    padding: 10px 20px;
+    border: 2px solid #FF4500; /* Fiery Orange-Red border */
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    animation: button-pulse 2s infinite; /* Pulsating glow effect */
+}
+
+/* Button Hover Effect */
+button[kind="primary"]:hover {
+    background-color: #FF4500; /* Fiery Orange-Red on hover */
+    color: #000000; /* Black text for contrast */
+    box-shadow: 0 0 20px #FF6347, 0 0 30px #FF4500, 0 0 40px #FF6347; /* Intensified glow effect */
+}

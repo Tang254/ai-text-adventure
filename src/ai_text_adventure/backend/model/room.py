@@ -29,7 +29,7 @@ class Cell:
         """
         return player_position == self.position
 
-    # from ai_text_adventure.model.item import Item
+    # from backend.model.item import Item
     # def add_items(self, items: List['Item']) -> None:
     #     """
     #     Add items to the corridor.
@@ -51,7 +51,7 @@ class Cell:
     #             return item
     #     return None
 
-    # from ai_text_adventure.model.npc import NPC
+    # from backend.model.npc import NPC
     # def add_npcs(self, npcs: List['NPC']) -> None:
     #     """
     #     Add NPCs to the corridor.
@@ -73,7 +73,7 @@ class Cell:
     #             return npc
     #     return None
 
-    # from ai_text_adventure.model.unlockable import Unlockable
+    # from backend.model.unlockable import Unlockable
 
     # def add_unlockables(self, unlockables: List['Unlockable']) -> None:
     #     """
@@ -112,7 +112,7 @@ class Room(Cell):
         self._door = None
         self._player_in_room = False
 
-    from ai_text_adventure.model.unlockable import Door
+    from backend.model.unlockable import Door
 
     @property
     def door(self) -> Door:

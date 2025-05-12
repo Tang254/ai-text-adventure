@@ -1,11 +1,12 @@
-  
+
 
 class GameState:
     """
     Holds the full game state: player, map, and current floor.
     """
-    from ai_text_adventure.model.player import Player
-    from ai_text_adventure.model.map import GameMap
+    from backend.model.player import Player
+    from backend.model.map import GameMap
+
     def __init__(self, player: Player, game_map: GameMap, current_floor: int = 0):
         self.player = player
         self.map = game_map

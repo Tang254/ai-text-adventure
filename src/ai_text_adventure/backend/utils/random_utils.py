@@ -3,12 +3,13 @@ import os
 from typing import List
 from wcwidth import wcswidth  # Import wcwidth to handle emoji widths
 
-from ai_text_adventure.resources import JSON_DIR
+from backend.resources import JSON_DIR
 from pathlib import Path
 
 
 # Dynamically set the project's root directory
 ROOT_DIR = Path(__file__).parent.parent.parent.parent  # /group-2
+
 
 def get_npc_persona_db_path():
     """Returns the path to the npc_personas database file."""
@@ -27,8 +28,8 @@ def visualize_map(floor_grid: List[List[object]]) -> str:
     """
     Visualize the map in a human-readable format.
     """
-    from ai_text_adventure.model.room import Room, Corridor
-    from ai_text_adventure.model.unlockable import ElevatorLink
+    from backend.model.room import Room, Corridor
+    from backend.model.unlockable import ElevatorLink
 
     # Symbols for visualization
     door_locked_symbol = "🔒"

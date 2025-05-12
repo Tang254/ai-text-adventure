@@ -1,9 +1,10 @@
-# src/ai_text_adventure/ai/persona.py
+# src/backend/ai/persona.py
 
 class Persona:
     """
     Defines an NPC’s system‐level instructions: backstory, core traits, behavior rules.
     """
+
     def __init__(self, npc_id: str, system_prompt: str):
         self.npc_id = npc_id
         self.system_prompt = system_prompt

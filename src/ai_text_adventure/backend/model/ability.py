@@ -1,24 +1,27 @@
-from typing import Callable,List
-from ai_text_adventure.model.bar import Bar
+from typing import Callable, List
+from backend.model.bar import Bar
+
 
 class Ability:
     """
     Base for NPC abilities (healing, poisoning, mimicry, etc.).
     """
+
     def __init__(self, name: str, description: str):
         self.name = name
         self.description = description
 
 
-### Just defined logic for the abilities, these will be used higher up in the code
-### to call the logic of the ability when needed. and add type checking to the logic
+# Just defined logic for the abilities, these will be used higher up in the code
+# to call the logic of the ability when needed. and add type checking to the logic
 class Healing(Ability):
     def __init__(self, name: str, description: str, heal_power: int):
         super().__init__(name, description)
         self.heal_power = heal_power
+
     @property
     def logic(self) -> Callable:
-        ##update: direct effect on bar
+        # update: direct effect on bar
         def heal(bar: Bar) -> None:
             bar.increase(self.heal_power)
         return heal
@@ -28,9 +31,10 @@ class Poison(Ability):
     def __init__(self, name: str, description: str, dot: int):
         super().__init__(name, description)
         self.dot = dot
+
     @property
     def logic(self) -> Callable:
-        #update: direct effect on bar
+        # update: direct effect on bar
         def poison(bar: Bar) -> None:
             bar.decrease(self.dot)
         return poison
@@ -40,6 +44,7 @@ class FacilityControl(Ability):
     def __init__(self, name: str, description: str, unlockable_ids: List[str]):
         super().__init__(name, description)
         self.unlockable_ids = unlockable_ids
+
     @property
     def logic(self) -> Callable:
         def control(id_to_unlock: str) -> int:
@@ -51,6 +56,7 @@ class Attack(Ability):
     def __init__(self, name: str, description: str, attack_power: int):
         super().__init__(name, description)
         self.attack_power = attack_power
+
     def logic(self) -> Callable:
         def attack(player_health: int) -> int:
             bar.decrease(self.attack_power)
@@ -60,8 +66,7 @@ class Attack(Ability):
 class Mimic(Ability):
     def logic(self) -> Callable:
         def mimic(new_appearance: str) -> str:
-            ## TODO: Implement the logic to change the NPC's appearance
-            ## using llm maybe ?
+            # TODO: Implement the logic to change the NPC's appearance
+            # using llm maybe ?
             return new_appearance
         return mimic
-

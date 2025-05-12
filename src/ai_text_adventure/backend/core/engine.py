@@ -1,6 +1,6 @@
-from ai_text_adventure.core.gamestate import GameState
-from ai_text_adventure.ai.dialogue_manager import DialogueManager
-from ai_text_adventure.ai.function_handler import FunctionCallHandler
+from backend.core.gamestate import GameState
+from backend.ai.dialogue_manager import DialogueManager
+from backend.ai.function_handler import FunctionCallHandler
 
 
 class GameEngine:

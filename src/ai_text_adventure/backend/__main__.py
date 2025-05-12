@@ -1,13 +1,17 @@
-# from ai_text_adventure.core.engine import GameEngine
-# from ai_text_adventure.core.gamestate import GameState
-# from ai_text_adventure.ai.dialogue_manager import DialogueManager
-# from ai_text_adventure.ai.function_handler import FunctionCallHandler
-from dotenv import load_dotenv
-from flask import Flask, request
+# from backend.core.engine import GameEngine
+# from backend.core.gamestate import GameState
+# from backend.ai.dialogue_manager import DialogueManager
+# from backend.ai.function_handler import FunctionCallHandler
+# Add the src folder to the Python path
+import sys
 import os
+from flask import Flask, request
+from dotenv import load_dotenv
+from openai import AzureOpenAI
+from backend.model.map import GameMap
+
 
 # for testubg
-from openai import AzureOpenAI
 load_dotenv()
 
 client = AzureOpenAI(api_version="2024-12-01-preview", azure_deployment=os.getenv("AZURE_OPENAI_DEPLOYMENT_NAME"),

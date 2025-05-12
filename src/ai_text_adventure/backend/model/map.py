@@ -1,6 +1,6 @@
 from typing import List, Union, TYPE_CHECKING
 
-from ai_text_adventure.utils.random_utils import load_json, visualize_map
+from backend.utils.random_utils import load_json, visualize_map
 
 
 class FloorMap:
@@ -38,7 +38,7 @@ class GameMap:
         """
         Load the map from a JSON file.
         """
-        from ai_text_adventure.model.unlockable import ElevatorLink
+        from backend.model.unlockable import ElevatorLink
 
         file = load_json(map_file, write=False)
         self.elevators = [ElevatorLink(elevator_dict["id"], elevator_dict["from_position"],
@@ -54,14 +54,14 @@ class GameMap:
         self.floors = [FloorMap(map_dict["level"], self.parse_grid(map_dict), map_dict["description"])
                        for map_dict in file["floors"]]
 
-    from ai_text_adventure.model.room import Room, Corridor
-    from ai_text_adventure.model.unlockable import ElevatorLink
+    from backend.model.room import Room, Corridor
+    from backend.model.unlockable import ElevatorLink
 
     def parse_grid(self, map_dict: dict) -> List[List[Union[Corridor, Room, ElevatorLink]]]:
         """
         Convert the grid of unlockable IDs into a grid of unlockable objects.
         """
-        from ai_text_adventure.model.room import Room, Corridor
+        from backend.model.room import Room, Corridor
 
         grid, floor = map_dict["grid"], map_dict["level"]
         corridors, rooms, doors = map_dict["corridors"], map_dict["rooms"], self.parse_doors(
@@ -108,13 +108,13 @@ class GameMap:
             output_grid.append(output_row)
         return output_grid
 
-    from ai_text_adventure.model.unlockable import Door
+    from backend.model.unlockable import Door
 
     def parse_doors(self, doors: List[dict]) -> List[Door]:
         """
         Convert the list of door dictionaries into Door objects.
         """
-        from ai_text_adventure.model.unlockable import Door
+        from backend.model.unlockable import Door
         output_doors = []
         for door in doors:
             door_obj = Door(
@@ -126,13 +126,13 @@ class GameMap:
             output_doors.append(door_obj)
         return output_doors
 
-    from ai_text_adventure.model.item import Item
+    from backend.model.item import Item
 
     def parse_items(self, items: List[dict]) -> List[Item]:
         """
         Convert the list of item dictionaries into Item objects.
         """
-        from ai_text_adventure.model.item import Item
+        from backend.model.item import Item
 
         pass
 
@@ -147,13 +147,13 @@ class GameMap:
                         return cell
         return None
 
-    from ai_text_adventure.model.npc import NPC
+    from backend.model.npc import NPC
 
     def parse_characters(self, characters: List[dict]) -> List[NPC]:
         """
         Convert the list of character dictionaries into NPC objects.
         """
-        from ai_text_adventure.model.npc import NPC
+        from backend.model.npc import NPC
 
         pass
 

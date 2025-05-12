@@ -1,19 +1,22 @@
 import json
 from typing import List, Dict, Optional, TYPE_CHECKING
 
-from ai_text_adventure.ai.chat_client import ChatClient, ChatMessage
-from ai_text_adventure.ai.persona import Persona
-from ai_text_adventure.ai.context import Context
-from ai_text_adventure.ai.function_handler import FunctionCallHandler
-from ai_text_adventure.ai.npc_agent import NPCAgent
+from backend.ai.chat_client import ChatClient, ChatMessage
+from backend.ai.persona import Persona
+from backend.ai.context import Context
+from backend.ai.function_handler import FunctionCallHandler
+from backend.ai.npc_agent import NPCAgent
+
 
 class DialogueManager:
     """
     Routes player inputs to the correct NPCAgent.
     """
+
     def __init__(self, agents: List[NPCAgent]):
         # Build a lookup map: npc_id → agent
-        self.agents: Dict[str, NPCAgent] = {a.persona.npc_id: a for a in agents}
+        self.agents: Dict[str, NPCAgent] = {
+            a.persona.npc_id: a for a in agents}
 
     def find_agent(self, npc_id: str) -> NPCAgent:
         """Lookup agent by its persona.npc_id."""
@@ -55,6 +58,7 @@ class DialogueManager:
         for npc_id, prompt in persona_data.items():
             pers = Persona(npc_id, prompt)
             ctx = Context()
-            agents.append(NPCAgent(pers, client, ctx, fn_handler, function_defs))
+            agents.append(NPCAgent(pers, client, ctx,
+                          fn_handler, function_defs))
 
         return cls(agents)

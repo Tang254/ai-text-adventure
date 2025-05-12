@@ -1,11 +1,13 @@
 from typing import List, Dict, TYPE_CHECKING
 
-from ai_text_adventure.ai.chat_client import ChatMessage
+from backend.ai.chat_client import ChatMessage
+
 
 class Context:
     """
     Maintains short‐term chat history and an optional long‐term summary.
     """
+
     def __init__(self, long_term_summary: str = ""):
         self.short_term_history: List[ChatMessage] = []
         self.long_term_summary = long_term_summary

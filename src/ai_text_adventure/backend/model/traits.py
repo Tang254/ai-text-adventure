@@ -38,11 +38,10 @@ def load_character_traits(traits_data: List[dict]) -> List[CharacterTrait]:
 
 
 if __name__ == "__main__":
-    from ai_text_adventure.utils.random_utils import load_json
+    from backend.utils.random_utils import load_json
 
     traits_raw = load_json("trait.json")
     character_traits = load_character_traits(traits_raw)
 
     for character_trait in character_traits:
         print(character_trait)
- 

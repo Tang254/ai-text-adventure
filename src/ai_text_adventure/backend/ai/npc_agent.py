@@ -1,15 +1,16 @@
 from typing import List, Dict, Optional, TYPE_CHECKING
 
-from ai_text_adventure.ai.chat_client import ChatClient, ChatMessage
-from ai_text_adventure.ai.persona import Persona
-from ai_text_adventure.ai.context import Context
-from ai_text_adventure.ai.function_handler import FunctionCallHandler
+from backend.ai.chat_client import ChatClient, ChatMessage
+from backend.ai.persona import Persona
+from backend.ai.context import Context
+from backend.ai.function_handler import FunctionCallHandler
 
 
 class NPCAgent:
     """
     A self‐contained chat agent for one NPC.
     """
+
     def __init__(
         self,
         persona: Persona,
@@ -39,10 +40,12 @@ class NPCAgent:
         # 2) Build the message list
         messages: List[ChatMessage] = []
         # a) system prompt
-        messages.append(ChatMessage(role="system", content=self.persona.system_prompt))
+        messages.append(ChatMessage(
+            role="system", content=self.persona.system_prompt))
         # b) long-term summary
         if self.context.long_term_summary:
-            messages.append(ChatMessage(role="system", content=f"SUMMARY: {self.context.long_term_summary}"))
+            messages.append(ChatMessage(
+                role="system", content=f"SUMMARY: {self.context.long_term_summary}"))
         # c) short-term history
         messages.extend(self.context.get_recent())
         # d) the new user message again for clarity

@@ -1,11 +1,13 @@
 from typing import Callable, Dict
-from ai_text_adventure.ai.chat_client import ChatMessage
+from backend.ai.chat_client import ChatMessage
+
 
 class FunctionCallHandler:
     """
     Receives any function_call requests from the LLM and dispatches to
     hard‐coded game logic functions that mutate GameState.
     """
+
     def __init__(self):
         self.registry: Dict[str, Callable] = {}
 

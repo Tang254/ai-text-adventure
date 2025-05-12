@@ -1,9 +1,11 @@
-from pathlib import Path # Importiert Path aus pathlib, um mit Dateipfaden plattformübergreifend zu arbeiten.
+# Importiert Path aus pathlib, um mit Dateipfaden plattformübergreifend zu arbeiten.
+from pathlib import Path
 import json
 
 # A global dictionary that stores all valid item combinations.
 # Keys are sorted tuples of ingredient IDs, and values are result item data.
 combination_rules = {}
+
 
 def load_combinations(filename):
     """
@@ -19,6 +21,7 @@ def load_combinations(filename):
         for entry in raw_data
     }
 
+
 # Load the combination rules "combinations.json"
 combination_rules = load_combinations("combinations.json")
 
@@ -28,6 +31,7 @@ class Item:
     Represents an item that can exist in the world, held by rooms or NPCs.
     Items may be combined or used as keys.
     """
+
     def __init__(
         self,
         id: str,
@@ -65,14 +69,12 @@ class Item:
             description=d["description"],
             movable=d.get("movable", True)
         )
-    
 
     def __repr__(self):
         """
         Returns a string representation of the item for debugging purposes.
         """
         return f"Item(id={self.id}, name={self.name}, description={self.description})"
-
 
     def combine_with(self, other_item):
         """
@@ -93,12 +95,10 @@ class Item:
         else:
             return None
 
+    from backend.model.unlockable import Unlockable
 
-
-    from ai_text_adventure.model.unlockable import Unlockable
     def unlocks(self, unlockable: 'Unlockable') -> bool:
         """
         Return True if this item is the correct key for that Unlockable.
         """
         return getattr(unlockable, 'key_id', None) == self.id
-    
