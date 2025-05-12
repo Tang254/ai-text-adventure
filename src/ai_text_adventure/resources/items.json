@@ -1,0 +1,26 @@
+[
+  {
+    "id": "key",
+    "name": "Key",
+    "description": "A small rusty key.",
+    "movable": true
+  },
+  {
+    "id": "ring",
+    "name": "Ring",
+    "description": "A golden ring.",
+    "movable": true
+  },
+  {
+    "id": "wood",
+    "name": "Wood",
+    "description": "A piece of dry wood.",
+    "movable": true
+  },
+  {
+    "id": "stone",
+    "name": "Stone",
+    "description": "A small stone.",
+    "movable": true
+  }
+]
