@@ -1,4 +1,4 @@
-import json 
+import json
 import os
 from typing import List
 from wcwidth import wcswidth  # Import wcwidth to handle emoji widths
@@ -14,13 +14,14 @@ def get_npc_persona_db_path():
     """Returns the path to the npc_personas database file."""
     return ROOT_DIR / "data_dir" / "npc_personas.json"
 
+
 def load_json(file: str, write: bool = False) -> dict:
     """
     Load a JSON file and return its content as a dictionary.
     """
-    with open(os.path.join(JSON_DIR, file), "r+" if write else "r" , encoding="utf-8") as f:
+    with open(os.path.join(JSON_DIR, file), "r+" if write else "r", encoding="utf-8") as f:
         return json.load(f)
-    
+
 
 def visualize_map(floor_grid: List[List[object]]) -> str:
     """
@@ -57,12 +58,14 @@ def visualize_map(floor_grid: List[List[object]]) -> str:
                 # Add door symbol if the cell has a door
                 if hasattr(cell, "door") and cell.door:
                     cell_content += (
-                        door_emoji + (door_unlocked_symbol if not cell.door.locked else door_locked_symbol)
+                        door_emoji +
+                        (door_unlocked_symbol if not cell.door.locked else door_locked_symbol)
                     )
 
                 elif hasattr(cell, "locked"):
                     cell_content += (
-                        elevator_emoji + (door_unlocked_symbol if not cell.locked else door_locked_symbol)
+                        elevator_emoji +
+                        (door_unlocked_symbol if not cell.locked else door_locked_symbol)
                     )
 
                 # Add NPC symbol if the cell has NPCs
@@ -83,7 +86,8 @@ def visualize_map(floor_grid: List[List[object]]) -> str:
                 ] * (CELL_HEIGHT - 1)
             else:
                 # For empty cells
-                cell_lines = ["Empty".center(CELL_WIDTH)] + [" " * CELL_WIDTH] * (CELL_HEIGHT - 1)
+                cell_lines = ["Empty".center(
+                    CELL_WIDTH)] + [" " * CELL_WIDTH] * (CELL_HEIGHT - 1)
 
             # Add the cell's lines to the row
             for line_idx in range(CELL_HEIGHT):

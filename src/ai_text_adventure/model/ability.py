@@ -1,4 +1,5 @@
 from typing import Callable,List
+from ai_text_adventure.model.bar import Bar
 
 class Ability:
     """
@@ -17,8 +18,9 @@ class Healing(Ability):
         self.heal_power = heal_power
     @property
     def logic(self) -> Callable:
-        def heal(player_health: int) -> int:
-            return min(player_health + self.heal_power, 100)
+        ##update: direct effect on bar
+        def heal(bar: Bar) -> None:
+            bar.increase(self.heal_power)
         return heal
 
 
@@ -28,8 +30,9 @@ class Poison(Ability):
         self.dot = dot
     @property
     def logic(self) -> Callable:
-        def poison(player_health: int) -> int:
-            return max(player_health - self.dot, 0)
+        #update: direct effect on bar
+        def poison(bar: Bar) -> None:
+            bar.decrease(self.dot)
         return poison
 
 
@@ -50,7 +53,7 @@ class Attack(Ability):
         self.attack_power = attack_power
     def logic(self) -> Callable:
         def attack(player_health: int) -> int:
-            return max(player_health - self.attack_power, 0)
+            bar.decrease(self.attack_power)
         return attack
 
 
@@ -61,3 +64,4 @@ class Mimic(Ability):
             ## using llm maybe ?
             return new_appearance
         return mimic
+
