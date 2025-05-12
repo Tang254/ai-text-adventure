@@ -85,4 +85,3 @@ def visualize_map(floor_grid: List[List[object]]) -> str:
             output.append("|" + "|".join(line) + "|")
         output.append(border)  # Add in-between row separator
     return "\n".join(output)  # Join all lines into a single string
-
