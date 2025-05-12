@@ -1,4 +1,3 @@
-from __future__ import annotations # For postponed evaluation of annotations to prevent circular imports
 import json
 from typing import List, Dict, Optional, TYPE_CHECKING
 
@@ -7,13 +6,6 @@ from ai_text_adventure.ai.persona import Persona
 from ai_text_adventure.ai.context import Context
 from ai_text_adventure.ai.function_handler import FunctionCallHandler
 from ai_text_adventure.ai.npc_agent import NPCAgent
-
-if TYPE_CHECKING:
-    from ai_text_adventure.ai.npc_agent import NPCAgent
-    from ai_text_adventure.ai.persona import Persona
-    from ai_text_adventure.ai.context import Context
-    from ai_text_adventure.ai.chat_client import ChatClient
-    from ai_text_adventure.ai.function_handler import FunctionCallHandler
 
 class DialogueManager:
     """
