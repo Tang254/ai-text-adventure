@@ -1,5 +1,4 @@
 from typing import List
-from ai_text_adventure.model.inventory import Inventory
 
 
 class Bar:
@@ -27,6 +26,8 @@ class Player:
     """
     The player: tracks health, sanity, inventory, position.
     """
+    from ai_text_adventure.model.inventory import Inventory
+
     def __init__(
         self,
         health_bar: Bar,

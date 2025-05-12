@@ -1,0 +1,102 @@
+{
+    "floors": [
+        {
+            "level": 1,
+            "grid": [
+                [
+                    "c1",
+                    "c2",
+                    "r1"
+                ],
+                [
+                    "c3",
+                    "r3",
+                    "r4"
+                ],
+                [
+                    "e1",
+                    "c5",
+                    "c6"
+                ]
+            ],
+            "description": "You are on the first floor of a mysterious building. The walls are covered in strange symbols, and the air is thick with an eerie silence. A faint light flickers in the distance, illuminating a door to the north and a staircase leading down to the basement.",
+            "doors": [
+                {
+                    "id": "d1",
+                    "room_id": "r1",
+                    "locked": false,
+                    "description": "this is door 1"
+                },
+                {
+                    "id": "d2",
+                    "room_id": "r4",
+                    "locked": true,
+                    "description": "this is door 2"
+                },
+                {
+                    "id": "d3",
+                    "room_id": "r3",
+                    "locked": false,
+                    "description": "this is door 3"
+                }
+            ],
+            "rooms": [
+                {
+                    "id": "r1",
+                    "description": "this is room r1"
+                },
+                {
+                    "id": "r4",
+                    "description": "this is room r2"
+                },
+                {
+                    "id": "r3",
+                    "description": "this is room r3"
+                }
+            ],
+            "corridors": [
+                {
+                    "id": "c1",
+                    "description": "this is corridor c1"
+                },
+                {
+                    "id": "c2",
+                    "description": "this is corridor c2"
+                },
+                {
+                    "id": "c3",
+                    "description": "this is corridor c3"
+                },
+                {
+                    "id": "c5",
+                    "description": "this is corridor c5"
+                },
+                {
+                    "id": "c6",
+                    "description": "this is corridor c6"
+                }
+            ]
+        }
+    ],
+    "elevators": [
+        {
+            "id": "e1",
+            "from_position": {
+                "coordinates": [
+                    1,
+                    2
+                ],
+                "floor": 1
+            },
+            "to_position": {
+                "coordinates": [
+                    2,
+                    3
+                ],
+                "floor": 2
+            },
+            "locked": true,
+            "description": "this is elevator 1"
+        }
+    ]
+}
