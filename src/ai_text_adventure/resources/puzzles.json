@@ -1,0 +1,57 @@
+[
+    {
+        "id": "p1",
+        "description": "Activate the elevator with the main switch.",
+        "type": "power",
+        "requirements": []
+    },
+    {
+        "id": "girl_puzzle_1",
+        "description": "Bring me something red...",
+        "type": "item_exchange",
+        "requirements": ["heart"],
+        "reward": "trust",
+        "previous_puzzle": null
+    },
+    {
+        "id": "girl_puzzle_2",
+        "description": "Bring me something warm...",
+        "type": "item_exchange",
+        "requirements": ["blood"],
+        "reward": "trust",
+        "previous_puzzle": "girl_puzzle_1"
+    },
+    {
+        "id": "girl_puzzle_3",
+        "description": "Bring me something dark...",
+        "type": "item_exchange",
+        "requirements": ["eyes"],
+        "reward": "key_card",
+        "previous_puzzle": "girl_puzzle_2"
+    },
+    {
+        "id": "doctor",
+        "description": "Convince the doctor to help you...",
+        "type": "trust",
+        "requirements": [],
+        "npc": "doctor",
+        "reward": "needle",
+        "required_trust": 80
+    },
+    {
+        "id": "password",
+        "description": "Enter the password to unlock the gate.",	
+        "type": "password",
+        "requirements": [],
+        "password": "1234ubuntu",
+        "max_time": 900
+    },
+    {
+        "id": "sanity_limit",
+        "description": "Don't lose your mind...",
+        "type": "sanity",
+        "requirements": [],
+        "min_sanity": 0
+    }
+
+]

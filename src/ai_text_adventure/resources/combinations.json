@@ -1,0 +1,18 @@
+[
+  {
+    "ingredients": ["stone", "wood"],
+    "result": {
+      "id": "campfire",
+      "name": "campfire",
+      "description": "A small fire."
+    }
+  },
+  {
+    "ingredients": ["key", "ring"],
+    "result": {
+      "id": "keyring",
+      "name": "keyring",
+      "description": "A key with a ring."
+    }
+  }
+]
