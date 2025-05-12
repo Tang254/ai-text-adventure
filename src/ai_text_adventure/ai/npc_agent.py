@@ -1,4 +1,3 @@
-from __future__ import annotations # For postponed evaluation of annotations to prevent circular imports
 from typing import List, Dict, Optional, TYPE_CHECKING
 
 from ai_text_adventure.ai.chat_client import ChatClient, ChatMessage

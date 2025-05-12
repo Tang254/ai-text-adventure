@@ -1,7 +1,5 @@
-from __future__ import annotations # For postponed evaluation of annotations to prevent circular imports
-from typing import Callable, Dict, TYPE_CHECKING
-if TYPE_CHECKING:
-    from ai_text_adventure.ai.chat_client import ChatMessage
+from typing import Callable, Dict
+from ai_text_adventure.ai.chat_client import ChatMessage
 
 class FunctionCallHandler:
     """

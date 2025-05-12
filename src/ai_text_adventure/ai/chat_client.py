@@ -1,13 +1,10 @@
-from __future__ import annotations # For postponed evaluation of annotations to prevent circular imports
 from typing import List, Optional, Dict, TYPE_CHECKING
 from openai import AzureOpenAI
 import os
 
-if TYPE_CHECKING:
-    from ai_text_adventure.ai.chat_client import ChatMessage
-
 from dotenv import load_dotenv
 load_dotenv()
+
 
 class ChatMessage:
     """
@@ -56,7 +53,7 @@ class ChatClient:
         # Take the first choice
         choice = response.choices[0]
         msg = choice.message
-        print(msg.json)
+        #print(msg.json)
         # Wrap and return
         return ChatMessage(
             role=msg.role,
