@@ -1,4 +1,4 @@
-from typing import List, Union
+from typing import List, Union, Tuple
 
 
 class Player:
@@ -15,10 +15,23 @@ class Player:
         inventory: Inventory,
         position: Tuple[Union[Tuple[int], int]]
     ):
-        self.health_bar = health_bar
-        self.sanity_bar = sanity_bar
-        self.inventory = inventory
-        self.position = position
+        self.health_bar = None
+        self.sanity_bar = None
+        self.inventory = None
+        self.position = None
+
+    @classmethod
+    def init_at_position(cls, position: Tuple[Union[Tuple[int], int]]) -> 'Player':
+        """
+        Initialize player position and inventory.
+        """
+        from backend.model.inventory import Inventory
+        from backend.model.bar import Bar
+        health_bar = Bar(name="Health", max_value=100, current=100)
+        sanity_bar = Bar(name="Sanity", max_value=100, current=100)
+        inventory = Inventory()
+        pos = position
+        return cls(health_bar, sanity_bar, inventory, pos)
 
     def update_bars(self, outcome: dict) -> None:
         """
@@ -42,4 +55,4 @@ class Player:
         pass
 
     def __str__(self):
-        return f"{self.name}: {self.health_bar} {self.sanity_bar}"
+        return f"[PLAYER] | HEALTH: {self.health_bar} | SANITY: {self.sanity_bar}"
