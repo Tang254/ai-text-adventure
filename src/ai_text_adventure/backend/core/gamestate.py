@@ -12,6 +12,24 @@ class GameState:
         self.map = game_map
         self.current_floor = current_floor
 
+    @classmethod
+    def new(cls) -> 'GameState':
+        """
+        Create a new GameState with a new Player and GameMap.
+        """
+        from backend.model.map import GameMap
+        from backend.model.player import Player
+
+        print("Creating new game state...")
+        print("Loading map...")
+        game_map = GameMap('map.json')
+        print("Loading NPCs...")
+        starting_position = game_map.random_init_player()
+        game_map.randomly_place_npcs(starting_position)
+        print("Loading player...")
+        player = Player.init_at_position(starting_position)
+        return cls(player, game_map, 1)
+
     def load_from(self, data_dir: str) -> bool:
         """
         Load GameState from JSON files under `data_dir` (maps, NPC templates).

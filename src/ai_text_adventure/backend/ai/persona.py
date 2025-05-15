@@ -5,15 +5,12 @@ class Persona:
     Defines an NPC’s system‐level instructions: backstory, core traits, behavior rules.
     """
 
-    def __init__(self, npc_id: str, system_prompt: str):
+    def __init__(self, npc_id: str, structure_description: str):
         self.npc_id = npc_id
-        self.system_prompt = system_prompt
+        self.system_prompt = self.to_prompt(structure_description)
 
-    @staticmethod
-    def load_from_json(path: str) -> dict:
+    def to_prompt(self, path: str) -> str:
         """
-        Load a mapping of npc_id → system_prompt from a JSON file.
+        Maps structure description to a system prompt.
         """
-        import json
-        with open(path, "r") as f:
-            return json.load(f)
+        return ""
