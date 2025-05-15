@@ -1,4 +1,4 @@
-from typing import List, TYPE_CHECKING, Union
+from typing import Tuple, List, TYPE_CHECKING, Union
 
 
 class Cell:
@@ -6,7 +6,7 @@ class Cell:
     def __init__(
         self,
         id: str,
-        position: List[Union[List[int], int]],
+        position: Tuple[Union[Tuple[int], int]],
         description: str,
     ):
         self.id = id
@@ -17,12 +17,12 @@ class Cell:
         self._npcs = []
         self._unlockables = []
 
-    def accessible_from_position(self, player_position: List[Union[List[int], int]]) -> bool:
+    def accessible_from_position(self, player_position: Tuple[Union[Tuple[int], int]]) -> bool:
         """
         Check if the player can access this room from their current position.
 
         Args:
-            player_position (List[Union[List[int], int]]): The position of the player in the floor, floor number.
+            player_position (Tuple[Union[Tuple[int], int]]): The position of the player in the floor, floor number.
 
         Returns:
             bool: True if the player can access the room, else False.
@@ -30,13 +30,14 @@ class Cell:
         return player_position == self.position
 
     # from backend.model.item import Item
-    # def add_items(self, items: List['Item']) -> None:
+
+    # def add_items(self, items: List[Item]) -> None:
     #     """
     #     Add items to the corridor.
     #     """
     #     self._items.extend(items)
 
-    # def get_item_by_id(self, item_id: str) -> Union['Item', None]:
+    # def get_item_by_id(self, item_id: str) -> Union[Item, None]:
     #     """
     #     Get an item by its ID.
 
@@ -51,27 +52,37 @@ class Cell:
     #             return item
     #     return None
 
-    # from backend.model.npc import NPC
-    # def add_npcs(self, npcs: List['NPC']) -> None:
-    #     """
-    #     Add NPCs to the corridor.
-    #     """
-    #     self._npcs.extend(npcs)
+    from backend.model.npc import NPC
 
-    # def get_npc_by_id(self, npc_id: str) -> Union['NPC', None]:
-    #     """
-    #     Get an npc by its ID.
+    def add_npcs(self, npcs: List[NPC]) -> None:
+        """
+        Add NPCs to the corridor.
+        """
+        self._npcs.extend(npcs)
 
-    #     Args:
-    #         npc_id (str): The ID of the npc to search for.
+    def get_npc_by_id(self, npc_id: str) -> Union[NPC, None]:
+        """
+        Get an npc by its ID.
 
-    #     Returns:
-    #         Union['NPC', None]: The npc if found, otherwise None.
-    #     """
-    #     for npc in self._npcs:
-    #         if npc.id == npc_id:
-    #             return npc
-    #     return None
+        Args:
+            npc_id (str): The ID of the npc to search for.
+
+        Returns:
+            Union['NPC', None]: The npc if found, otherwise None.
+        """
+        for npc in self._npcs:
+            if npc.id == npc_id:
+                return npc
+        return None
+
+    def get_npcs(self) -> List[NPC]:
+        """
+        Get all NPCs in the corridor.
+
+        Returns:
+            List[NPC]: A list of NPCs in the corridor.
+        """
+        return self._npcs
 
     # from backend.model.unlockable import Unlockable
 
@@ -105,7 +116,7 @@ class Room(Cell):
     def __init__(
         self,
         id: str,
-        position: List[Union[List[int], int]],
+        position: Tuple[Union[Tuple[int], int]],
         description: str,
     ):
         super().__init__(id, position, description)
@@ -122,12 +133,12 @@ class Room(Cell):
     def door(self, value: Door) -> None:
         self._door = value
 
-    def check_if_player_in_room(self, player_position: List[Union[List[int], int]]) -> bool:
+    def check_if_player_in_room(self, player_position: Tuple[Union[Tuple[int], int]]) -> bool:
         """
         check if player in room.
 
         Args:
-            player_position (List[Union[List[int], int]]): The position of the player in the floor, floor number.
+            player_position (Tuple[Union[Tuple[int], int]]): The position of the player in the floor, floor number.
 
         Returns:
             bool: The player in room true, else false.
@@ -135,18 +146,18 @@ class Room(Cell):
         self.validate_position(player_position)
         return self._player_in_room
 
-    def validate_position(self, player_position: List[Union[List[int], int]]) -> None:
+    def validate_position(self, player_position: Tuple[Union[Tuple[int], int]]) -> None:
         """
         Validate the player position.
 
         Args:
-            player_position (List[Union[List[int], int]]): The position of the player in the floor, floor number.
+            player_position (Tuple[Union[Tuple[int], int]]): The position of the player in the floor, floor number.
 
         """
         if self._player_in_room and not super().accessible_from_position(player_position):
             raise AssertionError("Map position and InRoom position  mismatch.")
 
-    def init_player(self, player_position: List[Union[List[int], int]]) -> None:
+    def init_player(self, player_position: Tuple[Union[Tuple[int], int]]) -> None:
         """
         Initialize the player inside this room.
         """
@@ -155,10 +166,10 @@ class Room(Cell):
         else:
             raise AssertionError("Room not Accessible.")
 
-    def enter(self, player_position: List[Union[List[int], int]]) -> None:
+    def enter(self, player_position: Tuple[Union[Tuple[int], int]]) -> None:
         """Logic when the player enters this room.
         args:
-            player_position (List[Union[List[int], int]]): The position of the player in the floor, floor number.
+            player_position (Tuple[Union[Tuple[int], int]]): The position of the player in the floor, floor number.
         """
         self.validate_position(player_position)
         if self._player_in_room:
@@ -171,7 +182,7 @@ class Room(Cell):
         else:
             print(f"You are not at the door to {self.id}.")
 
-    def exit(self, player_position: List[Union[List[int], int]]) -> None:
+    def exit(self, player_position: Tuple[Union[Tuple[int], int]]) -> None:
         """Logic when the player leaves this room."""
         self.validate_position(player_position)
         if self._player_in_room and getattr(self.door, "locked", None) == False:
@@ -192,7 +203,7 @@ class Corridor(Cell):
     def __init__(
         self,
         id: str,
-        position: List[Union[List[int], int]],
+        position: Tuple[Union[Tuple[int], int]],
         description: str,
 
     ):

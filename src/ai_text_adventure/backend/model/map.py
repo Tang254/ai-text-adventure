@@ -1,5 +1,5 @@
-from typing import List, Union, TYPE_CHECKING
-
+from typing import List, Union, Tuple, TYPE_CHECKING
+import random
 from backend.utils.random_utils import load_json, visualize_map
 
 
@@ -8,10 +8,11 @@ class FloorMap:
     A single floor’s layout (could be a grid or list of rooms -> list for now i guess?).
     """
 
-    def __init__(self, level_number: int, floor_grid: List[List[object]], floor_description: str):
+    def __init__(self, level_number: int, floor_grid: List[List[object]], floor_description: str, side_npc_count: int):
         self.level_number = level_number
         self.floor_grid = floor_grid  # room-IDs ?
         self.floor_description = floor_description
+        self.side_npc_count = side_npc_count
 
     # def get_room_at(self, position: List[int]) -> "Room":
     #    """Lookup the Room object at the given position."""
@@ -22,7 +23,7 @@ class FloorMap:
         Print the map in a grid-like display using the `id` attribute of each object,
         with fixed-width and fixed-height cells, and symbols to indicate doors, NPCs, and items.
         """
-        return visualize_map(self.floor_grid)
+        return visualize_map(self.floor_grid, self.level_number)
 
 
 class GameMap:
@@ -32,27 +33,26 @@ class GameMap:
 
     def __init__(self, map_file: str):
         self.map_file = map_file
-        self.load_map(map_file)
+        self.floors = []
+        self.elevators = []
+        self.npcs = []
+        self.map_dict = self.load_map(map_file)
 
-    def load_map(self, map_file: str) -> None:
+    def load_map(self, map_file: str) -> dict:
         """
         Load the map from a JSON file.
         """
         from backend.model.unlockable import ElevatorLink
 
         file = load_json(map_file, write=False)
-        self.elevators = [ElevatorLink(elevator_dict["id"], elevator_dict["from_position"],
-                                       elevator_dict["to_position"], elevator_dict["description"], elevator_dict["locked"])
+        self.elevators = [ElevatorLink(elevator_dict["id"], (elevator_dict["from_position"]["coordinates"], elevator_dict["from_position"]["floor"]),
+                                       (elevator_dict["to_position"]["coordinates"], elevator_dict["to_position"]["floor"]), elevator_dict["description"], elevator_dict["locked"])
                           for elevator_dict in file["elevators"]]
 
-        # TODO: parse characters
-        self.characters = [file]
-
-        # TODO: parse items
-        self.items = []
-
-        self.floors = [FloorMap(map_dict["level"], self.parse_grid(map_dict), map_dict["description"])
+        self.floors = [FloorMap(map_dict["level"], self.parse_grid(map_dict), map_dict["description"], map_dict["side_npc_count"])
                        for map_dict in file["floors"]]
+
+        return file
 
     from backend.model.room import Room, Corridor
     from backend.model.unlockable import ElevatorLink
@@ -64,8 +64,8 @@ class GameMap:
         from backend.model.room import Room, Corridor
 
         grid, floor = map_dict["grid"], map_dict["level"]
-        corridors, rooms, doors = map_dict["corridors"], map_dict["rooms"], self.parse_doors(
-            map_dict["doors"])
+        corridors, rooms, doors, floor_side_npc_count = map_dict["corridors"], map_dict["rooms"], self.parse_doors(
+            map_dict["doors"]), map_dict["side_npc_count"]
         output_grid = []
         for i, row in enumerate(grid):
             output_row = []
@@ -74,39 +74,100 @@ class GameMap:
                 description = ""
                 if "c" in cell:
                     new_cell = Corridor(cell, [[i, j], floor], description)
+                    description = next(
+                        (corridor["description"] for corridor in corridors if corridor["id"] == cell), None)
+                    assert description, f"Corridor {cell} not defined."
+                    new_cell.description = description
+
                 elif "r" in cell:
                     new_cell = Room(cell, [[i, j], floor], description)
+                    description = next(
+                        (room["description"] for room in rooms if room["id"] == cell), None)
+                    assert description, f"Room {cell} not defined."
+                    new_cell.description = description
+
                 elif "e" in cell:
                     new_cell = next(
                         (elev for elev in self.elevators if elev.id == cell), None)
+                    assert new_cell, f"Elevator {cell} not defined."
 
-                if isinstance(new_cell, Corridor):
-                    description = next(
-                        (corridor["description"] for corridor in corridors if corridor["id"] == cell), None)
-                elif isinstance(new_cell, Room):
-                    description = next(
-                        (room["description"] for room in rooms if room["id"] == cell), None)
-
-                if description is None:
+                if new_cell.description == "":
                     print("No description found for cell",
                           cell, "at position", (i, j))
-                else:
-                    new_cell.description = description
 
                 if new_cell is not None:
                     new_cell_door = next(
                         (door for door in doors if door.room_id == new_cell.id), None)
                     if new_cell_door is not None:
                         new_cell.door = new_cell_door
-                        print("added door to cell",
-                              new_cell_door.id, "in", new_cell.id)
                     output_row.append(new_cell)
                 else:
                     raise ValueError(
                         f"Unknown cell type: {cell} at position ({i}, {j})")
-
             output_grid.append(output_row)
+
         return output_grid
+
+    def get_rooms_at_floor(self, floor_number: int, locked: bool = None) -> List[Room]:
+        from backend.model.room import Room
+        return [room for rooms in self.floors[floor_number-1].floor_grid for room in rooms if isinstance(room, Room) and (room.door.locked == locked or locked == None)]
+
+    def get_corridors_at_floor(self, floor_number: int) -> List[Corridor]:
+        from backend.model.room import Corridor
+        return [room for rooms in self.floors[floor_number-1].floor_grid for room in rooms if isinstance(room, Corridor)]
+
+    def get_cell_at_position(self, player_position: Union[List[int], int]) -> Union[Corridor, Room, ElevatorLink]:
+        return self.floors[player_position[1]-1].floor_grid[player_position[0][0]][player_position[0][1]]
+
+    def remove_room_by_pos(self, rooms: List[Union[Corridor, Room]], player_position: Union[List[int], int]) -> List[Union[Room, Corridor]]:
+        """
+        Filter the rooms and corridors at the player's position.
+        """
+        return [room for rooms in self.floors[player_position[1]-1].floor_grid for room in rooms if hasattr(room, "position") and room.position != player_position]
+
+    def random_init_player(self) -> Tuple[Union[Tuple[int], int]]:
+        from backend.model.room import Room
+        assert self.floors, "No floors available in the map."
+        starting_room_dict = next(
+            (room for room in self.map_dict.get(
+                "special_rooms") if room["id"] == "starting_room"), None)
+
+        assert starting_room_dict, "No starting room found in the map file."
+        # Randomly select a floor and room
+
+        locked_starting_cell = random.choice(
+            self.get_rooms_at_floor(1, locked=True))
+        locked_starting_cell.description = starting_room_dict["description"]
+        locked_starting_cell.init_player(locked_starting_cell.position)
+        return locked_starting_cell.position
+
+    def randomly_place_npcs(self, player_position: Tuple[Union[Tuple[int], int]] = None) -> None:
+        """
+        Scatter key & side NPCs across rooms each run for replayability.
+        """
+        from backend.model.npc import NPC
+
+        for floor in self.floors:
+
+            floor_npcs = NPC.load_floor_npcs(
+                "NPC.json", floor.level_number, floor.side_npc_count)
+
+            floor_rooms = self.get_rooms_at_floor(floor.level_number, locked=False) if player_position is None else self.remove_room_by_pos(
+                self.get_rooms_at_floor(floor.level_number, locked=False), player_position)
+            floor_cells = self.get_corridors_at_floor(
+                floor.level_number) + floor_rooms
+
+            if floor_npcs:
+                random.shuffle(floor_cells)
+                sampled_cells = floor_cells[:floor.side_npc_count]
+
+                assert len(sampled_cells) >= len(
+                    floor_npcs), "Not enough cells to place NPCs."
+
+                for i, npc in enumerate(floor_npcs):
+                    sampled_cells[i].add_npcs([npc])
+
+                self.npcs.extend(floor_npcs)
 
     from backend.model.unlockable import Door
 
@@ -147,31 +208,20 @@ class GameMap:
                         return cell
         return None
 
-    from backend.model.npc import NPC
-
-    def parse_characters(self, characters: List[dict]) -> List[NPC]:
-        """
-        Convert the list of character dictionaries into NPC objects.
-        """
-        from backend.model.npc import NPC
-
-        pass
-
-    def randomly_place_npcs(self, npc_list: List[NPC]) -> None:
-        """
-        Scatter key & side NPCs across rooms each run for replayability.
-        """
-        pass
-
 
 if __name__ == "__main__":
     map = GameMap("map.json")
-    print(map.floors[0])
+    map.randomly_place_npcs()
+    for floor in map.floors:
+        print(floor)
 
-    player_pos = [[0, 2], 1]
-    room = map.get_by_id("r1")
-    room.init_player(player_pos)
+    pos = map.random_init_player()
+    # print(map.get_cell_at_position(pos).exit(pos))
 
-    player_pos = [[0, 1], 1]
-    room.enter(player_pos)
-    room.exit(player_pos)
+    # player_pos = [[0, 2], 1]
+    # room = map.get_by_id("r1")
+    # room.init_player(player_pos)
+
+    # player_pos = [[0, 1], 1]
+    # room.enter(player_pos)
+    # room.exit(player_pos)

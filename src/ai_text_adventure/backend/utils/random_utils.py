@@ -24,7 +24,7 @@ def load_json(file: str, write: bool = False) -> dict:
         return json.load(f)
 
 
-def visualize_map(floor_grid: List[List[object]]) -> str:
+def visualize_map(floor_grid: List[List[object]], floor: int) -> str:
     """
     Visualize the map in a human-readable format.
     """
@@ -37,7 +37,8 @@ def visualize_map(floor_grid: List[List[object]]) -> str:
     npc_symbol = "👤"
     item_symbol = "📦"
     door_emoji = "🚪"
-    elevator_emoji = "⇧⇩"
+    elevator_emoji_up = "⇧"
+    elevator_emoji_down = "⇩"
 
     # Fixed cell dimensions
     CELL_WIDTH = 15  # Fixed width for each cell
@@ -45,7 +46,6 @@ def visualize_map(floor_grid: List[List[object]]) -> str:
 
     # Create the horizontal border
     border = "+" + ("-" * CELL_WIDTH + "+") * len(floor_grid[0])
-
     # Print the grid with fixed-width and fixed-height cells
     output = [border]  # Start with the top border
     for row in floor_grid:
@@ -63,14 +63,15 @@ def visualize_map(floor_grid: List[List[object]]) -> str:
                         (door_unlocked_symbol if not cell.door.locked else door_locked_symbol)
                     )
 
-                elif hasattr(cell, "locked"):
+                elif hasattr(cell, "from_pos"):
+
                     cell_content += (
-                        elevator_emoji +
+                        (elevator_emoji_up if cell.from_pos[1] == floor else elevator_emoji_down) +
                         (door_unlocked_symbol if not cell.locked else door_locked_symbol)
                     )
 
                 # Add NPC symbol if the cell has NPCs
-                if hasattr(cell, "npcs") and cell.npcs:
+                if hasattr(cell, "_npcs") and cell.get_npcs():
                     cell_content += f" {npc_symbol}"
 
                 # Add item symbol if the cell has items
