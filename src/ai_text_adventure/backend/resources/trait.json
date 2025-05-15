@@ -1,5 +1,26 @@
 [
-  { "trait": "liar", "description": "Lies often to protect herself." },
-  { "trait": "mad" },
-  { "trait": "opportunist", "description": "Always looking for personal gain." }
+  {
+    "trait": "LIAR",
+    "description": "Lies often to protect herself or manipulate others."
+  },
+  {
+    "trait": "MAD",
+    "description": "Unpredictable and erratic, often driven by inner turmoil or chaos."
+  },
+  {
+    "trait": "OPPORTUNIST",
+    "description": "Always looking for personal gain, often at the expense of others."
+  },
+  {
+    "trait": "FRAGILE",
+    "description": "Delicate and vulnerable, easily overwhelmed by challenges."
+  },
+  {
+    "trait": "LONELY",
+    "description": "Feels isolated and disconnected, longing for companionship."
+  },
+  {
+    "trait": "FRAGMENTED",
+    "description": "placeholder text."
+  }
 ]

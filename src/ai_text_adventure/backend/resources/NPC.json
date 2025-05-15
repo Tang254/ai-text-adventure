@@ -4,7 +4,11 @@
       "id": "npc_ann",
       "background": "A sickly young girl, always seen sitting in her hospital bed clutching a worn-out doll.",
       "knowledge": "She knows secrets about the second floor, and hints at what lies beyond.",
-      "traits": ["Fragile", "Lonely"],
+      "traits": [
+        "Fragile",
+        "Lonely"
+      ],
+      "floor": 2,
       "abilities": [
         {
           "name": "Attack",
@@ -15,25 +19,31 @@
         {
           "id": "key_2f_to_3f",
           "name": "Elevator Key (2F-3F)",
-          "description": "A brass key labeled for the elevator connecting Floor 2 to Floor 3. Slightly warm to the touch.",
+          "description": "A brass key labeled for the elevator connecting Floor 2 to Floor 3. Slightly warm to the touch."
         }
       ]
     }
-  ]
-}
-
-,
+  ],
   "side_npc_templates": [
     {
       "background": "A confused test subject",
       "knowledge": "Doesn't remember how they got here",
-      "traits_pool": ["Mad", "Fragmented", "Opportunist"],
-      "abilities_pool": [
-        { "name": "Mimic", "description": "Can impersonate others" },
-        { "name": "Poison", "description": "Releases toxic gas" }
+      "traits": [
+        "Mad",
+        "Fragmented",
+        "Opportunist"
+      ],
+      "abilities": [
+        {
+          "name": "Mimic",
+          "description": "Can impersonate others"
+        },
+        {
+          "name": "Poison",
+          "description": "Releases toxic gas"
+        }
       ]
     }
   ],
   "side_npc_count": 5
 }
-

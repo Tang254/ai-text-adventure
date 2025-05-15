@@ -1,5 +1,5 @@
 from typing import List, Union
-from backend.model.traits import CharacterTrait, Trait
+from backend.model.traits import CharacterTrait
 from backend.model.bar import Bar, BarName
 from backend.model.inventory import Inventory
 from backend.model.ability import Ability
@@ -18,6 +18,7 @@ class NPC:
         character_traits: List[CharacterTrait],
         abilities: List[Ability],
         is_key_npc: bool = False,
+        floor: int = None,
     ):
         self.id = id
         self.background = background
@@ -25,6 +26,7 @@ class NPC:
         self.character_traits = character_traits
         self.abilities = abilities
         self.inventory = Inventory()
+        self.floor = floor  # assigned at runtime
         self.trust = Bar(name="Trust", max_value=100,
                          current=0)    # scale 0–100
         self.anger = Bar(name="Anger", max_value=100,
@@ -71,81 +73,81 @@ class NPC:
         raise ValueError(
             f"{self.id} does not have item 'item_id' in inventory.")
 
-    def use_ability(self, ability_name: str, state) -> None:
-        """
-        Trigger one of this NPC’s special abilities.
-        """
-        if ability is None:
-            return
-        ability.logic(bar)
+    # def use_ability(self, ability_name: str, state) -> None:
+    #     """
+    #     Trigger one of this NPC’s special abilities.
+    #     """
+    #     if ability is None:
+    #         return
+    #     ability.logic(bar)
 
     def __str__(self):
-        return f"{self.id}: {self.trust.current}/{self.anger.current}"
+        return f"{self.id} | trust: {self.trust.current}/{self.anger.max}"
 
+    @classmethod
+    def load_npcs(cls, json_file_path: str) -> List['NPC']:
+        """
+        Load NPCs from a JSON file, including KeyNPCs and rules for SideNPC generation.
+        """
+        from backend.utils.random_utils import load_json
+        data = load_json(json_file_path, write=False)
+        key_npcs = cls.parse_npcs(data.get("key_npcs", []), is_key_npc=True)
+        side_npcs = cls.generate_side_npcs(
+            data.get("side_npc_templates", []), count=data.get("side_npc_count", 5))
+        return key_npcs + side_npcs
 
-def load_npcs(json_file_path: str) -> List[NPC]:
-    """
-    Load NPCs from a JSON file, including KeyNPCs and rules for SideNPC generation.
-    """
-    from backend.utils.random_utils import load_json
-    data = load_json(json_file_path, write=False)
-    key_npcs = parse_npcs(data.get("key_npcs", []), is_key_npc=True)
-    side_npcs = generate_side_npcs(
-        data.get("side_npc_templates", []), count=data.get("side_npc_count", 5))
-    return key_npcs + side_npcs
+    @classmethod
+    def parse_npcs(cls, npc_dicts: List[dict], is_key_npc: bool) -> List['NPC']:
+        """
+        Parse a list of NPC dicts into NPC objects.
+        """
+        from backend.model.ability import Ability
+        from backend.model.traits import CharacterTrait
 
+        npcs = []
+        for npc_data in npc_dicts:
+            abilities = [Ability(a["name"], a["description"])
+                         for a in npc_data.get("abilities", [])]
+            npc = NPC(
+                id=npc_data["id"],
+                background=npc_data.get("background", ""),
+                knowledge=npc_data.get("knowledge", ""),
+                character_traits=CharacterTrait.get_trait_by_names(
+                    [trait.upper() for trait in npc_data.get("traits", [])]),
+                abilities=abilities,
+                is_key_npc=is_key_npc,
+                floor=npc_data.get("floor", None),
+            )
+            npcs.append(npc)
+        return npcs
 
-def parse_npcs(npc_dicts: List[dict], is_key_npc: bool) -> List[NPC]:
-    """
-    Parse a list of NPC dicts into NPC objects.
-    """
-    from backend.model.ability import Ability
-    from backend.model.traits import CharacterTrait, Trait
+    @classmethod
+    def generate_side_npcs(cls, templates: List[dict], count: int) -> List['NPC']:
+        """
+        Randomly generate side NPCs based on predefined templates.
+        """
+        import random
+        from backend.model.ability import Ability
+        from backend.model.traits import CharacterTrait
 
-    npcs = []
-    for npc_data in npc_dicts:
-        traits = [CharacterTrait(Trait[t.upper()])
-                  for t in npc_data.get("traits", [])]
-        abilities = [Ability(a["name"], a["description"])
-                     for a in npc_data.get("abilities", [])]
-        npc = NPC(
-            id=npc_data["id"],
-            background=npc_data.get("background", ""),
-            knowledge=npc_data.get("knowledge", ""),
-            character_traits=traits,
-            abilities=abilities,
-            is_key_npc=is_key_npc,
-        )
-        npcs.append(npc)
-    return npcs
-
-
-def generate_side_npcs(templates: List[dict], count: int) -> List[NPC]:
-    """
-    Randomly generate side NPCs based on predefined templates.
-    """
-    import random
-    from backend.model.ability import Ability
-    from backend.model.traits import CharacterTrait, Trait
-
-    side_npcs = []
-    for i in range(count):
-        template = random.choice(templates)
-        npc_id = f"side_npc_{i}"
-        traits = [CharacterTrait(Trait[t.upper()])
-                  for t in random.sample(template["traits_pool"], k=2)]
-        abilities = [Ability(a["name"], a["description"])
-                     for a in random.sample(template["abilities_pool"], k=1)]
-        npc = NPC(
-            id=npc_id,
-            background=template.get("background", ""),
-            knowledge=template.get("knowledge", ""),
-            character_traits=traits,
-            abilities=abilities,
-            is_key_npc=False,
-        )
-        side_npcs.append(npc)
-    return side_npcs
+        side_npcs = []
+        for i in range(count):
+            template = random.choice(templates)
+            npc_id = f"side_npc_{i}"
+            traits = CharacterTrait.get_trait_by_names(
+                [trait.upper() for trait in random.sample(template["traits"], k=2)])
+            abilities = [Ability(a["name"], a["description"])
+                         for a in random.sample(template["abilities"], k=1)]
+            npc = NPC(
+                id=npc_id,
+                background=template.get("background", ""),
+                knowledge=template.get("knowledge", ""),
+                character_traits=traits,
+                abilities=abilities,
+                is_key_npc=False,
+            )
+            side_npcs.append(npc)
+        return side_npcs
 
 
 # test
@@ -154,10 +156,13 @@ if __name__ == "__main__":
     # from backend.model.ability import Healing,Poison
     from backend.utils.random_utils import load_json
 
-    npcs = load_npcs("NPC.json")
+    npcs = NPC.load_npcs("NPC.json")
 
     for npc in npcs:
         print(npc)
+        for trait in npc.character_traits:
+            print(f"{trait.trait} | {trait.description}")
+        print("##" * 50)
 
     # user = Player(None,[0,0])
 
