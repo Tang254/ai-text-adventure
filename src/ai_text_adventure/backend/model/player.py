@@ -13,7 +13,7 @@ class Player:
         health_bar: Bar,
         sanity_bar: Bar,
         inventory: Inventory,
-        position: List[Union[List[int], int]]
+        position: Tuple[Union[Tuple[int], int]]
     ):
         self.health_bar = health_bar
         self.sanity_bar = sanity_bar
@@ -35,7 +35,7 @@ class Player:
             else:
                 raise ValueError(f"{bar_name} is not a valid Bar on Player.")
 
-    def move(self, position: List[Union[List[int], int]]) -> None:
+    def move(self, position: Tuple[Union[Tuple[int], int]]) -> None:
         """
         Update player position
         """

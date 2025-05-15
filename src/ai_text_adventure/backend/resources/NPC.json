@@ -33,6 +33,7 @@
         "Fragmented",
         "Opportunist"
       ],
+      "floor": 1,
       "abilities": [
         {
           "name": "Mimic",
@@ -44,6 +45,5 @@
         }
       ]
     }
-  ],
-  "side_npc_count": 5
+  ]
 }
