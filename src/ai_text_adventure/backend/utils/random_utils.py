@@ -4,6 +4,7 @@ from typing import List
 from wcwidth import wcswidth  # Import wcwidth to handle emoji widths
 
 from backend.resources import JSON_DIR
+from backend.templates import TEMPLATE_DIR
 from pathlib import Path
 
 
@@ -22,6 +23,14 @@ def load_json(file: str, write: bool = False) -> dict:
     """
     with open(os.path.join(JSON_DIR, file), "r+" if write else "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def load_template(file: str) -> dict:
+    """
+    Load a JSON file and return its content as a dictionary.
+    """
+    with open(os.path.join(TEMPLATE_DIR, file), "r", encoding="utf-8") as f:
+        return f.read()
 
 
 def visualize_map(floor_grid: List[List[object]], floor: int) -> str:

@@ -43,7 +43,7 @@ class GameEngine:
         npc_agents = []
         for npc in state.map.npcs:
             # TODO: call method from npc to get system prompt
-            persona = Persona(npc.id, "")
+            persona = Persona(npc)
             context = Context()
             agent = NPCAgent(persona, client, context, func_handler)
 

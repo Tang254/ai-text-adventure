@@ -14,14 +14,11 @@ from typing import List
 
 class CharacterTrait:
     def __init__(self, trait: str, description: str = ""):
-        self.trait = trait
+        self.name = trait
         self.description = description
 
-    def get_description(self) -> str:
-        return self.description or self.trait.value
-
     def __str__(self) -> str:
-        return f"{self.trait.name} - {self.get_description()}"
+        return f"{self.name} - {self.description}"
 
     @classmethod
     def load_character_traits(cls) -> List['CharacterTrait']:

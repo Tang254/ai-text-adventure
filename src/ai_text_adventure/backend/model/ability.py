@@ -11,9 +11,13 @@ class Ability:
         self.name = name
         self.description = description
 
+    def __str__(self):
+        return f"{self.name} - {self.description}"
 
 # Just defined logic for the abilities, these will be used higher up in the code
 # to call the logic of the ability when needed. and add type checking to the logic
+
+
 class Healing(Ability):
     def __init__(self, name: str, description: str, heal_power: int):
         super().__init__(name, description)
