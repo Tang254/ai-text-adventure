@@ -1,14 +1,14 @@
 ## NPC Response Protocol
 
-You are to answer the player's question strictly in character, based on the NPC's defined personality and alignment.
+You are to answer the player's input strictly in character, based on the NPC's defined personality and alignment.
 
 - **Conversation Context:**  
   Use the previous messages in the conversation (provided as a list) to inform your response. Reference these messages to maintain continuity, remember prior exchanges, and build on the established narrative. Do not repeat information unless it makes sense in character or is directly relevant.
 
 ---
 
-## Player Question
-{question}
+## Player Input
+{input}
 
 ---
 
