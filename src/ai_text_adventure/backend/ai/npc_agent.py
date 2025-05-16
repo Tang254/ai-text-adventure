@@ -34,8 +34,8 @@ class NPCAgent:
         - Return the assistant ChatMessage.
         """
         # 1) Record player message
-        user_msg = ChatMessage(role="user", content=player_input)
-        self.context.add_message(user_msg)
+        user_msg = ChatMessage(
+            role="user", content=self.persona.query_prompt.format(input=player_input))
 
         # 2) Build the message list
         messages: List[ChatMessage] = []
@@ -58,6 +58,10 @@ class NPCAgent:
         if reply_msg.function_call:
             self.fn_handler.handle(reply_msg)
             # (re-query the model for a follow-up admission ? )
+
+        # extend short-term history with the user question (without query prompt formatting)
+        self.context.add_message(ChatMessage(
+            role="user", content=player_input))
 
         # 5) Record the assistant response
         self.context.add_message(reply_msg)
