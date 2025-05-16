@@ -37,6 +37,6 @@ class Persona:
         system_prompt = load_template("persona_system.txt").format(
             character_description=character_description, specific_instructions="\n".join(specific_instructions))
         query_prompt = load_template("persona_query.txt").format(
-            question="{question}", npc_alignment=npc_alignment)
+            input="{input}", npc_alignment=npc_alignment)
 
         return system_prompt, query_prompt
