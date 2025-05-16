@@ -8,22 +8,24 @@ import os
 from flask import Flask, request
 from dotenv import load_dotenv
 from openai import AzureOpenAI
-from backend.model.map import GameMap
+from backend.core.engine import GameEngine
 
 
 # for testubg
 load_dotenv()
 
-client = AzureOpenAI(api_version="2024-12-01-preview", azure_deployment=os.getenv("AZURE_OPENAI_DEPLOYMENT_NAME"),
-                     azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"), api_key=os.getenv("AZURE_OPENAI_API_KEY"))
-messages = [{"role": "system",
-             "content": "You are a dungeon master. Keep your answers short."}]
 app = Flask(__name__)
+engine = None
 
 
 @app.route("/api/start_engine", methods=["POST", "GET"])
 def start_engine():
-    return {"response": "Engine Started.", "role_response": "Narrator"}, 200
+    global engine
+    engine = GameEngine.initialize()
+    # return {"response": "Engine Started.", "role_response": "Narrator"}, 200
+
+    response = engine.enter_dialogue("npc_ann")
+    return {"response": response, "role_response": "NPC"}, 200
 
 
 @app.route("/api/interact/<prompt>", methods=["POST", "GET"])
@@ -31,12 +33,8 @@ def interact(prompt: str):
     """
     Interact with the game engine using a prompt.
     """
-    messages.append({"role": "user", "content": prompt})
-    response = client.chat.completions.create(
-        model="gpt-35-turbo",
-        messages=messages,
-    )
-    return {"response": response.choices[0].message.content, "role_response": "Narrator"}, 200
+    response, role_response = engine.process_input(prompt)
+    return {"response": response, "role_response": role_response}, 200
 
 
 def main():

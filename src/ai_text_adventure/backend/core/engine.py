@@ -18,12 +18,11 @@ class GameEngine:
         state: GameState,
         dialogue: DialogueManager,
         fn_handler: FunctionCallHandler,
-        client: ChatClient,
     ):
         self.state = state
         self.dialogue = dialogue
         self.fn_handler = fn_handler
-        self.client = client
+        self.in_dialogue = {"npc_id": None}
 
     ### Initialization ###
 
@@ -38,17 +37,8 @@ class GameEngine:
         # else
         state = GameState.new()
         func_handler = FunctionCallHandler()
-        client = ChatClient()
-        print("Loading Agents...")
-        npc_agents = []
-        for npc in state.map.npcs:
-            # TODO: call method from npc to get system prompt
-            persona = Persona(npc)
-            context = Context()
-            agent = NPCAgent(persona, client, context, func_handler)
-
-        dialogue = DialogueManager(npc_agents)
-        return GameEngine(state, dialogue, func_handler, client)
+        dialogue = DialogueManager.load_all(state.map.npcs)
+        return GameEngine(state, dialogue, func_handler)
 
     ### Game State Management ###
 
@@ -61,20 +51,37 @@ class GameEngine:
     def move_to(self, new_pos: Tuple[Union[Tuple[int], int]]) -> None:
         pass
 
-    ### Game Loop ###
+    # Game Loop ### uncessary since we are using Flask for api
 
-    def start(self):
-        """
-        Loads initial state, then enters the main input/output loop.
-        """
-        # TODO: print intro, maybe load from state
-        while True:
-            user_input = input("> ")
-            if user_input.lower() in {"quit", "exit"}:
-                break
-            self.process_input(user_input)
+    # def start(self):
+    #     """
+    #     Loads initial state, then enters the main input/output loop.
+    #     """
+    #     # TODO: print intro, maybe load from state
+    #     while True:
+    #         user_input = input("> ")
+    #         if user_input.lower() in {"quit", "exit"}:
+    #             break
+    #         self.process_input(user_input)
 
     ### Input Processing ###
+    def enter_dialogue(self, npc_id: str) -> None:
+        """
+        Enter dialogue with a specific NPC.
+        """
+        chat_msg = self.dialogue.ask(npc_id, "")
+        self.in_dialogue["npc_id"] = npc_id
+
+        return chat_msg.content
+
+    def exit_dialogue(self, npc_id: str) -> None:
+        """
+        Enter dialogue with a specific NPC.
+        """
+        chat_msg = self.dialogue.ask(npc_id, "Bye for now.")
+        self.in_dialogue["npc_id"] = None
+
+        return chat_msg.content
 
     def process_input(self, input_str: str):
         """
@@ -85,9 +92,12 @@ class GameEngine:
         """
         # TODO: parse command vs. dialogue
         # Example
-        chat_msg = self.dialogue.ask("some_npc_id", input_str)
-        self.fn_handler.handle(chat_msg)
-        print(chat_msg.content)
+        if self.in_dialogue["npc_id"]:
+            chat_msg = self.dialogue.ask(self.in_dialogue["npc_id"], input_str)
+            return chat_msg.content, "NPC"
+            # self.fn_handler.handle(chat_msg)
+
+        return "Nothing happened.", "Narrator"
 
 
 if __name__ == "__main__":

@@ -13,10 +13,9 @@ class DialogueManager:
     Routes player inputs to the correct NPCAgent.
     """
 
-    def __init__(self, agents: List[NPCAgent]):
+    def __init__(self, agents: Dict[str, NPCAgent]):
         # Build a lookup map: npc_id → agent
-        self.agents: Dict[str, NPCAgent] = {
-            a.persona.npc_id: a for a in agents}
+        self.agents: Dict[str, NPCAgent] = agents
 
     def find_agent(self, npc_id: str) -> NPCAgent:
         """Lookup agent by its persona.npc_id."""
@@ -34,19 +33,15 @@ class DialogueManager:
             raise KeyError(f"No NPC agent with id '{npc_id}'")
         return agent.reply(player_input)
 
+    from backend.model.npc import NPC
+
     @classmethod
-    def load_all(
-            cls,
-            personas_path: str,
-            function_defs: Optional[List[Dict]] = None,
-    ) -> "DialogueManager":
+    def load_all(cls, npc_list: List[NPC]) -> "DialogueManager":
         """
         Factory: read persona JSON, instantiate ChatClient, Context, FunctionHandler,
         and wire up one NPCAgent per NPC.
         """
         # 1) Load all system prompts
-        with open(personas_path, "r") as f:
-            persona_data = json.load(f)
 
         # 2) Shared client and function handler
         client = ChatClient()
@@ -54,11 +49,12 @@ class DialogueManager:
         # TODO: fn_handler.register("unlock_door", unlock_door_fn) etc.
 
         # 3) Build each NPCAgent
-        agents: List[NPCAgent] = []
-        for npc_id, prompt in persona_data.items():
-            pers = Persona(npc_id, prompt)
-            ctx = Context()
-            agents.append(NPCAgent(pers, client, ctx,
-                          fn_handler, function_defs))
+        print("Loading Agents...")
+        npc_agents = {}
+        for npc in npc_list:
+            # TODO: call method from npc to get system prompt
+            persona = Persona(npc)
+            context = Context()
+            npc_agents[npc.id] = NPCAgent(persona, client, context, fn_handler)
 
-        return cls(agents)
+        return cls(npc_agents)
