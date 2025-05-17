@@ -151,7 +151,8 @@ class GameMap:
 
             floor_npcs = NPC.load_floor_npcs(
                 "NPC.json", floor.level_number, floor.side_npc_count)
-
+            for npc in floor_npcs:
+                print(npc.id)
             floor_rooms = self.get_rooms_at_floor(floor.level_number, locked=False) if player_position is None else self.remove_room_by_pos(
                 self.get_rooms_at_floor(floor.level_number, locked=False), player_position)
             floor_cells = self.get_corridors_at_floor(
@@ -159,8 +160,7 @@ class GameMap:
 
             if floor_npcs:
                 random.shuffle(floor_cells)
-                sampled_cells = floor_cells[:floor.side_npc_count]
-
+                sampled_cells = floor_cells[:len(floor_npcs)]
                 assert len(sampled_cells) >= len(
                     floor_npcs), "Not enough cells to place NPCs."
 

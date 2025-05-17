@@ -39,11 +39,11 @@ class NPC:
         This method prepares NPC information to be used by the LLM for generating responses.
         It returns a string containing relevant NPC data that will help the LLM understand
         how this character should respond.
-        
+
         Parameters:
             player_message (str): The latest message from the player
             context (List[str]): Recent conversation history or relevant game context
-            
+
         Returns:
             str: A formatted string containing NPC information for the LLM
         """
@@ -57,7 +57,7 @@ class NPC:
             "anger_level": self.anger.current,
             "is_key_npc": self.is_key_npc
         }
-        
+
         # The LLM call will be implemented in the backend.ai module
         # This method just prepares the NPC information
         return str(npc_info)
@@ -166,10 +166,11 @@ class NPC:
             if "inventory" in npc_data and npc_data["inventory"]:
                 for item_data in npc_data["inventory"]:
                     try:
-                    # Create an item from the dictionary and add it to the NPC's inventory
+                        # Create an item from the dictionary and add it to the NPC's inventory
                         npc.inventory.add_item_from_dict(item_data)
                     except Exception as e:
-                        print(f"Error adding item {item_data.get('id', 'unknown')} to {npc.id}: {str(e)}")
+                        print(
+                            f"Error adding item {item_data.get('id', 'unknown')} to {npc.id}: {str(e)}")
 
             npcs.append(npc)
         return npcs
@@ -206,40 +207,40 @@ class NPC:
         import random
         from backend.model.ability import Ability
         from backend.model.traits import CharacterTrait
-        from backend.ai.generate_npc import generate_npc  
+        from backend.ai.generate_npc import generate_npc
 
         side_npcs = []
         if templates == [] or count == 0:
             return []
-    
+
         # # Filter templates for the current floor
         # floor_templates = [t for t in templates if t.get("floor") == floor]
         # if not floor_templates:
         #     return []
-    
+
         # floor_template = floor_templates[0]  # Get the template for this floor
-    
+
         for i in range(count):
             # Get the floor from the template
             floor = templates[0].get("floor") if templates else None
-        
+
             npc_id = f"side_npc_{floor}_{i}"
-        
+
             npc_data = generate_npc(
-                templates[0] if templates else {}, 
+                templates[0] if templates else {},
                 npc_id,
                 floor
             )
-        
+
             traits = CharacterTrait.get_trait_by_names(
                 [trait.upper() for trait in npc_data.get("traits", [])]
             )
-        
+
             abilities = [
-                Ability(a["name"], a["description"]) 
+                Ability(a["name"], a["description"])
                 for a in npc_data.get("abilities", [])
             ]
-        
+
             npc = NPC(
                 id=npc_id,
                 background=npc_data.get("background", ""),
@@ -249,16 +250,14 @@ class NPC:
                 is_key_npc=False,
                 floor=floor
             )
-        
+
             if "inventory" in npc_data:
                 for item in npc_data["inventory"]:
                     npc.inventory.add_item_from_dict(item)
-        
+
             side_npcs.append(npc)
-    
+
         return side_npcs
-
-
 
 
 # test
@@ -270,7 +269,8 @@ if __name__ == "__main__":
 
     raw_data = load_json("NPC.json", write=False)
     print("Raw JSON data for first key NPC:")
-    first_npc = raw_data.get("key_npcs", [])[0] if raw_data.get("key_npcs") else {}
+    first_npc = raw_data.get("key_npcs", [])[
+        0] if raw_data.get("key_npcs") else {}
     # print(f"Traits in JSON: {first_npc.get('traits', [])}")
     # print(f"Inventory in JSON: {json.dumps(first_npc.get('inventory', []), indent=2)}")
 
@@ -280,35 +280,38 @@ if __name__ == "__main__":
         print(f"\n===== NPC {i+1}: {npc.id} =====")
         print(f"Is key NPC: {npc.is_key_npc}")
         print(f"Floor: {npc.floor}")
-        print(f"Trust/Anger: {npc.trust.current}/{npc.trust.max} | {npc.anger.current}/{npc.anger.max}")
-        
+        print(
+            f"Trust/Anger: {npc.trust.current}/{npc.trust.max} | {npc.anger.current}/{npc.anger.max}")
+
         print("\nBackground:")
-        print(npc.background[:100] + "..." if len(npc.background) > 100 else npc.background)
-        
+        print(npc.background[:100] +
+              "..." if len(npc.background) > 100 else npc.background)
+
         print("\nKnowledge:")
-        print(npc.knowledge[:100] + "..." if len(npc.knowledge) > 100 else npc.knowledge)
-        
+        print(npc.knowledge[:100] +
+              "..." if len(npc.knowledge) > 100 else npc.knowledge)
+
         print("\nTraits:")
         if npc.character_traits:
             for trait in npc.character_traits:
                 print(f"- {trait.name}: {trait.description[:50]}...")
         else:
             print("No traits defined")
-        
+
         print("\nAbilities:")
         if npc.abilities:
             for ability in npc.abilities:
                 print(f"- {ability.name}: {ability.description}")
         else:
             print("No abilities defined")
-        
+
         print("\nInventory:")
         if npc.inventory.items:
             for item in npc.inventory.items:
                 print(f"- {item.id}: {item.name} - {item.description}")
         else:
             print("No items in inventory")
-        
+
         print("\n" + "=" * 50)
 
     # for npc in npcs:

@@ -156,7 +156,7 @@
                     "description": "this is corridor c3"
                 }
             ],
-            "side_npc_count": 3
+            "side_npc_count": 2
         },
         {
             "level": 3,
@@ -230,7 +230,7 @@
                     "description": "this is corridor c5"
                 }
             ],
-            "side_npc_count": 3
+            "side_npc_count": 2
         }
     ],
     "elevators": [
