@@ -223,17 +223,14 @@ class NPC:
             # Get the floor from the template
             floor = templates[0].get("floor") if templates else None
         
-            # Generate a unique ID for this NPC
             npc_id = f"side_npc_{floor}_{i}"
         
-            # Use LLM to generate NPC details based on template
             npc_data = generate_npc(
                 templates[0] if templates else {}, 
                 npc_id,
                 floor
             )
         
-            # Parse the traits and abilities from the LLM response
             traits = CharacterTrait.get_trait_by_names(
                 [trait.upper() for trait in npc_data.get("traits", [])]
             )
@@ -243,7 +240,6 @@ class NPC:
                 for a in npc_data.get("abilities", [])
             ]
         
-            # Create the NPC object
             npc = NPC(
                 id=npc_id,
                 background=npc_data.get("background", ""),
@@ -254,10 +250,8 @@ class NPC:
                 floor=floor
             )
         
-            # Add inventory items if provided
             if "inventory" in npc_data:
                 for item in npc_data["inventory"]:
-                    # You'd need to implement a method to add items to inventory
                     npc.inventory.add_item_from_dict(item)
         
             side_npcs.append(npc)

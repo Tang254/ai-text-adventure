@@ -13,10 +13,10 @@ def generate_npc(template: Dict[str, Any], npc_id: str, floor: int) -> Dict[str,
     Returns:
         Dict: A dictionary containing the generated NPC data
     """
-    # Initialize the chat client
+    
     client = ChatClient(model="gpt-4o-mini", temperature=0.7, max_tokens=1024)
     
-    # Format the possible traits, abilities, and inventory as strings for the prompt
+    
     traits_str = "\n".join([f"- {trait}" for trait in template.get("possible_traits", [])])
     
     abilities_str = ""
@@ -74,39 +74,30 @@ Format your response as a JSON object with the following structure:
 Ensure your response is valid JSON and includes all required fields. Make the character feel unique and appropriate for a psychological horror setting.
 """
     
-    # Create the messages for the chat client
     messages = [
         ChatMessage(role="system", content=system_prompt),
         ChatMessage(role="user", content=user_prompt)
     ]
     
-    # Send the request to the LLM
     response = client.send(messages)
     
-    # Parse the response
     try:
-        # The response might be wrapped in ```json and ``` markers, so we need to extract the JSON
         import json
         import re
         
         content = response.content
         
-        # Try to extract JSON if it's wrapped in code blocks
         json_match = re.search(r'```(?:json)?\s*([\s\S]*?)\s*```', content)
         if json_match:
             json_str = json_match.group(1)
         else:
-            # If not in code blocks, use the whole response
             json_str = content
         
-        # Parse the JSON
         npc_data = json.loads(json_str)
         
-        # Ensure the NPC has the correct ID and floor
         npc_data["id"] = npc_id
         npc_data["floor"] = floor
         
-        # Validate that the required fields are present
         required_fields = ["background", "knowledge", "traits", "abilities"]
         for field in required_fields:
             if field not in npc_data:
@@ -132,7 +123,7 @@ def test_generate_npc():
     """
     Test function to check what generate_npc returns.
     """
-    # Create a simple template for testing
+
     test_template = {
         "background_template": "A researcher who [background detail].",
         "knowledge_template": "Knows about [knowledge detail].",
@@ -148,26 +139,23 @@ def test_generate_npc():
         "floor": 2
     }
     
-    # Generate a test NPC
     npc_id = "test_npc_1"
     floor = 2
     
     print("Generating test NPC...")
     npc_data = generate_npc(test_template, npc_id, floor)
     
-    # Print the full output for inspection
     import json
     print("\nRaw NPC data:")
     print(json.dumps(npc_data, indent=2))
     
-    # Check specific fields
     print("\nChecking specific fields:")
     print(f"ID: {npc_data.get('id', 'MISSING')}")
     print(f"Background: {npc_data.get('background', 'MISSING')}")
     print(f"Knowledge: {npc_data.get('knowledge', 'MISSING')}")
     print(f"Traits: {npc_data.get('traits', 'MISSING')}")
     
-    # Check abilities
+    
     print("\nAbilities:")
     for ability in npc_data.get('abilities', []):
         if isinstance(ability, dict):
@@ -175,7 +163,6 @@ def test_generate_npc():
         else:
             print(f"- INVALID FORMAT: {ability}")
     
-    # Check inventory
     print("\nInventory:")
     for item in npc_data.get('inventory', []):
         if isinstance(item, dict):
@@ -186,6 +173,5 @@ def test_generate_npc():
     return npc_data
 
 
-# Run the test if this file is executed directly
 if __name__ == "__main__":
     test_generate_npc()

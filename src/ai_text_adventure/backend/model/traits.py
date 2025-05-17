@@ -56,14 +56,14 @@ class CharacterTrait:
         for trait_dict in traits_data:
             try:
                 trait_name = trait_dict.get("trait")
-                # Check if this trait's name (converted to uppercase) is in our list of uppercase trait names
+                
                 if trait_name.upper() in [name.upper() for name in trait_names]:
                     description = trait_dict.get("description", "")
                     traits.append(CharacterTrait(trait_name, description))
             except KeyError:
                 print(f"Unknown trait name: {trait_dict.get('trait')}")
         
-        # Print what we found
+        
         print(f"Found traits: {[t.name for t in traits]}")
         
         return traits
