@@ -1,7 +1,27 @@
-from typing import List
-from backend.model.item import Item
+from typing import List, Optional
+from pathlib import Path
+from ai_text_adventure.backend.model.item import Item
 import json
 
+combination_rules = {}  # (id1, id2,...) -> result_item_data
+
+# Combinations are loaded and returned as plain data structures since they are rule-based, stateless
+# only needed locally where crafting logic is applied
+def load_combinations(filename):
+    """
+    Loads combination rules from a JSON file and returns them as a dictionary.
+    Maps a sorted tuple of ingredient IDs to the resulting item ID.
+    """
+    abs_path = Path(__file__).parent.parent / "resources" / filename
+    with open(abs_path) as f:
+        return {
+             # Use sorted tuple of ingredients as key
+            tuple(sorted(entry["ingredients"])): entry["result"]
+            for entry in json.load(f)
+        }
+
+# Load the combination rules "combinations.json"
+combination_rules = load_combinations("combinations.json")
 
 class Inventory:
     """
@@ -32,17 +52,24 @@ class Inventory:
     def list_items(self) -> List[Item]:
         """Return the current list of items."""
         return self.items
+    
+    # Accepts any number of Item objects as arguments (*args), returns an Item or None
+    def combine_items(self, *items: Item) -> Optional[Item]:
+        """
+        Attempts to combine this item with another item.
+        If the combination exists in 'combination_rules', returns a new combined Item.
+        Otherwise, returns None.
+        """
+        ingredient_ids = tuple(sorted(item.id for item in items))
 
-    def to_json(self) -> str:
-        """Serialize the inventory as a JSON string."""
-        items_data = [item.to_dict() for item in self.items]
-        return json.dumps({"items": items_data})
+        # Walrus operator (:=): assigns result_data only if the key is found in the combination_rules dict.
+        if result_data := combination_rules.get(ingredient_ids):
+            # Create a new Item instance for the result
+            return Item(
+            id=result_data["id"],
+            name=result_data["name"],
+            description=result_data["description"],
+            movable=result_data.get("movable", True)
+        )
+        return None
 
-    @classmethod
-    def from_json(cls, json_str: str) -> "Inventory":
-        """Create an Inventory instance from a JSON-string."""
-        data = json.loads(json_str)
-        inventory = cls()
-        for item_data in data["items"]:
-            inventory.add_item(Item.from_dict(item_data))
-        return inventory

@@ -1,9 +1,13 @@
 [
     {
-        "id": "p1",
-        "description": "Activate the elevator with the main switch.",
+        "id": "elevator_sequence",
+        "description": "1. Block bewegen 2. Power aktivieren 3. Button drücken",
         "type": "power",
-        "requirements": []
+        "required_objects": {
+            "power_box_activated": true,
+            "button_pressed": true
+        },
+        "forbidden_positions": [[3,5], [2,4]]
     },
     {
         "id": "girl_puzzle_1",
@@ -52,6 +56,13 @@
         "type": "sanity",
         "requirements": [],
         "min_sanity": 0
+    },
+    {
+        "id": "room_timer",
+        "description": "Convince the LLM to let you leave the room!",
+        "type": "timer",
+        "duration": 180
     }
+    
 
 ]
