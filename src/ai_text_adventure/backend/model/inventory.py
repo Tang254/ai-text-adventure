@@ -19,6 +19,21 @@ class Inventory:
         if not self.has_item(item.id):
             # Check if the item is already in the inventory
             self.items.append(item)
+    def add_item_from_dict(self, item_dict: dict) -> None:
+        """
+        Create an Item from a dictionary and add it to the inventory.
+    
+        Parameters:
+        item_dict (dict): Dictionary containing item data with at least 'id' and 'name' keys
+        """
+        if not isinstance(item_dict, dict):
+            raise TypeError("Item data must be a dictionary")
+    
+        # Create an Item instance from the dictionary
+        item = Item.from_dict(item_dict)
+    
+        # Add the item to the inventory
+        self.add_item(item)
 
     def remove_item(self, item: Item) -> None:
         """Remove an item from the inventory."""
