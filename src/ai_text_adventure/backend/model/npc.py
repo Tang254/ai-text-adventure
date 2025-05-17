@@ -271,8 +271,8 @@ if __name__ == "__main__":
     raw_data = load_json("NPC.json", write=False)
     print("Raw JSON data for first key NPC:")
     first_npc = raw_data.get("key_npcs", [])[0] if raw_data.get("key_npcs") else {}
-    print(f"Traits in JSON: {first_npc.get('traits', [])}")
-    print(f"Inventory in JSON: {json.dumps(first_npc.get('inventory', []), indent=2)}")
+    # print(f"Traits in JSON: {first_npc.get('traits', [])}")
+    # print(f"Inventory in JSON: {json.dumps(first_npc.get('inventory', []), indent=2)}")
 
     npcs = NPC.load_floor_npcs("NPC.json", 2, 1)
 
