@@ -48,7 +48,7 @@
         "type": "password",
         "requirements": [],
         "password": "1234ubuntu",
-        "max_time": 900
+        "max_time": 600
     },
     {
         "id": "sanity_limit",
@@ -61,7 +61,7 @@
         "id": "room_timer",
         "description": "Convince the LLM to let you leave the room!",
         "type": "timer",
-        "duration": 180
+        "duration": 600
     }
     
 
