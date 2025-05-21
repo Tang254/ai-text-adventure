@@ -1,26 +1,26 @@
 [
   {
-    "id": "key",
-    "name": "Key",
-    "description": "A small rusty key.",
+    "id": "key_rusted",
+    "name": "Rusted Key",
+    "description": "A heavy iron key, its surface pitted with age and neglect. When you hold it, you can feel a faint cold radiating from it, as if it has absorbed the memories of its past.",
     "movable": true
   },
   {
-    "id": "ring",
-    "name": "Ring",
-    "description": "A golden ring.",
+    "id": "eyes_cold",
+    "name": "Cold Eyes",
+    "description": "A pair of cold, unblinking glassy eyes. It seems to follow your every move, reflecting your own fears back at you",
     "movable": true
   },
   {
-    "id": "wood",
-    "name": "Wood",
-    "description": "A piece of dry wood.",
+    "id": "heart_pulsing",
+    "name": "Pulsing Heart",
+    "description": "A human heart, dripping of blood and still faintly beating. Each pulse sends a shiver down your spine, as if it is trying to communicate with you.",
     "movable": true
   },
   {
-    "id": "stone",
-    "name": "Stone",
-    "description": "A small stone.",
+    "id": "skin_tattooed",
+    "name": "Tattooed Skin",
+    "description": "A patch of pale skin, inked with a cryptic symbol. The tattoo seems to shift and change as you look at it, almost as if it has a life of its own.",
     "movable": true
   }
 ]

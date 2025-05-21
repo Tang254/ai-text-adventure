@@ -4,26 +4,25 @@ import json
 
 # A global dictionary that stores all valid item combinations.
 # Keys are sorted tuples of ingredient IDs, and values are result item data.
-combination_rules = {}
+items = {}                   # id -> Item-Object
 
-
-def load_combinations(filename):
+# Items are loaded into a global dictionary because they are core objects used throughout
+def load_items(filename: str) -> None:
     """
-    Loads combination rules from a JSON file and returns them as a dictionary.
-    Each combination is mapped from a sorted tuple of ingredient IDs to a result item.
+    Lädt Item-Definitionen aus JSON-Datei
     """
     abs_path = Path(__file__).parent.parent / "resources" / filename
     with open(abs_path) as f:
-        raw_data = json.load(f)
+        raw_items = json.load(f)
 
-    return {
-        tuple(sorted(entry["ingredients"])): entry["result"]
-        for entry in raw_data
+    global items
+    items = {
+        # Convert each dict to an Item and index by its ID
+        item["id"]: Item.from_dict(item)
+        for item in raw_items
     }
 
 
-# Load the combination rules "combinations.json"
-combination_rules = load_combinations("combinations.json")
 
 
 class Item:
@@ -45,7 +44,7 @@ class Item:
         self.movable = movable
         self.holder = None  # The NPC or room currently holding the item
 
-    # wandelt das Item in ein Dictionary um, um es z.B. zu speichern oder zu übertragen
+    # Converts the item into a dictionary, useful for saving or transmitting
     def to_dict(self) -> dict:
         """
         Converts the item into a dictionary, useful for saving or transmitting.
@@ -57,7 +56,7 @@ class Item:
             "movable": self.movable
         }
 
-    # erstellt ein Item aus einem Dictionary (z.B. wenn die Daten aus einer Datei geladen werden)
+    # Creates an Item from a dictionary (e.g., when loading from a file)
     @classmethod
     def from_dict(cls, d: dict) -> "Item":
         """
@@ -70,35 +69,15 @@ class Item:
             movable=d.get("movable", True)
         )
 
-    def __repr__(self):
-        """
-        Returns a string representation of the item for debugging purposes.
-        """
-        return f"Item(id={self.id}, name={self.name}, description={self.description})"
 
-    def combine_with(self, other_item):
-        """
-        Attempts to combine this item with another item.
-        If the combination exists in 'combination_rules', returns a new combined Item.
-        Otherwise, returns None.
-        """
-        key = tuple(sorted([self.id, other_item.id]))
-
-        if key in combination_rules:
-            print("DEBUG: Kombination gefunden für:", key)
-            data = combination_rules[key]
-            return Item(
-                id=data["id"],
-                name=data["name"],
-                description=data["description"]
-            )
-        else:
-            return None
-
-    from backend.model.unlockable import Unlockable
+    from ai_text_adventure.backend.model.unlockable import Unlockable
 
     def unlocks(self, unlockable: 'Unlockable') -> bool:
         """
         Return True if this item is the correct key for that Unlockable.
         """
         return getattr(unlockable, 'key_id', None) == self.id
+
+
+# Load the item definitions from "items.json"
+load_items("items.json")  

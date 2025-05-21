@@ -1,6 +1,10 @@
-from typing import List, Optional
-from backend.model.npc import NPC
-from backend.model.player import Player
+from typing import List, Optional, Dict
+from ai_text_adventure.backend.model.npc import NPC
+from ai_text_adventure.backend.model.player import Player
+from ai_text_adventure.backend.model.item import Item
+from pathlib import Path
+import time
+import json
 
 
 class Puzzle:
@@ -13,27 +17,78 @@ class Puzzle:
         self.description = description
         self.type = type
         self.is_solved = False
+    
+    # Two puzzles are considered equal if their IDs match
+    def __eq__(self, other):
+        return isinstance(other, Item) and self.id == other.id
 
-    # attempt-Dict ist die maschinenlesbare Version der Spielereingabe
+    # Hash based on the puzzle ID
+    def __hash__(self):
+        return hash(self.id)
+
+
     def validate(self, attempt: dict) -> bool:
         """
         Validate the player's attempt (e.g., answers, codes, item usage).
-        This method should be overridden in subclasses.
+        This method should be overwritten in subclasses.
         """
         raise NotImplementedError
 
 
+# Idea: The player has to move a block to a specific location, behind the block is a power box
+# The player has to press a button to power the elevator or switch on the button
+
 class PowerPuzzle(Puzzle):
     """
-    Puzzle in which the player has to press a button to power an elevator.
+    Puzzle in which the player has to move a block, 
+    activate a power box, and then press a button to power an elevator.
     """
 
+    def __init__(
+        self,
+        id: str,
+        description: str,
+        type: str,
+        required_objects: dict,
+        forbidden_positions = None
+    ):
+        super().__init__(id, description, type)
+        self.required_objects = required_objects
+        self.forbidden_positions = forbidden_positions if forbidden_positions is not None else []
+        self.current_step = 0
+
+
     def validate(self, attempt: dict) -> bool:
-        # Check if the player pressed the correct target
-        if attempt.get("action") == "press" and attempt.get("target") == self.id:
-            self.is_solved = True
-            print("The elevator is now powered!")
+        """
+        Checks if all required conditions are met in the player's attempt.
+        The attempt dict should contain:
+            'block_position': (x, y),
+            'power_box_activated': True/False,
+            'button_pressed': True/False
+        """
+        # Check if block is not in a forbidden position
+        if self.current_step == 0:
+            block_position = attempt.get("block_position") 
+            if block_position not in self.forbidden_positions:
+                # Advance to the next step
+                self.current_step = 1 
+            return False
+    
+        # Check if power box is activated
+        if self.current_step == 1:
+            power_box_activated = attempt.get("power_box_activated") == self.required_objects.get("power_box_activated")
+            if power_box_activated:
+                # Advance to the next step
+                self.current_step = 2
+            return False
+
+        # Check if button is pressed
+        if self.current_step == 2:
+            button_pressed = attempt.get("button_pressed") == self.required_objects.get("button_pressed")
+
+            self.is_solved = button_pressed
             return self.is_solved
+        
         return False
 
 
@@ -48,7 +103,7 @@ class ItemExchangePuzzle(Puzzle):
         id: str,
         description: str,
         type: str,
-        requirements: List[str],
+        requirements: list,
         npc: NPC,
         reward: str,
         previous_puzzle: Optional['ItemExchangePuzzle'] = None
@@ -60,16 +115,21 @@ class ItemExchangePuzzle(Puzzle):
         self.previous_puzzle = previous_puzzle
 
     def validate(self, attempt: dict) -> bool:
-        # Check if the previous puzzle (if any) is solved
+        # If there is a previous puzzle, check if it is solved first
         if self.previous_puzzle and not self.previous_puzzle.is_solved:
             print(
                 f"[DEBUG] Previous puzzle {self.previous_puzzle.id} not solved.")
             return False
 
         item = attempt.get("item")
-        if item in self.requirements:
+        if not isinstance(item, Item):
+            return False
+
+        # Check if the item ID is in the list of required items
+        if item.id in self.requirements:
             # Correct item given
             self.correct_item_given(item)
+            self.is_solved = True
             return True
         else:
             # Wrong item given
@@ -79,16 +139,13 @@ class ItemExchangePuzzle(Puzzle):
     def correct_item_given(self, item: str):
         """
         Handle the case when the correct item is given.
-        Gain trust, puts the item in the NPC's inventory, and gives a reward.
+        Increases trust and rewards the player.
         """
-        self.npc.inventory.add_item(item)
         # Reward trust
-        self.npc.trust = min(100, self.npc.trust + 30)
-        self.is_solved = True
+        self.npc.trust.increase(30) # could be another value
 
         print(f"Thank you for the {item}!")
-        print(
-            f"Your trust with {self.npc.id} has increased to {self.npc.trust}.")
+        print(f"Your trust with {self.npc.id} has increased to {self.npc.trust}.")
 
         # Reward item
         if self.reward != "trust":
@@ -100,13 +157,11 @@ class ItemExchangePuzzle(Puzzle):
         Increase anger.
         """
         # Reward anger
-        self.npc.anger = min(100, self.npc.anger + 30)
+        self.npc.anger.increase(30) # could be another value
 
         print(f"Why would I need {item}.")
         print(f"The anger of {self.npc.id} has increased to {self.npc.anger}.")
 
-        if self.npc.anger >= 100:
-            print(f"Seems like you will stay in this facility forever.")
 
 
 class TrustPuzzle(Puzzle):
@@ -130,24 +185,9 @@ class TrustPuzzle(Puzzle):
         self.required_trust = required_trust
 
     def validate(self, attempt: dict) -> bool:
-        if self.npc.trust < self.required_trust:
-            # Check if NPC trust level is high enough
-            print(
-                f"{self.npc.id} Not enough trust ({self.npc.trust}/{self.required_trust}).")
-            return False
-
-        # Check if NPC has the reward item
-        if not self.npc.inventory.has_item(self.reward):
-            print(f"{self.npc.id} I don't have {self.reward}.")
-            return False
-
-        # Transfer item from NPC to player
-        player: Player = attempt.get("player")
-        if player:
-            self.npc.inventory.remove_item(self.reward)
-            player.inventory.add_item(self.reward)
+        # Check if NPC trust level is high enough
+        if self.npc.trust.current >= self.required_trust:
             self.is_solved = True
-            print(f"{self.npc.id} Here, take this.")
             return True
         return False
 
@@ -155,7 +195,7 @@ class TrustPuzzle(Puzzle):
 class SanityPuzzle(Puzzle):
     """
     Puzzle that triggers when player's sanity drops to a minimum threshold.
-    When sanity <= 0, the player loses.
+    When sanity <= 0, the player starts with self-conversation (not implemented here).
     Should be checked frequently during gameplay.
     """
 
@@ -171,20 +211,19 @@ class SanityPuzzle(Puzzle):
 
     def validate(self, attempt: dict) -> bool:
         """
-        Check sanity of player, you lose if sanity is <= 0
+        Check whether the player's sanity is below the minimum threshold.
         """
         player: Player = attempt.get("player")
-        if player and player.sanity_bar <= self.min_sanity:
-            self.is_solved
-            print("You have lost all your sanity.")
-            return True
-        return False
+        if not player:
+            return False
+    
+        self.is_solved = player.sanity_bar <= self.min_sanity
+        return self.is_solved
 
 
 class PasswordPuzzle(Puzzle):
     """ 
     Puzzle in which the player has to enter a password to solve it.
-    The password is only known to the player if they have a flag set.
     """
 
     def __init__(
@@ -193,30 +232,184 @@ class PasswordPuzzle(Puzzle):
         description: str,
         type: str,
         password: str,
-        max_time: int = 900
+        max_time: int = 900,
+        max_attempts: int = 3
     ):
         super().__init__(id, description, type)
         self.password = password
         self.max_time = max_time
+        self.max_attempts = max_attempts
+        self.attempt_count = 0
+        self.has_failed = False # Flag to indicate if the player has failed the puzzle
 
     def validate(self, attempt: dict) -> bool:
-        game_time: int = attempt.get("game_time", 0)
+        game_time = attempt.get("time", 0)
 
         # Check if time limit exceeded
-        if game_time >= self.max_time:
-            print("You have run out of time.")
+        if self.has_failed or self.is_solved:
             return False
-
-        # Check if player has learned the password (knowledge flag)
-        if not attempt.get("password_knowledge_flag", False):
-            print("You don't know the password.")
+        
+        # Check if the player has exceeded the maximum time
+        if game_time > self.max_time:
+            self.has_failed = True
             return False
-
-        # Verify the password
-        if attempt.get("password") != self.password:
-            print("That's not the right password.")
-            return False
-        else:
-            print("Correct password!")
+        
+        # Check if the password is correct
+        if attempt.get("password") == self.password:
             self.is_solved = True
             return True
+        else:
+            # Incorrect password
+            self.attempt_count += 1
+            # Check if the player has exceeded the maximum attempts
+            if self.attempt_count >= self.max_attempts:
+                self.has_failed = True
+            return False
+
+        
+
+class TimerPuzzle(Puzzle):
+    """
+    Puzzle that is solved if the player leaves the room before time runs out.
+    Timer starts automatically when the room is entered (game start)
+    Returns True if the door is opened in time and fails if time runs out
+    """
+
+    def __init__(
+        self,
+        id: str,
+        description: str,
+        type: str,
+        duration: int
+    ):
+        super().__init__(id, description, type)
+        self.timer_duration = duration
+        self.timer_start = time.time()  # Start the timer immediately
+        self.has_failed = False  # Flag to indicate if the player has failed the puzzle
+    
+    
+    def remaining_time(self) -> float:
+        """
+        Returns remaining time in seconds.
+        """
+        elapsed_time = time.time() - self.timer_start
+        return max(self.timer_duration - elapsed_time, 0)
+
+    def remaining_time_str(self) -> str:
+        """
+        Returns the remaining time as a formatted string.
+        """
+        seconds = int(self.remaining_time())
+        minutes, seconds = divmod(seconds, 60)
+        return f"{minutes:02d}:{seconds:02d}"
+    
+    def check_status(self) -> None:
+        """
+        Check if the timer has expired.
+        Should be called regularly by the main game loop (e.g., every second).
+        Updates the puzzle status automatically.
+        """
+        if self.remaining_time() <= 0 and not self.is_solved:
+            self.has_failed = True
+
+    
+    def validate(self, attempt: dict) -> bool:
+        """
+        Validate the player's attempt based on the remaining time.
+        attempt = {
+            'exit_triggered': True/False  # Set by the game when the player tries to exit
+        }
+        """
+        self.check_status() # Update status
+
+        if self.has_failed:
+            return False
+        
+        if attempt.get("exit_triggered", False):
+            self.is_solved = True
+            return True
+        
+        return False
+        
+
+def load_puzzles(filename: str, npc_registry: Dict[str, NPC]) -> Dict[str, Puzzle]:
+    """
+    Load all puzzles from a JSON file and link them to NPCs.
+    This function should be called at the start of the game.
+    """
+    abs_path = Path(__file__).parent.parent / "resources" / filename
+    with open(abs_path, "r", encoding="utf-8") as f:
+        raw_puzzles = json.load(f)
+
+    puzzles = {}
+
+    # 1. Create puzzle objects (without previous_puzzle references)
+    for p in raw_puzzles:
+        p_type = p["type"]
+
+        if p_type == "power":
+            puzzle = PowerPuzzle(
+                id=p["id"],
+                description=p["description"],
+                type=p["type"],
+                required_objects=p.get("required_objects", {}),
+                forbidden_positions=p.get("forbidden_positions", [])
+            )
+
+        elif p_type == "item_exchange":
+            puzzle = ItemExchangePuzzle(
+                id=p["id"],
+                description=p["description"],
+                type=p["type"],
+                requirements=p("requirements", []),
+                npc=npc_registry[p["npc"]],
+                reward=p.get("reward"),
+                previous_puzzle=None  # Wird später gesetzt
+            )
+
+        elif p_type == "trust":
+            puzzle = TrustPuzzle(
+                id=p["id"],
+                description=p["description"],
+                type=p["type"],
+                npc=npc_registry[p["npc"]],
+                reward=p.get("reward"),
+                required_trust=p.get("required_trust")
+            )
+
+        elif p_type == "sanity":
+            puzzle = SanityPuzzle(
+                id=p["id"],
+                description=p["description"],
+                type=p["type"],
+                min_sanity=p.get("min_sanity", 0)
+            )
+        elif p_type == "password":
+            puzzle = PasswordPuzzle(
+                id=p["id"],
+                description=p["description"],
+                type=p["type"],
+                password=p.get("password"),
+                max_time=p.get("max_time", 900)
+            )
+        elif p_type == "timer":
+            puzzle = TimerPuzzle(
+                id=p["id"],
+                description=p["description"],
+                type=p["type"],
+                duration=p.get("duration", 900)
+            )
+        
+        puzzles[p["id"]] = puzzle
+
+    # 2. Set previous_puzzle references
+    for p in raw_puzzles:
+        if p["type"] == "item_exchange" and "previous_puzzle" in p:
+            current = puzzles[p["id"]]
+            previous = puzzles[p["previous_puzzle"]]
+            if isinstance(current, ItemExchangePuzzle):
+                current.previous_puzzle = previous
+
+    return puzzles
+        
+    

@@ -1,18 +1,18 @@
 [
   {
-    "ingredients": ["stone", "wood"],
+    "ingredients": ["heart_pulsing", "skin_tattooed"],
     "result": {
-      "id": "campfire",
-      "name": "campfire",
-      "description": "A small fire."
+      "id": "cursed_heart",
+      "name": "Cursed Heart",
+      "description": "As the tattooed skin absorbs the pulsing heart, it begins to glow with an eerie light. The heart beats in sync with the tattoo, creating a haunting melody that echoes in your mind. You can feel the curse taking hold, binding your fate to this dark creation."
     }
   },
   {
-    "ingredients": ["key", "ring"],
-    "result": {
-      "id": "keyring",
-      "name": "keyring",
-      "description": "A key with a ring."
+      "ingredients": ["wood", "nails", "hammer"],
+      "result": {
+          "id": "wood_construction",
+          "name": "Holzkonstruktion",
+          "description": "Stabile Holzverbindung"
     }
   }
 ]
