@@ -28,7 +28,7 @@ class Persona:
                 return str(z)
 
         character_description = "\n".join([f"{label}: {parse_vals(value)}" for label, value in zip(
-            ["Traits", "Abilities", "Background", "Knowledge", "Inventory"], [self.npc.character_traits, self.npc.abilities, self.npc.background, self.npc.knowledge, self.npc.inventory])])
+            ["Traits", "Abilities", "Background", "Knowledge"], [self.npc.character_traits, self.npc.abilities, self.npc.background, self.npc.knowledge])])
 
         npc_alignment = "\n".join([f"{label}: {value.current}/{value.max}" for label, value in zip(
             ["Trust", "Anger"], [self.npc.trust, self.npc.anger])])
