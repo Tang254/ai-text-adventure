@@ -1,0 +1,263 @@
+import json
+import argparse
+import os
+from backend.ai.generate_npc import generate_npc
+from backend.model.npc import NPC
+from backend.model.traits import CharacterTrait
+from backend.model.ability import Ability
+from backend.ai.persona import Persona
+from backend.utils.random_utils import load_json
+from backend.ai.chat_client import ChatClient, ChatMessage
+
+def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, output_file=None):
+    """
+    Test the Persona class with an NPC from a specific floor.
+    
+    Parameters:
+        floor (int): The floor number (1, 2, or 3)
+        use_key_npc (bool): Whether to use a key NPC or generate a side NPC
+        npc_index (int): Index of the NPC to use (for key NPCs)
+        output_file (str): Path to the output file (if None, prints to console)
+    
+    Returns:
+        tuple: (npc, persona) - The created NPC and Persona objects
+    """
+    # Create a list to store output messages
+    output_messages = []
+    
+    def log(message):
+        """Helper function to log messages to either file or console"""
+        if output_file:
+            output_messages.append(message)
+        else:
+            print(message)
+    
+    # If no floor is specified, show selection menu
+    if floor is None or use_key_npc is None:
+        print("Which NPC would you like to test?")
+        print("1. Ann Vire (Floor 2)")
+        print("2. Dr. Elias Vire (Floor 3)")
+        print("3. Echo (Floor 1)")
+        print("4. Generate a side NPC for Floor 1")
+        print("5. Generate a side NPC for Floor 2")
+        print("6. Generate a side NPC for Floor 3")
+        
+        choice = input("Enter choice (1-6): ")
+        
+        # Map choice to floor, key_npc, and index
+        npc_mapping = {
+            "1": (2, True, 0),  # Ann Vire on Floor 2
+            "2": (3, True, 0),  # Dr. Elias Vire on Floor 3
+            "3": (1, True, 0),  # Echo on Floor 1
+            "4": (1, False, 0),  # Generate side NPC for Floor 1
+            "5": (2, False, 0),  # Generate side NPC for Floor 2
+            "6": (3, False, 0),  # Generate side NPC for Floor 3
+        }
+        
+        # Opening dialogues for each NPC
+        opening_dialogues = {
+            "1": "The small girl looks up from her doll, her eyes unnaturally bright. \"Have you come to play with me? Or perhaps... to offer a gift?\"",
+            "2": "Dr. Vire glances up from his clipboard, adjusting his glasses. \"Subject identified. State your purpose for this interaction. My time is valuable.\"",
+            "3": "The terminal flickers to life. \"FACILITY INTERFACE ECHO ONLINE. IDENTIFYING... UNAUTHORIZED SUBJECT DETECTED. State your clearance level and purpose.\"",
+            "4": "A side NPC from Floor 1 approaches you...",
+            "5": "A side NPC from Floor 2 approaches you...",
+            "6": "A side NPC from Floor 3 approaches you..."
+        }
+        
+        if choice not in npc_mapping:
+            print("Invalid choice. Defaulting to Ann Vire.")
+            floor, use_key_npc, npc_index = 2, True, 0
+            choice = "1"
+        else:
+            floor, use_key_npc, npc_index = npc_mapping[choice]
+            
+        # Store the choice for later use with opening dialogue
+        selected_choice = choice
+    else:
+        selected_choice = None
+    
+    # Load NPC data from the JSON file
+    npc_data = load_json("NPC.json", write=False)
+    
+    if use_key_npc:
+        # Use a key NPC from the specified floor
+        key_npcs = [npc for npc in npc_data.get("key_npcs", []) if npc.get("floor") == floor]
+        
+        if not key_npcs:
+            log(f"No key NPCs found for floor {floor}")
+            return None, None
+            
+        if npc_index >= len(key_npcs):
+            log(f"NPC index {npc_index} out of range. Using index 0 instead.")
+            npc_index = 0
+            
+        selected_npc_data = key_npcs[npc_index]
+        log(f"Using key NPC: {selected_npc_data.get('id')}")
+        
+        # Create NPC object from the key NPC data
+        traits = CharacterTrait.get_trait_by_names(
+            [trait.upper() for trait in selected_npc_data.get("traits", [])]
+        )
+        
+        abilities = [
+            Ability(a["name"], a["description"])
+            for a in selected_npc_data.get("abilities", [])
+        ]
+        
+        npc = NPC(
+            id=selected_npc_data.get("id"),
+            background=selected_npc_data.get("background", ""),
+            knowledge=selected_npc_data.get("knowledge", ""),
+            character_traits=traits,
+            abilities=abilities,
+            is_key_npc=True,
+            floor=floor
+        )
+        
+        # Add inventory items
+        if "inventory" in selected_npc_data:
+            for item in selected_npc_data["inventory"]:
+                npc.inventory.add_item_from_dict(item)
+                
+    else:
+        # Generate a side NPC using the template for the specified floor
+        templates = [t for t in npc_data.get("side_npc_templates", []) if t.get("floor") == floor]
+        
+        if not templates:
+            log(f"No side NPC templates found for floor {floor}")
+            return None, None
+            
+        template = templates[0]
+        npc_id = f"test_side_npc_floor_{floor}"
+        
+        log(f"Generating side NPC for floor {floor}...")
+        generated_npc_data = generate_npc(template, npc_id, floor)
+        
+        # Create NPC object from the generated data
+        traits = CharacterTrait.get_trait_by_names(
+            [trait.upper() for trait in generated_npc_data.get("traits", [])]
+        )
+        
+        abilities = [
+            Ability(a["name"], a["description"])
+            for a in generated_npc_data.get("abilities", [])
+        ]
+        
+        npc = NPC(
+            id=npc_id,
+            background=generated_npc_data.get("background", ""),
+            knowledge=generated_npc_data.get("knowledge", ""),
+            character_traits=traits,
+            abilities=abilities,
+            is_key_npc=False,
+            floor=floor
+        )
+        
+        # Add inventory items
+        if "inventory" in generated_npc_data:
+            for item in generated_npc_data["inventory"]:
+                npc.inventory.add_item_from_dict(item)
+    
+    # Create a Persona for the NPC
+    log("\nCreating Persona for the NPC...")
+    persona = Persona(npc=npc)
+    
+    # Log NPC details
+    log("\n===== NPC DETAILS =====")
+    log(f"ID: {npc.id}")
+    log(f"Floor: {npc.floor}")
+    log(f"Is Key NPC: {npc.is_key_npc}")
+    log(f"Background: {npc.background[:150]}..." if len(npc.background) > 150 else f"Background: {npc.background}")
+    log(f"Knowledge: {npc.knowledge[:150]}..." if len(npc.knowledge) > 150 else f"Knowledge: {npc.knowledge}")
+    
+    log("\nTraits:")
+    for trait in npc.character_traits:
+        log(f"- {trait.name}: {trait.description[:100]}...")
+    
+    log("\nAbilities:")
+    for ability in npc.abilities:
+        log(f"- {ability.name}: {ability.description}")
+    
+    log("\nInventory:")
+    for item in npc.inventory.items:
+        log(f"- {item.id}: {item.name} - {item.description}")
+    
+    # Log Persona prompts
+    log("\n===== PERSONA PROMPTS =====")
+    log("System Prompt:")
+    log(persona.system_prompt)
+    
+    log("\nQuery Prompt Template:")
+    log(persona.query_prompt)
+    
+    # Write to file if output_file is specified
+    # if output_file:
+    #     os.makedirs(os.path.dirname(output_file), exist_ok=True)
+    #     with open(output_file, 'w', encoding='utf-8') as f:
+    #         for message in output_messages:
+    #             f.write(f"{message}\n")
+    #     print(f"Output written to {output_file}")
+    
+    # Start interactive conversation if running in interactive mode
+    if selected_choice is not None:
+        # Display opening dialogue based on choice
+        opening_dialogues = {
+            "1": "The small girl looks up from her doll, her eyes unnaturally bright. \"Have you come to play with me? Or perhaps... to offer a gift?\"",
+            "2": "Dr. Vire doesn’t look up. \"“Back already? I expected sedation to last longer.”\"",
+            "3": "The terminal flickers to life. \"FACILITY INTERFACE ECHO ONLINE.\"",
+            "4": "A side NPC from Floor 1 approaches you...",
+            "5": "A side NPC from Floor 2 approaches you...",
+            "6": "A side NPC from Floor 3 approaches you..."
+        }
+        
+        print("\n=== Begin Conversation ===")
+        print(f"\n{npc.id}: {opening_dialogues.get(selected_choice, 'Hello there.')}")
+        print(f"\nYou are now talking to {npc.id}. Type 'exit' to end the conversation.")
+        
+        # Initialize chat client for NPC responses
+        client = ChatClient()
+        
+        while True:
+            # Get user input
+            user_input = input("\nYou: ")
+            
+            # Check if user wants to exit
+            if user_input.lower() == 'exit':
+                print("\nEnding conversation.")
+                break
+            
+            # Format the query with the user input
+            formatted_query = persona.query_prompt.format(input=user_input)
+            
+            # Send the query to the LLM using ChatMessage objects
+            messages = [
+                ChatMessage(role="system", content=persona.system_prompt),
+                ChatMessage(role="user", content=formatted_query)
+            ]
+            
+            response = client.send(messages)
+            
+            # Display the NPC's response
+            print(f"\n{npc.id}: {response.content}")
+    
+    return npc, persona
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Test Persona with NPCs from different floors")
+    parser.add_argument("--floor", type=int, choices=[1, 2, 3], default=None, 
+                        help="Floor number (1, 2, or 3)")
+    parser.add_argument("--key", action="store_true", default=None,
+                        help="Use a key NPC instead of generating a side NPC")
+    parser.add_argument("--index", type=int, default=0, 
+                        help="Index of the key NPC to use (if --key is specified)")
+    parser.add_argument("--output", type=str, default=None,
+                        help="Path to output file (if not specified, prints to console)")
+    
+    args = parser.parse_args()
+    
+    test_persona_with_floor_npc(
+        floor=args.floor, 
+        use_key_npc=args.key, 
+        npc_index=args.index,
+        output_file=args.output
+    )

@@ -20,13 +20,15 @@ class Persona:
         """
         def parse_vals(z):
             if isinstance(z, list):
+                if not z:
+                    return "" #handle empty lists
                 return reduce(
                     lambda x, y: f"{str(x)} | {str(y)} ", z) if len(z) > 1 else str(z[0])
             else:
                 return str(z)
 
         character_description = "\n".join([f"{label}: {parse_vals(value)}" for label, value in zip(
-            ["Traits", "Abilities", "Background", "Knowledge"], [self.npc.character_traits, self.npc.abilities, self.npc.background, self.npc.knowledge])])
+            ["Traits", "Abilities", "Background", "Knowledge", "Inventory"], [self.npc.character_traits, self.npc.abilities, self.npc.background, self.npc.knowledge, self.npc.inventory])])
 
         npc_alignment = "\n".join([f"{label}: {value.current}/{value.max}" for label, value in zip(
             ["Trust", "Anger"], [self.npc.trust, self.npc.anger])])

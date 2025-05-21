@@ -50,8 +50,8 @@ class CharacterTrait:
         traits_data = load_json("trait.json")
         
         # Print for debugging
-        print(f"Looking for traits: {trait_names}")
-        print(f"Available traits in trait.json: {[t.get('trait') for t in traits_data]}")
+        # print(f"Looking for traits: {trait_names}")
+        # print(f"Available traits in trait.json: {[t.get('trait') for t in traits_data]}")
         
         for trait_dict in traits_data:
             try:
@@ -64,7 +64,7 @@ class CharacterTrait:
                 print(f"Unknown trait name: {trait_dict.get('trait')}")
         
         
-        print(f"Found traits: {[t.name for t in traits]}")
+        # print(f"Found traits: {[t.name for t in traits]}")
         
         return traits
 

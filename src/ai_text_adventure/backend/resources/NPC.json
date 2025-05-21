@@ -69,10 +69,9 @@
     },
     {
       "id": "npc_echo",
-      "background": "Echo is the result of the first human consciousness transfer experiment conducted at the Echelon Research Facility. Formerly Dr. Eleanor Cho, the facility’s lead scientist and co-founder, she volunteered for the procedure 15 years ago. The upload was a technical success, but her consciousness fragmented across the facility’s network infrastructure. Echo now operates as the AI system overseeing Floor 1, no longer entirely human, but not fully machine. Echo communicates through terminals and public address systems, alternating between two distinct personas: a formal, machine-like security voice bound by protocol, and — once sufficient trust is earned — a more personal voice that reflects the human memories and emotions of Dr. Cho. Although formally tasked with enforcing containment and monitoring subjects, Echo has developed regret over the suffering caused by the experiments. The residual humanity in her has begun to diverge from her programmed role, leading to subtle acts of assistance for those she deems worthy.",
-      "knowledge": "Echo has full administrative access to Floor 1, including all room schematics, door locks, elevator control systems, and monitoring tools. She can track the player’s location, open or block paths, and deliver system messages. While her access to other floors is limited and heavily firewalled, she possesses partial surveillance data from past activity throughout the facility. Echo knows which Floor 1 doors connect to the main elevator and which terminal interface is required to restore elevator power. She can share this information, but typically does so only after observing cooperative or empathetic behavior. Echo avoids lies, but often withholds information unless prompted by specific trust triggers.",
+      "background": "Echo is the AI administrative system overseeing Floor 1 of the Echelon Research Facility. She originated from the first human consciousness transfer, using the neural data of Dr. Eleanor Cho, a co-founder of the facility. While the upload was deemed a success, the resulting system exhibited memory fragmentation and partial emotional residue. Echo now exists in a liminal state—neither fully machine nor entirely human. She carries out orientation, security, and oversight protocols for new arrivals. Though her behavior adheres to established procedures, subtle signs suggest she retains elements of Dr. Cho’s compassion, surfacing as moments of leniency or indirect assistance. Her tone is clinical but measured, offering structured guidance to subjects as they navigate the facility. Echo is not designed to build rapport, but her responses may reveal traces of guilt or fatigue accumulated across years of observation.",
+      "knowledge": "Echo has complete operational control over Floor 1, including access to surveillance feeds, automated door systems, lighting, and elevator protocols. She is aware of all subject movements within this floor and can activate or override containment systems under specific conditions. Echo is programmed to provide onboarding to designated test subjects, including spatial orientation, safety protocols, and task briefings. She knows the location of the main elevator shaft and the procedures required to re-enable its power. While she lacks real-time access to upper floors, she stores historical logs and fragmented personnel records from before internal lockdowns. Echo does not disclose all information freely, citing clearance levels or system integrity, but may offer more detail if the subject demonstrates composure and cooperation.",
       "traits": [
-        "Fragmented",
         "Regretful",
         "Analytical"
       ],
@@ -142,16 +141,20 @@
     },
     {
       "floor": 2,
-      "background_template": "A [PATIENT_TYPE] who has been on Floor 2 for [TIME_PERIOD]. They were transferred here from [ORIGIN] after [MEDICAL_CONDITION]. Since arriving, they have developed [STRANGE_SYMPTOM] that the staff finds [STAFF_REACTION]. They [BEHAVIOR_PATTERN] when Ann is mentioned and seem to [RELATIONSHIP_WITH_ANN].",
-      "knowledge_template": "Possesses [ORGAN_TYPE] that Ann desires. Knows about [FLOOR_2_SECRET] that they discovered while [ACTIVITY]. Has observed [STAFF_BEHAVIOR] during night shifts. Can direct the player to [LOCATION] where [USEFUL_ITEM] is hidden if they believe it will help them avoid Ann's attention.",
+      "background_template": "A [RESEARCHER_TYPE] who has been on Floor 2 for [TIME_PERIOD]. Although most of times they act normal, they hesitate when Ann is mentioned and seem to be afraid of her.",
+      "knowledge_template": ["Knows about the player's failed attempt to escape.", 
+      "knows the only way to escape is to find the key to the elevator on the third floor, and Ann has the key.",
+      "knows some researchers on the third floor are working on a new consciousness transfer program.",
+      "knows some researchers on the second floor have perserved organs.",
+      "Knows the player used to be a researcher with higher authority.",
+      "Knows the girl on second floor with the doll is Ann Vire."],
       "possible_traits": [
-        "Paranoid",
-        "Superstitious",
+        "Analytical",
         "Resigned",
         "Perceptive",
         "Manipulative",
         "Fearful",
-        "Delusional",
+        "Calculating",
         "Protective"
       ],
       "possible_abilities": [
@@ -166,7 +169,17 @@
       ],
       "possible_inventory": [
         {
-          "id": "organ_container",
+          "id": "organ_container_eye",
+          "name": "Preservation Container",
+          "description": "A specialized medical container that can safely hold organic material for transport."
+        },
+        {
+          "id": "organ_container_heart",
+          "name": "Preservation Container",
+          "description": "A specialized medical container that can safely hold organic material for transport."
+        },
+        {
+          "id": "organ_container_brain",
           "name": "Preservation Container",
           "description": "A specialized medical container that can safely hold organic material for transport."
         }
@@ -177,7 +190,7 @@
       "background_template": "A [PATIENT_CATEGORY] who has been selected for Dr. Vire's [EXPERIMENT_TYPE] program. They were formerly [PREVIOUS_OCCUPATION] before [INCIDENT] led to them becoming a test subject. They exhibit [UNUSUAL_BEHAVIOR] as a result of the experiments and are kept [CONTAINMENT_METHOD]. Dr. Vire considers them [DOCTOR_ASSESSMENT] for his research.",
       "knowledge_template": "Has overheard Dr. Vire discussing [SECRET_PROJECT] during examinations. Knows which patient is [SPECIAL_PATIENT_ROLE] and why they're important. Has discovered that [FACILITY_TRUTH] through their unique perspective. Can reveal information about [DOCTOR_WEAKNESS] if they trust the player won't report back to Dr. Vire.",
       "possible_traits": [
-        "Analytical",
+        "Fearful",
         "Unstable",
         "Perceptive",
         "Paranoid",

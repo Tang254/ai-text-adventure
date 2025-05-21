@@ -1,5 +1,7 @@
 from typing import Dict, Any, List
+import random
 from backend.ai.chat_client import ChatClient, ChatMessage
+from backend.utils.random_utils import load_json
 
 def generate_npc(template: Dict[str, Any], npc_id: str, floor: int) -> Dict[str, Any]:
     """
@@ -16,7 +18,6 @@ def generate_npc(template: Dict[str, Any], npc_id: str, floor: int) -> Dict[str,
     
     client = ChatClient(model="gpt-4o-mini", temperature=0.7, max_tokens=1024)
     
-    
     traits_str = "\n".join([f"- {trait}" for trait in template.get("possible_traits", [])])
     
     abilities_str = ""
@@ -26,7 +27,17 @@ def generate_npc(template: Dict[str, Any], npc_id: str, floor: int) -> Dict[str,
     inventory_str = ""
     for item in template.get("possible_inventory", []):
         inventory_str += f"- {item['id']}: {item['name']} - {item['description']}\n"
-    
+
+    # handle knowledge templates for side NPCs
+    if isinstance(template.get("knowledge_template", []), list):
+        knowledge_templates = template.get("knowledge_template", [])
+        # Select 3-4 random knowledge items, or all if there are fewer than 3
+        num_knowledge_items = min(random.randint(3, 4), len(knowledge_templates))
+        selected_knowledge_templates = random.sample(knowledge_templates, num_knowledge_items)
+        knowledge_str = "\n".join([f"- {item}" for item in selected_knowledge_templates])
+    else:
+        knowledge_str = template.get("knowledge_template", "")
+
     # Create the system prompt
     system_prompt = f"""You are an NPC generator for a psychological horror game set in a research facility called Echelon.
 Your task is to create a detailed side character for Floor {floor} that fits within the game's atmosphere.
@@ -39,7 +50,8 @@ Use the following template for the background (replace the placeholders in brack
 {template.get("background_template", "")}
 
 Use the following template for their knowledge (replace the placeholders in brackets with specific details):
-{template.get("knowledge_template", "")}
+{knowledge_str}
+
 
 Select 2-3 traits from this list:
 {traits_str}
