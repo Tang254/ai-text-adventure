@@ -21,6 +21,82 @@
   },
   {
     "trait": "FRAGMENTED",
-    "description": "placeholder text."
+    "description": "Has a fractured sense of self, with different aspects of personality emerging at different times."
+  },
+  {
+    "trait": "ANCIENT",
+    "description": "Possesses knowledge and perspective from a time long past."
+  },
+  {
+    "trait": "DECEPTIVE",
+    "description": "Skilled at hiding true intentions and presenting a false front."
+  },
+  {
+    "trait": "MANIPULATIVE",
+    "description": "Adept at influencing others to achieve personal goals."
+  },
+  {
+    "trait": "PARANOID",
+    "description": "Constantly suspicious of others' motives and intentions."
+  },
+  {
+    "trait": "PERCEPTIVE",
+    "description": "Highly observant and insightful about surroundings and people."
+  },
+  {
+    "trait": "Delusional",
+    "description": "Holds distorted beliefs about herself or the world, ignoring contrary evidence."
+  },
+  {
+    "trait": "Observant",
+    "description": "Notices subtle details others often miss, making keen mental notes."
+  },
+  {
+    "trait": "Traumatized",
+    "description": "Haunted by past experiences, reacts strongly to familiar threats."
+  },
+  {
+    "trait": "Calculating",
+    "description": "Cold and precise in her thinking, always weighing outcomes before acting."
+  },
+  {
+    "trait": "Forgetful",
+    "description": "Struggles to retain memories, often misplaces important facts or objects."
+  },
+  {
+    "trait": "Desperate",
+    "description": "Driven by a sense of urgency or loss, willing to take extreme measures."
+  },
+  {
+    "trait": "Superstitious",
+    "description": "Relies on rituals or symbols to feel safe, even when logic fails her."
+  },
+  {
+    "trait": "Resigned",
+    "description": "Has accepted her fate, no longer fights against what she believes is inevitable."
+  },
+  {
+    "trait": "Fearful",
+    "description": "Easily intimidated, tends to avoid confrontation or risk."
+  },
+  {
+    "trait": "Protective",
+    "description": "Puts others’ safety above her own, especially those she grows attached to."
+  },
+  {
+    "trait": "Analytical",
+    "description": "Breaks down situations logically, often emotionally detached."
+  },
+  {
+    "trait": "Unstable",
+    "description": "Shifts rapidly between moods, unpredictable in both action and speech."
+  },
+  {
+    "trait": "Vengeful",
+    "description": "Never forgets a slight; driven by a deep desire to make others pay."
+  },
+  {
+    "trait": "Cooperative",
+    "description": "Works easily with others when aligned with her goals."
   }
 ]

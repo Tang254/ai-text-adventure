@@ -1,12 +1,13 @@
 {
   "key_npcs": [
     {
-      "id": "npc_ann",
-      "background": "A sickly young girl, always seen sitting in her hospital bed clutching a worn-out doll.",
-      "knowledge": "She knows secrets about the second floor, and hints at what lies beyond.",
+      "id": "npc_annVire",
+      "background":"Ann Vire presents as a delicate 12-year-old girl with pale skin, large eyes, and an unnaturally calm demeanor. She resides in a locked hospital room on Floor 2, surrounded by childish drawings and clutching her doll, “Mimi.” Official records identify her as the daughter of Dr. Elias Vire, a neuroscientist involved in early consciousness preservation trials. After Ann was diagnosed with terminal brain cancer, Dr. Vire performed an unauthorized consciousness transfer on her. During the procedure, an unidentified non-human entity seized control of Ann’s body, suppressing her original consciousness. The entity now poses as Ann, mimicking a sweet and innocent child, but is cognitively and behaviorally distinct. It uses playful language, sings in rhymes, and exhibits sudden tonal shifts into ancient or threatening registers when provoked. The entity’s current goal is to acquire specific human organs from Floor 2 patients to complete a bodily transformation ritual. Several staff have gone missing after entering her room, and access is now restricted." ,
+      "knowledge": "The entity inhabiting Ann’s body possesses a full mental map of Floor 2, including concealed storage areas and bypass routes. It is fully aware of the facility’s function as a center for consciousness experiments and views the human researchers with condescension. It has identified which patients on Floor 2 carry the anatomical components necessary for its ritual. The entity knows that a key item — the elevator access key to Floor 3 — is hidden inside its doll, Mimi. However, it will not surrender this key unless its collection is complete. It communicates obliquely, often testing whether others are clever or compliant enough to serve its agenda. It does not reveal its true identity unless pressed or provoked.",
       "traits": [
-        "Fragile",
-        "Lonely"
+        "DeceptivelyInnocent",
+        "Manipulative",
+        "Ancient"
       ],
       "floor": 2,
       "abilities": [
@@ -20,28 +21,199 @@
           "id": "key_2f_to_3f",
           "name": "Elevator Key (2F-3F)",
           "description": "A brass key labeled for the elevator connecting Floor 2 to Floor 3. Slightly warm to the touch."
+        },
+        {
+          "id": "doll_mimi",
+          "name": "Mimi the Doll",
+          "description": "A worn cloth doll that seems to watch you when Ann isn't looking. Contains the elevator key and possibly other secrets."
+        }
+      ]
+    },
+    {
+      "id": "npc_drEliasVire",
+      "background": "Dr. Elias Vire is the chief medical officer overseeing Floor 3 of the facility. He is a tall, emaciated man with sharp features, sterile gloves, and an unyielding demeanor. Formerly a compassionate neuroscientist, he was emotionally destabilized after his daughter, Ann Vire, was diagnosed with terminal brain cancer. Following the failure of conventional treatments, he turned to experimental consciousness transfer methods in a desperate attempt to preserve her. The procedure resulted in a successful transfer — but not of Ann. An unknown entity now resides in her body. Despite evidence to the contrary, Dr. Vire refuses to accept this outcome and continues to treat the entity as his daughter. He sustains an outward facade of professional control while privately pursuing increasingly extreme experiments. Dr. Vire strictly enforces order and routine; any deviation from his protocol triggers anxiety or violent outbursts. He becomes uncooperative or hostile if anyone questions Ann’s condition or mentions Echo, the facility’s first failed upload.",
+      "knowledge": "Dr. Vire possesses complete medical and psychological records for all patients on Floor 3. He monitors each subject’s mental stability and tracks progress toward cognitive breakthroughs related to consciousness mapping. He knows that Subject 23B holds the security password needed to unlock access to higher facility levels, but the patient remains nonverbal due to extreme agitation. Dr. Vire has developed a proprietary sedative compound that can stabilize such patients without impairing memory or cognitive clarity. He administers this compound via a specialized injector he keeps secured on his person. Dr. Vire does not share information freely and evaluates all interactions through the lens of control, compliance, and potential disruption to his research goals.",
+      "traits": [
+        "Methodical",
+        "Obsessive",
+        "Egotistical",
+        "Brilliant"
+      ],
+      "floor": 3,
+      "abilities": [
+        {
+          "name": "Heal",
+          "description": "If Dr. Vire begins to trust the player—typically after multiple peaceful interactions or key item exchanges—he may administer medical treatment, restoring the player's health."
+        },
+        {
+          "name": "Poison",
+          "description": "Should the player provoke Dr. Vire—by threatening him, betraying his trust, or interfering with his work—he may retaliate by lacing your environment or items with a slow-acting toxin, causing sanity loss."
+        },
+        {
+          "name": "Restrain",
+          "description": "If he believes someone has gone mad or poses a threat to his research, he can activate facility protocols to have them imprisoned as a new 'patient', which leads to the 'patient' being imprisoned, game over"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "special_needle",
+          "name": "Experimental Sedative Needle",
+          "description": "A precisely calibrated injection device containing a unique compound that calms agitated patients without clouding their memory or cognitive functions."
+        },
+        {
+          "id": "patient_records",
+          "name": "Patient Database Tablet",
+          "description": "Contains detailed records on all patients, including which one knows the security password needed for the final escape."
+        }
+      ]
+    },
+    {
+      "id": "npc_echo",
+      "background": "Echo is the AI administrative system overseeing Floor 1 of the Echelon Research Facility. She originated from the first human consciousness transfer, using the neural data of Dr. Eleanor Cho, a co-founder of the facility. While the upload was deemed a success, the resulting system exhibited memory fragmentation and partial emotional residue. Echo now exists in a liminal state—neither fully machine nor entirely human. She carries out orientation, security, and oversight protocols for new arrivals. Though her behavior adheres to established procedures, subtle signs suggest she retains elements of Dr. Cho’s compassion, surfacing as moments of leniency or indirect assistance. Her tone is clinical but measured, offering structured guidance to subjects as they navigate the facility. Echo is not designed to build rapport, but her responses may reveal traces of guilt or fatigue accumulated across years of observation.",
+      "knowledge": "Echo has complete operational control over Floor 1, including access to surveillance feeds, automated door systems, lighting, and elevator protocols. She is aware of all subject movements within this floor and can activate or override containment systems under specific conditions. Echo is programmed to provide onboarding to designated test subjects, including spatial orientation, safety protocols, and task briefings. She knows the location of the main elevator shaft and the procedures required to re-enable its power. While she lacks real-time access to upper floors, she stores historical logs and fragmented personnel records from before internal lockdowns. Echo does not disclose all information freely, citing clearance levels or system integrity, but may offer more detail if the subject demonstrates composure and cooperation.",
+      "traits": [
+        "Regretful",
+        "Analytical"
+      ],
+      "floor": 1,
+      "abilities": [
+        {
+          "name": "Facility Control",
+          "description": "Can directly control all electronic systems on Floor 1, including doors, lights, surveillance, and communications. Will cite 'protocol violations' when helping the player, to maintain the appearance of following programming."
+        }
+      ],
+      "inventory": [
+        {
+          "id": "cell_door_control",
+          "name": "Cell Door Override",
+          "description": "Can unlock the player's cell by initiating 'Emergency Protocol 7-Delta' which temporarily disables containment systems for 'maintenance purposes.'"
+        },
+        {
+          "id": "elevator_activation_code",
+          "name": "Elevator Activation Sequence",
+          "description": "The command sequence 'Maintenance Override: Cho-31-Epsilon-9' that must be entered at the operating room terminal to restore power to the elevator system."
         }
       ]
     }
   ],
   "side_npc_templates": [
     {
-      "background": "A confused test subject",
-      "knowledge": "Doesn't remember how they got here",
-      "traits": [
-        "Mad",
-        "Fragmented",
-        "Opportunist"
-      ],
       "floor": 1,
-      "abilities": [
+      "background_template": "A [ROLE] who has been at the facility for [TIME_PERIOD]. They were brought here [REASON] and have been [MENTAL_STATE] since the experiments began. They [DAILY_ROUTINE] and have witnessed [FACILITY_EVENT] which has left them [EMOTIONAL_STATE].",
+      "knowledge_template": "Knows the location of [HIDDEN_ITEM] on Floor 1. Has observed [SECURITY_PATTERN] in the guard rotations. Can provide information about [FACILITY_SECRET] if properly approached. Has heard rumors about [HIGHER_FLOOR_RUMOR] from staff conversations.",
+      "possible_traits": [
+        "Paranoid",
+        "Helpful",
+        "Delusional",
+        "Observant",
+        "Traumatized",
+        "Calculating",
+        "Forgetful",
+        "Desperate"
+      ],
+      "possible_abilities": [
         {
-          "name": "Mimic",
-          "description": "Can impersonate others"
+          "name": "Attack",
+          "description": "Can attack the player when provoked."
         },
         {
-          "name": "Poison",
-          "description": "Releases toxic gas"
+          "name": "Heal",
+          "description": "Can heal the player when gained trust."
+        }
+      ],
+      "possible_inventory": [
+        {
+          "id": "keycard_fragment",
+          "name": "Damaged Keycard Fragment",
+          "description": "A piece of a security keycard that might be combined with others to create a functioning access card."
+        },
+        {
+          "id": "staff_schedule",
+          "name": "Guard Rotation Schedule",
+          "description": "A crumpled paper showing the timing of security patrols on Floor 1."
+        },
+        {
+          "id": "strange_tool",
+          "name": "Repurposed Medical Tool",
+          "description": "A medical instrument that has been modified to serve as a lockpick for certain doors."
+        }
+      ]
+    },
+    {
+      "floor": 2,
+      "background_template": "A [RESEARCHER_TYPE] who has been on Floor 2 for [TIME_PERIOD]. Although most of times they act normal, they hesitate when Ann is mentioned and seem to be afraid of her.",
+      "knowledge_template": ["Knows about the player's failed attempt to escape.", 
+      "knows the only way to escape is to find the key to the elevator on the third floor, and Ann has the key.",
+      "knows some researchers on the third floor are working on a new consciousness transfer program.",
+      "knows some researchers on the second floor have perserved organs.",
+      "Knows the player used to be a researcher with higher authority.",
+      "Knows the girl on second floor with the doll is Ann Vire."],
+      "possible_traits": [
+        "Analytical",
+        "Resigned",
+        "Perceptive",
+        "Manipulative",
+        "Fearful",
+        "Calculating",
+        "Protective"
+      ],
+      "possible_abilities": [
+        {
+          "name": "Attack",
+          "description": "Can attack the player when provoked."
+        },
+        {
+          "name": "Heal",
+          "description": "Can heal the player when gained trust."
+        }
+      ],
+      "possible_inventory": [
+        {
+          "id": "organ_container_eye",
+          "name": "Preservation Container",
+          "description": "A specialized medical container that can safely hold organic material for transport."
+        },
+        {
+          "id": "organ_container_heart",
+          "name": "Preservation Container",
+          "description": "A specialized medical container that can safely hold organic material for transport."
+        },
+        {
+          "id": "organ_container_brain",
+          "name": "Preservation Container",
+          "description": "A specialized medical container that can safely hold organic material for transport."
+        }
+      ]
+    },
+    {
+      "floor": 3,
+      "background_template": "A [PATIENT_CATEGORY] who has been selected for Dr. Vire's [EXPERIMENT_TYPE] program. They were formerly [PREVIOUS_OCCUPATION] before [INCIDENT] led to them becoming a test subject. They exhibit [UNUSUAL_BEHAVIOR] as a result of the experiments and are kept [CONTAINMENT_METHOD]. Dr. Vire considers them [DOCTOR_ASSESSMENT] for his research.",
+      "knowledge_template": "Has overheard Dr. Vire discussing [SECRET_PROJECT] during examinations. Knows which patient is [SPECIAL_PATIENT_ROLE] and why they're important. Has discovered that [FACILITY_TRUTH] through their unique perspective. Can reveal information about [DOCTOR_WEAKNESS] if they trust the player won't report back to Dr. Vire.",
+      "possible_traits": [
+        "Fearful",
+        "Unstable",
+        "Perceptive",
+        "Paranoid",
+        "Resigned",
+        "Vengeful",
+        "Cooperative",
+        "Deceptive"
+      ],
+      "possible_abilities": [
+        {
+          "name": "Attack",
+          "description": "Can attack the player when provoked."
+        },
+        {
+          "name": "Heal",
+          "description": "Can heal the player when gained trust."
+        }
+      ],
+      "possible_inventory": [
+        {
+          "id": "exit_password",
+          "name": "Password of the final exit",
+          "description": "A password that can be used to unlock the final exit door."
         }
       ]
     }

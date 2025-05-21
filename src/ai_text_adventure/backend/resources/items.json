@@ -22,5 +22,38 @@
     "name": "Tattooed Skin",
     "description": "A patch of pale skin, inked with a cryptic symbol. The tattoo seems to shift and change as you look at it, almost as if it has a life of its own.",
     "movable": true
+  },
+  {
+    "id": "key_2f_to_3f",
+    "name": "Elevator Key (2F-3F)",
+    "description": "A brass key labeled for the elevator connecting Floor 2 to Floor 3. Slightly warm to the touch.",
+    "movable": true
+  },
+  {
+    "id": "doll_mimi",
+    "name": "Mimi the Doll",
+    "description": "A worn cloth doll that seems to watch you when Ann isn't looking. Contains the elevator key and possibly other secrets.",
+    "movable": true
+  },
+  {
+    "id": "special_needle",
+    "name": "Experimental Sedative Needle",
+    "description": "A precisely calibrated injection device containing a unique compound that calms agitated patients without clouding their memory or cognitive functions."
+  },
+  {
+    "id": "patient_records",
+    "name": "Patient Database Tablet",
+    "description": "Contains detailed records on all patients, including which one knows the security password needed for the final escape."
+  },
+  {
+    "id": "cell_door_control",
+    "name": "Cell Door Override",
+    "description": "Can unlock the player's cell by initiating 'Emergency Protocol 7-Delta' which temporarily disables containment systems for 'maintenance purposes.'"
+  },
+  {
+    "id": "elevator_activation_code",
+    "name": "Elevator Activation Sequence",
+    "description": "The command sequence 'Maintenance Override: Cho-31-Epsilon-9' that must be entered at the operating room terminal to restore power to the elevator system."
   }
+
 ]

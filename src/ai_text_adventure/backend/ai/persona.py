@@ -20,6 +20,8 @@ class Persona:
         """
         def parse_vals(z):
             if isinstance(z, list):
+                if not z:
+                    return "" #handle empty lists
                 return reduce(
                     lambda x, y: f"{str(x)} | {str(y)} ", z) if len(z) > 1 else str(z[0])
             else:

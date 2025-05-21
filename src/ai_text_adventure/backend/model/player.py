@@ -48,11 +48,11 @@ class Player:
             else:
                 raise ValueError(f"{bar_name} is not a valid Bar on Player.")
 
-    def move(self, position: Tuple[Union[Tuple[int], int]]) -> None:
+    def update_position(self, position: List[Union[List[int], int]]) -> None:
         """
         Update player position
         """
-        pass
+        self.position = position
 
     def __str__(self):
         return f"[PLAYER] | HEALTH: {self.health_bar} | SANITY: {self.sanity_bar}"
