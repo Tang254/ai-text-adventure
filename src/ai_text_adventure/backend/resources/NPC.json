@@ -171,17 +171,17 @@
         {
           "id": "organ_container_eye",
           "name": "Preservation Container",
-          "description": "A specialized medical container that can safely hold organic material for transport."
+          "description": "A specialized medical container that can safely holds a human eye for transport, you can give it to Ann."
         },
         {
           "id": "organ_container_heart",
           "name": "Preservation Container",
-          "description": "A specialized medical container that can safely hold organic material for transport."
+          "description": "A specialized medical container that can safely holds a human heart for transport, you can give it to Ann."
         },
         {
           "id": "organ_container_brain",
           "name": "Preservation Container",
-          "description": "A specialized medical container that can safely hold organic material for transport."
+          "description": "A specialized medical container that can safely holds a human brain for transport, you can give it to Ann."
         }
       ]
     },
@@ -211,9 +211,19 @@
       ],
       "possible_inventory": [
         {
-          "id": "exit_password",
+          "id": "exit_password_fragment1",
           "name": "Password of the final exit",
-          "description": "A password that can be used to unlock the final exit door."
+          "description": "'HJR', it is a fragment of the password that can be used to unlock the final exit door, this is the first fragment."
+        },
+        {
+          "id": "exit_password_fragment2",
+          "name": "Password of the final exit",
+          "description": "'UV5', it is a fragment of the password that can be used to unlock the final exit door, this is the second fragment."
+        },
+        {
+          "id": "exit_password_fragment3",
+          "name": "Password of the final exit",
+          "description": "'8kH', it is a fragment of the password that can be used to unlock the final exit door, this is the third fragment."
         }
       ]
     }
