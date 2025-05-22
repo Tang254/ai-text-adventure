@@ -1,73 +1,35 @@
-import streamlit_js_eval
-import streamlit.components.v1 as components
 import streamlit as st
 import requests
 import base64
 import os
 
-# Function to encode text to base64 (for pseudo-saving state in URL)
-
-# Initialize session state for chat history
-if "chat" not in st.session_state:
-    # Each entry is a tuple (speaker, text)
-    st.session_state.chat = []
 
 def add_space():
+    """
+    Inserts a line break in the Streamlit app for spacing.
+    """
     st.markdown("<br>", unsafe_allow_html=True)
 
 
-def render_response(response):
-    response_data = response.json()
-    text_response = response_data["response"]
-    role_response = response_data["role_response"]
-    # Display the API response above the input field
-    role.markdown(
-        f"<p class='sub-title'>{role_response+':'}</p>",
-        unsafe_allow_html=True,
-    )
-    response_placeholder.markdown(
-        f"<p class='medieval-text'>{text_response}</p>",
-        unsafe_allow_html=True,
-    )
-
-    # Dynamically set the label based on the role_response
-    if role_response == "Narrator":
-        input_label.markdown(
-            f"<p class='sub-title'>What to do next?</p>",
-            unsafe_allow_html=True,
-        )
-        st.session_state["query_button_label"] = "Manisfest"
-    else:
-        input_label.markdown(
-            f"<p class='sub-title'>What to say next?</p>",
-            unsafe_allow_html=True,
-        )
-        st.session_state["query_button_label"] = "Ask"
-
-
-def encode_text(text):
-    return base64.urlsafe_b64encode(text.encode()).decode()
-
-
-# --- Load the custom font ---
-def load_css(css_file_path, font_file_path):
+def load_css(css_file_path: str, font_file_path: str):
     current_dir = os.path.dirname(os.path.abspath(__file__))
-    # Construct absolute paths for the CSS and font files
-    css_file_path = os.path.join(current_dir, css_file_path)
-    font_file_path = os.path.join(current_dir, font_file_path)
+    css_path = os.path.join(current_dir, css_file_path)
+    font_path = os.path.join(current_dir, font_file_path)
 
-    with open(font_file_path, "rb") as font_file:
+    # Read and encode font
+    with open(font_path, "rb") as font_file:
         font_data = font_file.read()
     font_base64 = base64.b64encode(font_data).decode()
 
-    with open(css_file_path, "r") as css_file:
+    # Read CSS and inject base64 font data
+    with open(css_path, "r") as css_file:
         css = css_file.read().replace("{font_base64}", font_base64)
-        st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 
-    # Add CSS to hide the "Hidden Button"
+    # Hide the default hidden button
     hide_button_css = """
         <style>
-        button[aria-label="Hidden Button"] {
+        button[aria-label=\"Hidden Button\"] {
             display: none;
         }
         </style>
@@ -75,79 +37,92 @@ def load_css(css_file_path, font_file_path):
     st.markdown(hide_button_css, unsafe_allow_html=True)
 
 
-# Load the CSS and font
+# Load styling
 load_css("css/style.css", "fonts/PressStart2P-Regular.ttf")
-st.session_state["query_button_label"] = "Manisfest"
-# --- App Content ---
-st.markdown("<h1>Ascend into Freedom: Fragile Chains</h1>", unsafe_allow_html=True)
 
-add_space()
-# Placeholder for the API response
-role = st.empty()  # Could be narrator or an npc
-add_space()
-response_placeholder = st.empty()
+# Initialize session state variables
+st.session_state.setdefault("query_button_label", "Manifest")
+st.session_state.setdefault("chat", [])
+st.session_state.setdefault("engine_started", False)
+
+if st.session_state.get("clear_text", False):
+    st.session_state.user_input = ""
+    st.session_state.clear_text = False
+
+# On first run, start the engine and store its initial response\
+if not st.session_state.engine_started:
+    try:
+        api_url = "http://127.0.0.1:5000/api/start_engine"
+        resp = requests.get(api_url)
+        resp.raise_for_status()
+        data = resp.json()
+        st.session_state.chat.append((data["role_response"], data["response"]))
+    except Exception:
+        st.session_state.chat.append((
+            "Narrator",
+            "The engine refused to awaken 🕯️🪞. <i>'The path forward is shrouded in darkness.'</i>"
+        ))
+    st.session_state.engine_started = True
+
+# Main title
+st.markdown(
+    "<p class='title'>Ascend into Freedom: Fragile Chains</p>",
+    unsafe_allow_html=True
+)
 add_space()
 
-# Render all past messages
+# Render  conversation history
 for speaker, text in st.session_state.chat:
-    if speaker == "Narrator":
-        st.markdown(f"**Narrator:** {text}")
-    else:
-        st.markdown(f"**{speaker}:** {text}")
-
-st.write("---")  # separator
-
-
-# initialize Game engine
-try:
-    # Replace with your actual API URL
-    api_url = "http://127.0.0.1:5000/api/start_engine"
-    response = requests.get(f"{api_url}")
-    if response.status_code == 200:
-        render_response(response)
-    else:
-        response_placeholder.markdown(
-            f"<p class='medieval-text'>Error: {response.status_code} - {response.reason}</p>",
-            unsafe_allow_html=True,
-        )
-except Exception as e:
-    response_placeholder.markdown(
-        f"<p class='medieval-text'>The engine refused to awaken 🕯️🪞. <i>'The path forward is shrouded in darkness.'</i></p>",
-        unsafe_allow_html=True,
+    st.markdown(
+        f"<p class='sub-title'>{speaker}:</p>"
+        f"<p class='medieval-text'>{text}</p>",
+        unsafe_allow_html=True
     )
+    add_space()
 
+# Determine prompt label based on last speaker
+last_speaker = st.session_state.chat[-1][0] if st.session_state.chat else "Narrator"
+if last_speaker == "Narrator":
+    st.markdown("<p class='sub-title'>What to do next?</p>", unsafe_allow_html=True)
+    st.session_state.query_button_label = "Manifest"
+else:
+    st.markdown("<p class='sub-title'>What to say next?</p>", unsafe_allow_html=True)
+    st.session_state.query_button_label = "Ask"
 
-# Input
-user_input = st.text_area("Your action / dialogue", height=70)
+# User input area
+text_input = st.text_area(" ", height=70, key="user_input", label_visibility="hidden")
+add_space()
 
-# When the user clicks “Manifest” or “Ask”:
-if st.button(st.session_state.get("query_button_label", "Manifest")):
-    if not user_input.strip():
-        st.warning("Please type something before sending.")
-    else:
-        #1) record the user input in history
-        st.session_state.chat.append(("You", user_input.strip()))
+# Handle user submission
+if st.button(st.session_state["query_button_label"], key="hidden-button", type="primary"):
+    # Input
+    text = st.session_state.user_input.strip()
 
-        #2) call API
+    st.session_state.clear_text = True
+
+    if text:
+        # 3a) Nachricht speichern
+        st.session_state.chat.append(("You", text))
+
+        # 3b) API
         try:
-            user_input.strip()
             api_url = "http://127.0.0.1:5000/api/interact/"
-            resp = requests.get(f"{api_url}{user_input}")
+            resp = requests.get(f"{api_url}{text}")
             resp.raise_for_status()
             data = resp.json()
-
-            # 3) record the AI reply
             st.session_state.chat.append((data["role_response"], data["response"]))
-
-        except Exception as e:
-            print(e)
+        except Exception:
             st.session_state.chat.append(("Narrator", "The engine remained silent 🕯️🪞."))
 
-        # 4) Clear text area
-        st.rerun()
+    else:
+        # 3c) Leere Eingabe
+        st.session_state.chat.append(("Narrator", "The void offers no answers..."))
 
-# Sidebar content
-st.sidebar.markdown("<h2 class='title'>Navigation</h2>",
-                    unsafe_allow_html=True)
+    st.rerun()
+
+# Sidebar navigation
+st.sidebar.markdown("<h2 class='title'>Navigation</h2>", unsafe_allow_html=True)
 st.sidebar.markdown(
-    "<p class='medieval-text'>A place for future journeys...</p>", unsafe_allow_html=True)
+    "<p class='medieval-text'>A place for future journeys...</p>",
+    unsafe_allow_html=True
+)
