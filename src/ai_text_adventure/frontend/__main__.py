@@ -7,6 +7,10 @@ import os
 
 # Function to encode text to base64 (for pseudo-saving state in URL)
 
+# Initialize session state for chat history
+if "chat" not in st.session_state:
+    # Each entry is a tuple (speaker, text)
+    st.session_state.chat = []
 
 def add_space():
     st.markdown("<br>", unsafe_allow_html=True)
@@ -18,7 +22,7 @@ def render_response(response):
     role_response = response_data["role_response"]
     # Display the API response above the input field
     role.markdown(
-        f"<p class='sub-title'>{role_response+":"}</p>",
+        f"<p class='sub-title'>{role_response+':'}</p>",
         unsafe_allow_html=True,
     )
     response_placeholder.markdown(
@@ -75,8 +79,8 @@ def load_css(css_file_path, font_file_path):
 load_css("css/style.css", "fonts/PressStart2P-Regular.ttf")
 st.session_state["query_button_label"] = "Manisfest"
 # --- App Content ---
-st.markdown("<p class='title'>Ascend into Freedom: Fragile Chains</p>",
-            unsafe_allow_html=True)
+st.markdown("<h1>Ascend into Freedom: Fragile Chains</h1>", unsafe_allow_html=True)
+
 add_space()
 # Placeholder for the API response
 role = st.empty()  # Could be narrator or an npc
@@ -84,10 +88,14 @@ add_space()
 response_placeholder = st.empty()
 add_space()
 
-# Input field for the user to write their tale
-input_label = st.empty()
-text_input = st.text_area(" ", height=70, label_visibility="hidden")
-add_space()
+# Render all past messages
+for speaker, text in st.session_state.chat:
+    if speaker == "Narrator":
+        st.markdown(f"**Narrator:** {text}")
+    else:
+        st.markdown(f"**{speaker}:** {text}")
+
+st.write("---")  # separator
 
 
 # initialize Game engine
@@ -108,31 +116,35 @@ except Exception as e:
         unsafe_allow_html=True,
     )
 
-if st.button(st.session_state["query_button_label"], key="hidden-button", type="primary"):
-    input_prompt = text_input.strip()
-    if input_prompt:
-        # Send the input to the API
-        try:
-            # Replace with your actual API URL
-            api_url = "http://127.0.0.1:5000/api/interact/"
-            response = requests.get(f"{api_url}{input_prompt}")
-            if response.status_code == 200:
-                render_response(response)
-            else:
-                response_placeholder.markdown(
-                    f"<p class='medieval-text'>The engine answered 🕯️🪞. <i>'{response.status_code} is...'</i></p>",
-                    unsafe_allow_html=True,
-                )
-        except Exception as e:
-            response_placeholder.markdown(
-                f"<p class='medieval-text'>The engine remained silent 🕯️🪞. <i>'Reality resists your will.'</i></p>",
-                unsafe_allow_html=True,
-            )
+
+# Input
+user_input = st.text_area("Your action / dialogue", height=70)
+
+# When the user clicks “Manifest” or “Ask”:
+if st.button(st.session_state.get("query_button_label", "Manifest")):
+    if not user_input.strip():
+        st.warning("Please type something before sending.")
     else:
-        response_placeholder.markdown(
-            f"<p class='medieval-text'>The engine faltered 🕯️🪞. <i>'The void offers no answers...'</i></p>",
-            unsafe_allow_html=True,
-        )
+        #1) record the user input in history
+        st.session_state.chat.append(("You", user_input.strip()))
+
+        #2) call API
+        try:
+            user_input.strip()
+            api_url = "http://127.0.0.1:5000/api/interact/"
+            resp = requests.get(f"{api_url}{user_input}")
+            resp.raise_for_status()
+            data = resp.json()
+
+            # 3) record the AI reply
+            st.session_state.chat.append((data["role_response"], data["response"]))
+
+        except Exception as e:
+            print(e)
+            st.session_state.chat.append(("Narrator", "The engine remained silent 🕯️🪞."))
+
+        # 4) Clear text area
+        st.rerun()
 
 # Sidebar content
 st.sidebar.markdown("<h2 class='title'>Navigation</h2>",
