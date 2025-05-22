@@ -142,7 +142,7 @@
     {
       "floor": 2,
       "background_template": "A [RESEARCHER_TYPE] who has been on Floor 2 for [TIME_PERIOD]. Although most of times they act normal, they hesitate when Ann is mentioned and seem to be afraid of her.",
-      "knowledge_template": ["Knows about the player's failed attempt to escape.", 
+      "knowledge_template": ["Knows about the player's failed attempt to escape.",
       "knows the only way to escape is to find the key to the elevator on the third floor, and Ann has the key.",
       "knows some researchers on the third floor are working on a new consciousness transfer program.",
       "knows some researchers on the second floor have perserved organs.",
