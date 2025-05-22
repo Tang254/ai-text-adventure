@@ -24,7 +24,7 @@ def start_engine():
     engine = GameEngine.initialize()
     # return {"response": "Engine Started.", "role_response": "Narrator"}, 200
 
-    response = engine.enter_dialogue("npc_ann")
+    response = engine.enter_dialogue("npc_annVire")
     return {"response": response, "role_response": "NPC"}, 200
 
 
