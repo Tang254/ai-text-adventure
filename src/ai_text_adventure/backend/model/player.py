@@ -15,10 +15,10 @@ class Player:
         inventory: Inventory,
         position: Tuple[Union[Tuple[int], int]]
     ):
-        self.health_bar = None
-        self.sanity_bar = None
-        self.inventory = None
-        self.position = None
+        self.health_bar = health_bar
+        self.sanity_bar = sanity_bar
+        self.inventory = inventory
+        self.position = position
 
     @classmethod
     def init_at_position(cls, position: Tuple[Union[Tuple[int], int]]) -> 'Player':
