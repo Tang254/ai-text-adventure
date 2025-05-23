@@ -22,10 +22,12 @@ engine = None
 def start_engine():
     global engine
     engine = GameEngine.initialize()
-    # return {"response": "Engine Started.", "role_response": "Narrator"}, 200
+    response, role_response = engine.process_input("Where am I")
+    return {"response": response, "role_response": "Narrator"}, 200
 
-    response = engine.enter_dialogue("npc_annVire")
-    return {"response": response, "role_response": "NPC"}, 200
+    # for testing
+    #response = engine.enter_dialogue("Idk what to put here?")
+    #return {"response": response, "role_response": "NPC"}, 200
 
 
 @app.route("/api/interact/<prompt>", methods=["POST", "GET"])
