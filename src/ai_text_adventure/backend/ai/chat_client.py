@@ -10,10 +10,14 @@ class ChatMessage:
     """
     A single message in the chat exchange.
     """
-    def __init__(self, role: str, content: str, function_call: Optional[dict] = None):
+    def __init__(self, role: str, content: str, function_call: Optional[dict] = None, name=None):
         self.role = role            # "system" | "user" | "assistant"
         self.content = content
         self.function_call = function_call  # holds {"name":..., "arguments":...} if provided
+        self.name = name
+
+        if content is None:
+            self.content = ""
 
 
 class ChatClient:
@@ -33,7 +37,7 @@ class ChatClient:
         """
         # Convert our ChatMessage objects into the dicts Azure expects
         azure_messages = [
-            {"role": m.role, "content": m.content}
+            {"role": m.role, "content": m.content, "name": m.name}
             for m in messages
         ]
 
@@ -46,7 +50,7 @@ class ChatClient:
         }
         if functions:
             params["functions"] = functions
-
+        print(f"Sending request to openai: {params}")
         # Call the API
         response = self.client.chat.completions.create(**params)
 
