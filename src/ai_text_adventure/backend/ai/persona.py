@@ -14,10 +14,13 @@ class Persona:
 
         self.system_prompt, self.query_prompt = self.to_prompt()
 
-    def to_prompt(self) -> str:
+    def to_prompt(self):
         """
         Maps structure description to a system prompt. 
         """
+        if self.npc.is_narrator:
+            return self.npc.background, "Player Input: {input}"
+
         def parse_vals(z):
             if isinstance(z, list):
                 if not z:
@@ -28,7 +31,7 @@ class Persona:
                 return str(z)
 
         character_description = "\n".join([f"{label}: {parse_vals(value)}" for label, value in zip(
-            ["Traits", "Abilities", "Background", "Knowledge"], [self.npc.character_traits, self.npc.abilities, self.npc.background, self.npc.knowledge])])
+            ["ID", "Traits", "Abilities", "Background", "Knowledge"], [self.npc_id, self.npc.character_traits, self.npc.abilities, self.npc.background, self.npc.knowledge])])
 
         npc_alignment = "\n".join([f"{label}: {value.current}/{value.max}" for label, value in zip(
             ["Trust", "Anger"], [self.npc.trust, self.npc.anger])])
