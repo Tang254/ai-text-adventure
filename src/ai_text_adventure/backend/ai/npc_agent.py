@@ -25,7 +25,7 @@ class NPCAgent:
         self.fn_handler = fn_handler
         self.function_defs = function_defs or []
 
-    def reply(self, player_input: str) -> ChatMessage:
+    def reply(self, player_input: str, is_narrator=False) -> ChatMessage:
         """
         - Add the player's message to history.
         - Build the chat payload: systemPrompt + recent context + this user input.
@@ -34,11 +34,17 @@ class NPCAgent:
         - Return the assistant ChatMessage.
         """
         # 1) Record player message
-        user_msg = ChatMessage(
-            role="user", content=self.persona.query_prompt.format(input=player_input))
+        if is_narrator:
+            user_msg = ChatMessage(
+                role="user", content=player_input)
+        else:
+            self.define_functions()
+            user_msg = ChatMessage(
+                role="user", content=self.persona.query_prompt.format(input=player_input))
 
         # 2) Build the message list
         messages: List[ChatMessage] = []
+
         # a) system prompt
         messages.append(ChatMessage(
             role="system", content=self.persona.system_prompt))
@@ -56,8 +62,34 @@ class NPCAgent:
 
         # 4) If model requested a function call, dispatch it
         if reply_msg.function_call:
-            self.fn_handler.handle(reply_msg)
+            function_response = self.fn_handler.handle(reply_msg)
             # (re-query the model for a follow-up admission ? )
+            # yes
+            function_response_msg = ChatMessage(
+                role=f"function", # call: {reply_msg.function_call.name}",
+                content=function_response,
+                name=reply_msg.function_call.name
+            )
+
+            # Add user msg + function call + function result to context
+            messages.append(reply_msg)  # Function call message
+            messages.append(function_response_msg)  # Function result message
+
+            fov = self.fn_handler.registry["describe_fov"]()
+            sys_msg = ChatMessage("system", f"FOV: {fov}")
+            messages.append(sys_msg)
+
+            # Ask model again with function result
+            follow_up_msg = self.client.send(messages)
+
+            # Save context
+            self.context.add_message(user_msg)
+            self.context.add_message(reply_msg)  # Function call
+            self.context.add_message(function_response_msg)  # Function output
+            self.context.add_message(follow_up_msg)  # Final response
+
+            return follow_up_msg
+
 
         # extend short-term history with the user question (without query prompt formatting)
         self.context.add_message(ChatMessage(
@@ -67,3 +99,29 @@ class NPCAgent:
         self.context.add_message(reply_msg)
 
         return reply_msg
+
+    def define_functions(self):
+        self.function_defs = [
+            {
+                "name": "describe_fov",
+                "description": "Describe what the player currently sees",
+                "parameters": {
+                    "type": "object",
+                    "properties": {}
+                }
+            },
+            {
+                "name": "end_conversation",
+                "description": "End the conversation with the current NPC, call this whenever the Player wants to move away, do something else or not talk to you anymore",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "npc_id": {
+                            "type": "string",
+                            "description": "The ID of the NPC to stop talking to"
+                        }
+                    },
+                    "required": ["npc_id"]
+                }
+            }
+        ]
