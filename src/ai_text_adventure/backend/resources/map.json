@@ -1,302 +1,222 @@
 {
-    "floors": [
+  "floors": [
+    {
+      "level": 1,
+      "grid": [
+        ["c_11_1", "c_12_1", "r_13_1"],
+        ["c_21_1", "r_22_1", "r_23_1"],
+        ["e_31_1", "c_32_1", "c_33_1"]
+      ],
+      "description": "You are on the first floor of a mysterious building. The walls are covered in strange symbols, and the air is thick with an eerie silence. A faint light flickers in the distance, illuminating a door to the north and a staircase leading down to the basement.",
+      "doors": [
         {
-            "level": 1,
-            "grid": [
-                [
-                    "c_11_1",
-                    "c_12_1",
-                    "r_13_1"
-                ],
-                [
-                    "c_21_1",
-                    "r_22_1",
-                    "r_23_1"
-                ],
-                [
-                    "e_31_1",
-                    "c_32_1",
-                    "c_33_1"
-                ]
-            ],
-            "description": "You are on the first floor of a mysterious building. The walls are covered in strange symbols, and the air is thick with an eerie silence. A faint light flickers in the distance, illuminating a door to the north and a staircase leading down to the basement.",
-            "doors": [
-                {
-                    "id": "d1_1",
-                    "room_id": "r_22_1",
-                    "locked": false,
-                    "description": "this is door 1"
-                },
-                {
-                    "id": "d2_1",
-                    "room_id": "r_23_1",
-                    "locked": true,
-                    "description": "this is door 2"
-                },
-                {
-                    "id": "d3_1",
-                    "room_id": "r_13_1",
-                    "locked": false,
-                    "description": "this is door 3"
-                }
-            ],
-            "rooms": [
-                {
-                    "id": "r_22_1",
-                    "description": "this is room r1"
-                },
-                {
-                    "id": "r_23_1",
-                    "description": "this is room r2"
-                },
-                {
-                    "id": "r_13_1",
-                    "description": "this is room r3"
-                }
-            ],
-            "corridors": [
-                {
-                    "id": "c_11_1",
-                    "description": "this is corridor c1"
-                },
-                {
-                    "id": "c_12_1",
-                    "description": "this is corridor c2"
-                },
-                {
-                    "id": "c_21_1",
-                    "description": "this is corridor c3"
-                },
-                {
-                    "id": "c_32_1",
-                    "description": "this is corridor c5"
-                },
-                {
-                    "id": "c_33_1",
-                    "description": "this is corridor c6"
-                }
-            ],
-            "side_npc_count": 0
+          "id": "d1_1",
+          "room_id": "r_22_1",
+          "locked": false,
+          "description": "this is door 1",
+          "connects_to": "c_21_1"
         },
         {
-            "level": 2,
-            "grid": [
-                [
-                    "r_11_2",
-                    "c_12_2",
-                    "c_13_2"
-                ],
-                [
-                    "e_21_2",
-                    "r_22_2",
-                    "r_23_2"
-                ],
-                [
-                    "e_31_1",
-                    "c_32_2",
-                    "r_33_2"
-                ]
-            ],
-            "description": "You are on the first floor of a mysterious building. The walls are covered in strange symbols, and the air is thick with an eerie silence. A faint light flickers in the distance, illuminating a door to the north and a staircase leading down to the basement.",
-            "doors": [
-                {
-                    "id": "d1_2",
-                    "room_id": "r_11_2",
-                    "locked": false,
-                    "description": "this is door 1"
-                },
-                {
-                    "id": "d2_2",
-                    "room_id": "r_22_2",
-                    "locked": true,
-                    "description": "this is door 2"
-                },
-                {
-                    "id": "d3_2",
-                    "room_id": "r_23_2",
-                    "locked": false,
-                    "description": "this is door 3"
-                },
-                {
-                    "id": "d4_2",
-                    "room_id": "r_33_2",
-                    "locked": false,
-                    "description": "this is door 4"
-                }
-            ],
-            "rooms": [
-                {
-                    "id": "r_11_2",
-                    "description": "this is room r1"
-                },
-                {
-                    "id": "r_22_2",
-                    "description": "this is room r2"
-                },
-                {
-                    "id": "r_23_2",
-                    "description": "this is room r3"
-                },
-                {
-                    "id": "r_33_2",
-                    "description": "this is room r4"
-                }
-            ],
-            "corridors": [
-                {
-                    "id": "c_12_2",
-                    "description": "this is corridor c1"
-                },
-                {
-                    "id": "c_13_2",
-                    "description": "this is corridor c2"
-                },
-                {
-                    "id": "c_32_2",
-                    "description": "this is corridor c3"
-                }
-            ],
-            "side_npc_count": 2
+          "id": "d2_1",
+          "room_id": "r_23_1",
+          "locked": true,
+          "description": "this is door 2",
+          "connects_to": "c_33_1"
         },
         {
-            "level": 3,
-            "grid": [
-                [
-                    "e_11_3",
-                    "c_12_3",
-                    "c_13_3"
-                ],
-                [
-                    "e_21_2",
-                    "r_22_3",
-                    "r_23_3"
-                ],
-                [
-                    "r_31_3",
-                    "c_32_3",
-                    "c_33_3"
-                ]
-            ],
-            "description": "You are on the first floor of a mysterious building. The walls are covered in strange symbols, and the air is thick with an eerie silence. A faint light flickers in the distance, illuminating a door to the north and a staircase leading down to the basement.",
-            "doors": [
-                {
-                    "id": "d1_3",
-                    "room_id": "r_22_3",
-                    "locked": false,
-                    "description": "this is door 1"
-                },
-                {
-                    "id": "d2_3",
-                    "room_id": "r_23_3",
-                    "locked": true,
-                    "description": "this is door 2"
-                },
-                {
-                    "id": "d3_3",
-                    "room_id": "r_31_3",
-                    "locked": false,
-                    "description": "this is door 3"
-                }
-            ],
-            "rooms": [
-                {
-                    "id": "r_22_3",
-                    "description": "this is room r1"
-                },
-                {
-                    "id": "r_23_3",
-                    "description": "this is room r2"
-                },
-                {
-                    "id": "r_31_3",
-                    "description": "this is room r3"
-                }
-            ],
-            "corridors": [
-                {
-                    "id": "c_12_3",
-                    "description": "this is corridor c1"
-                },
-                {
-                    "id": "c_13_3",
-                    "description": "this is corridor c2"
-                },
-                {
-                    "id": "c_32_3",
-                    "description": "this is corridor c3"
-                },
-                {
-                    "id": "c_33_3",
-                    "description": "this is corridor c5"
-                }
-            ],
-            "side_npc_count": 2
+          "id": "d3_1",
+          "room_id": "r_13_1",
+          "locked": false,
+          "description": "this is door 3",
+          "connects_to": "c_12_1"
         }
-    ],
-    "elevators": [
+      ],
+      "rooms": [
+        { "id": "r_22_1", "description": "this is room r1" },
+        { "id": "r_23_1", "description": "this is room r2" },
+        { "id": "r_13_1", "description": "this is room r3" }
+      ],
+      "corridors": [
         {
-            "id": "e_31_1",
-            "from_position": {
-                "coordinates": [
-                    3,
-                    1
-                ],
-                "floor": 1
-            },
-            "to_position": {
-                "coordinates": [
-                    3,
-                    1
-                ],
-                "floor": 2
-            },
-            "locked": true,
-            "description": "this is elevator 1"
+          "id": "c_11_1",
+          "description": "this is corridor c1",
+          "leads_to": ["c_12_1", "c_21_1"]
         },
         {
-            "id": "e_21_2",
-            "from_position": {
-                "coordinates": [
-                    2,
-                    1
-                ],
-                "floor": 2
-            },
-            "to_position": {
-                "coordinates": [
-                    2,
-                    1
-                ],
-                "floor": 3
-            },
-            "locked": true,
-            "description": "this is elevator 2"
+          "id": "c_12_1",
+          "description": "this is corridor c2",
+          "leads_to": ["c_11_1", "d3_1"]
         },
         {
-            "id": "e_11_3",
-            "from_position": {
-                "coordinates": [
-                    1,
-                    1
-                ],
-                "floor": 3
-            },
-            "to_position": {
-                "coordinates": [
-                    1,
-                    1
-                ],
-                "floor": 3
-            },
-            "locked": true,
-            "description": "this is elevator 3"
-        }
-    ],
-    "special_rooms": [
+          "id": "c_21_1",
+          "description": "this is corridor c3",
+          "leads_to": ["c_11_1", "c_32_1","d1_1", "e_31_1"]
+        },
         {
-            "id": "starting_room",
-            "description": "This player starting locked cell",
-            "locked": true
+          "id": "c_32_1",
+          "description": "this is corridor c5",
+          "leads_to": ["c_21_1","c_33_1"]
+        },
+        {
+          "id": "c_33_1",
+          "description": "this is corridor c6",
+          "leads_to": ["c_32_1","d2_1"]
         }
-    ]
+      ],
+      "side_npc_count": 0
+    },
+    {
+      "level": 2,
+      "grid": [
+        ["r_11_2", "c_12_2", "c_13_2"],
+        ["e_21_2", "r_22_2", "r_23_2"],
+        ["e_31_1", "c_32_2", "r_33_2"]
+      ],
+      "description": "You are on the first floor of a mysterious building. The walls are covered in strange symbols, and the air is thick with an eerie silence. A faint light flickers in the distance, illuminating a door to the north and a staircase leading down to the basement.",
+      "doors": [
+        {
+          "id": "d1_2",
+          "room_id": "r_11_2",
+          "locked": false,
+          "description": "this is door 1",
+          "connects_to": "c_12_2"
+        },
+        {
+          "id": "d2_2",
+          "room_id": "r_22_2",
+          "locked": true,
+          "description": "this is door 2",
+          "connects_to": "c_12_2"
+        },
+        {
+          "id": "d3_2",
+          "room_id": "r_23_2",
+          "locked": false,
+          "description": "this is door 3",
+          "connects_to": "c_13_2"
+        },
+        {
+          "id": "d4_2",
+          "room_id": "r_33_2",
+          "locked": false,
+          "description": "this is door 4",
+          "connects_to": "c_32_2"
+        }
+      ],
+      "rooms": [
+        { "id": "r_11_2", "description": "this is room r1" },
+        { "id": "r_22_2", "description": "this is room r2" },
+        { "id": "r_23_2", "description": "this is room r3" },
+        { "id": "r_33_2", "description": "this is room r4" }
+      ],
+      "corridors": [
+        {
+          "id": "c_12_2",
+          "description": "this is corridor c1",
+          "leads_to": ["c_13_2", "c_32_2","d1_2", "d2_2", "e_21_2"]
+        },
+        {
+          "id": "c_13_2",
+          "description": "this is corridor c2",
+          "leads_to": ["c_12_2", "d3_2"]
+        },
+        {
+          "id": "c_32_2",
+          "description": "this is corridor c3",
+          "leads_to": ["c_12_2","e_31_1","d4_2"]
+        }
+      ],
+      "side_npc_count": 2
+    },
+    {
+      "level": 3,
+      "grid": [
+        ["e_11_3", "c_12_3", "c_13_3"],
+        ["e_21_2", "r_22_3", "r_23_3"],
+        ["r_31_3", "c_32_3", "c_33_3"]
+      ],
+      "description": "You are on the first floor of a mysterious building. The walls are covered in strange symbols, and the air is thick with an eerie silence. A faint light flickers in the distance, illuminating a door to the north and a staircase leading down to the basement.",
+      "doors": [
+        {
+          "id": "d1_3",
+          "room_id": "r_22_3",
+          "locked": false,
+          "description": "this is door 1",
+          "connects_to": "c_12_3"
+        },
+        {
+          "id": "d2_3",
+          "room_id": "r_23_3",
+          "locked": true,
+          "description": "this is door 2",
+          "connects_to": "c_33_3"
+        },
+        {
+          "id": "d3_3",
+          "room_id": "r_31_3",
+          "locked": false,
+          "description": "this is door 3",
+          "connects_to": "c_32_3"
+        }
+      ],
+      "rooms": [
+        { "id": "r_22_3", "description": "this is room r1" },
+        { "id": "r_23_3", "description": "this is room r2" },
+        { "id": "r_31_3", "description": "this is room r3" }
+      ],
+      "corridors": [
+        {
+          "id": "c_12_3",
+          "description": "this is corridor c1",
+          "leads_to": ["c_13_3", "c_32_3","d1_3","e_11_3"]
+        },
+        {
+          "id": "c_13_3",
+          "description": "this is corridor c2",
+          "leads_to": ["c_12_3", "e_21_2"]
+        },
+        {
+          "id": "c_32_3",
+          "description": "this is corridor c3",
+          "leads_to": ["c_12_3","c_33_3", "d3_3"]
+        },
+        {
+          "id": "c_33_3",
+          "description": "this is corridor c5",
+          "leads_to": ["c_32_3", "d2_3"]
+        }
+      ],
+      "side_npc_count": 2
+    }
+  ],
+  "elevators": [
+    {
+      "id": "e_31_1",
+      "from_position": { "coordinates": [3, 1], "floor": 1 },
+      "to_position": { "coordinates": [3, 2], "floor": 2 },
+      "locked": true,
+      "description": "this is elevator 1"
+    },
+    {
+      "id": "e_21_2",
+      "from_position": { "coordinates": [2, 1], "floor": 2 },
+      "to_position": { "coordinates": [1, 3], "floor": 3 },
+      "locked": true,
+      "description": "this is elevator 2"
+    },
+    {
+      "id": "e_11_3",
+      "from_position": { "coordinates": [1, 1], "floor": 3 },
+      "to_position": { "coordinates": [100, 100], "floor": 100 },
+      "locked": true,
+      "description": "this is elevator 3"
+    }
+  ],
+  "special_rooms": [
+    {
+      "id": "starting_room",
+      "description": "This player starting in a open cell",
+      "locked": false
+    }
+  ]
 }
