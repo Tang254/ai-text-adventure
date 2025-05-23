@@ -3,7 +3,13 @@ from backend.ai.dialogue_manager import DialogueManager
 from backend.ai.function_handler import FunctionCallHandler
 from backend.ai.chat_client import ChatClient
 from backend.ai.npc_agent import NPCAgent
+from backend.ai.environment_agent import EnvironmentAgent
 from backend.ai.context import Context
+from typing import Dict, Any, List
+from backend.model.unlockable import ElevatorLink
+from backend.model.room import Cell
+from backend.model.room import Corridor
+from backend.model.unlockable import ElevatorLink, Door
 
 from typing import List, Dict, Any, Tuple, Union, Optional
 
@@ -18,16 +24,21 @@ class GameEngine:
         state: GameState,
         dialogue: DialogueManager,
         fn_handler: FunctionCallHandler,
+        env_agent: EnvironmentAgent,
+        npc_fn_handler: FunctionCallHandler,
     ):
         self.state = state
         self.dialogue = dialogue
         self.fn_handler = fn_handler
         self.in_dialogue = {"npc_id": None}
+        self.env_agent = env_agent
+
+        self.npc_fn_handler = npc_fn_handler
 
     ### Initialization ###
 
     @classmethod
-    def initialize(self) -> 'GameEngine':
+    def initialize(cls) -> 'GameEngine':
         """
         Load the game state and initialize the game engine.
         """
@@ -36,20 +47,178 @@ class GameEngine:
         # self.state = GameState.load_from_file("path/to/savefile")
         # else
         state = GameState.new()
-        func_handler = FunctionCallHandler()
-        dialogue = DialogueManager.load_all(state.map.npcs)
-        return GameEngine(state, dialogue, func_handler)
+        fn_handler = FunctionCallHandler()
+        npc_fn_handler = FunctionCallHandler()
+
+        dialogue = DialogueManager.load_all(state.map.npcs, npc_fn_handler)
+
+        # an environment‐focused agent
+        env_agent = EnvironmentAgent.from_state(state, fn_handler)
+
+        engine = cls(state, dialogue, fn_handler, env_agent, npc_fn_handler)
+        engine.register_game_functions()
+        engine.register_npc_functions()
+
+        return engine
 
     ### Game State Management ###
 
-    def get_player_fov(self) -> List[str]:
+    def register_game_functions(self) -> None:
         """
-        Get the player's field of view (FOV) based on their current position.#
+        Expose hard-coded game-logic functions to the LLM via the FunctionCallHandler.
         """
-        pass
+        # movement & vision
+        self.fn_handler.register("move_to", self.move_to)
+        self.fn_handler.register("describe_fov", self.get_player_fov)
 
-    def move_to(self, new_pos: Tuple[Union[Tuple[int], int]]) -> None:
-        pass
+        # entering / exiting dialogue
+        self.fn_handler.register("enter_dialogue", self.enter_dialogue)
+        self.fn_handler.register("exit_dialogue", self.exit_dialogue)
+
+        # item interactions
+        self.fn_handler.register("inspect_item", self.inspect_item)
+        self.fn_handler.register("pick_up_item", self.pick_up_item)
+
+
+    def register_npc_functions(self):
+        self.npc_fn_handler.register("describe_fov", self.get_player_fov)
+        self.npc_fn_handler.register("end_conversation", self.exit_dialogue)
+
+
+    # stub implementations for the item functions:
+    def inspect_item(self, item_id: str) -> str:
+        """
+        Tell the player about an item in the current room or inventory.
+        """
+        # TODO: lookup `item_id` in cell or inventory, return its description
+        return f"You see nothing special about {item_id}."
+
+    def pick_up_item(self, item_id: str) -> str:
+        """
+        Attempt to pick up an item from the room into inventory.
+        """
+        # TODO: remove from cell._items, add to player.inventory
+        return f"You pick up {item_id}."
+
+    def get_player_fov(self) -> Dict[str, Any]:
+        """
+        Return the current cell’s:
+          - id
+          - description
+          - items (by id)
+          - npcs (by id)
+          - exits: list of { id, locked, description, type }
+        """
+        # 1) Find the cell object where the player is
+        player_pos = self.state.player.position
+        cell = self.state.map.get_cell_at_position(player_pos)
+
+        # 2) Core info
+        fov = {
+            "cell_id": cell.id,
+            "description": cell.description or self.state.map.map_dict["floors"][player_pos[1]-1]["description"],
+            "items": [item.id for item in getattr(cell, "_items", [])],
+            "npcs": [npc.id for npc in getattr(cell, "_npcs", [])],
+            "exits": [],
+            "continuations": []
+        }
+
+        # 3) Door on this cell?
+        door = getattr(cell, "door", None)
+        if door:
+            fov["exits"].append({
+                "id": door.id,
+                "locked": door.locked,
+                "description": door.description,
+                "type": "door"
+            })
+
+
+        # 4) Elevator on this cell?
+        if isinstance(cell, ElevatorLink):
+            fov["exits"].append({
+                "id": cell.id,
+                "locked": cell.locked,
+                "description": cell.description,
+                "type": "elevator"
+            })
+
+        # 5) If we're on a corridor, also expose its leads_to exits
+        if isinstance(cell, Corridor):
+            for target_id in cell.leads_to:
+                target = self.state.map.get_by_id(target_id)
+
+                if target_id[0] == 'd':
+                    target = self.state.map.get_door(target_id)
+
+                if isinstance(target, Corridor):
+                    fov["continuations"].append({
+                        "id": target.id,
+                        "description": target.description,
+                        "type": "corridor"
+                    })
+                elif isinstance(target, ElevatorLink):
+                    fov["exits"].append({
+                        "id": target.id,
+                        "locked": target.locked,
+                        "description": target.description,
+                        "type": "elevator"
+                    })
+                elif isinstance(target, Door):
+                    fov["exits"].append({
+                        "id": target.id,
+                        "locked": target.locked,
+                        "description": target.description,
+                        "type": "door"
+                    })
+
+        print(f"Current FOV: {fov}")
+        return fov
+
+    def move_to(self, unlockable_id: str) -> str:
+        """
+        Called by the LLM via function_call.
+        Returns a status string for the LLM (or for logging).
+        """
+        # 1) Try elevator first
+        elev = next((e for e in self.state.map.elevators if e.id == unlockable_id), None)
+        if elev:
+            #if elev.check_if_unlockable(self.state):
+                elev.unlock(self.state)
+                # update position
+                coords, floor = elev.to_position
+                self.state.player.position = (coords, floor)
+                return f"You step into the elevator and arrive at floor {floor}."
+            #else:
+                #return "The elevator is locked."
+
+        # 2) Otherwise search for a door on the current cell
+        current_cell = self.state.map.get_cell_at_position(self.state.player.position)
+        door = getattr(current_cell, "door", None)
+        if door and door.id == unlockable_id:
+            #if door.check_if_unlockable(self.state):
+                door.unlock(self.state)
+                # move into the room this door leads to
+                from backend.model.room import Room
+                # find the destination room by parsing map or storing connection
+                dest = self.state.map.get_by_id(door.connects_to)
+                self.state.player.position = dest.position
+                return f"You open the door and enter {dest.id}."
+            #else:
+                #return "The door is locked."
+
+        if isinstance(current_cell, Corridor) and unlockable_id in current_cell.leads_to:
+            dest = self.state.map.get_by_id(unlockable_id)
+            if isinstance(dest, Corridor):
+                self.state.player.position = dest.position
+                return f"You move into corridor {dest.id}."
+            elif isinstance(dest, ElevatorLink):
+                dest.unlock(self.state)
+                coords, floor = dest.to_position
+                self.state.player.position = (coords, floor)
+                return f"You step into the elevator and arrive at floor {floor}."
+
+        return f"No exit with id `{unlockable_id}` here."
 
     # Game Loop ### uncessary since we are using Flask for api
 
@@ -65,39 +234,63 @@ class GameEngine:
     #         self.process_input(user_input)
 
     ### Input Processing ###
-    def enter_dialogue(self, npc_id: str) -> None:
+    def enter_dialogue(self, npc_id: str):
         """
         Enter dialogue with a specific NPC.
         """
+        if self.in_dialogue["npc_id"]:
+            # Already in a dialogue
+            return f"You are already talking to: {self.in_dialogue['npc_id']}"
+
         chat_msg = self.dialogue.ask(npc_id, "")
         self.in_dialogue["npc_id"] = npc_id
 
         return chat_msg.content
 
-    def exit_dialogue(self, npc_id: str) -> None:
+    def exit_dialogue(self, npc_id: str):
         """
         Enter dialogue with a specific NPC.
         """
-        chat_msg = self.dialogue.ask(npc_id, "Bye for now.")
+        if not self.in_dialogue["npc_id"]:
+            return ""
+
+        #chat_msg = self.dialogue.ask(npc_id, "Bye for now.")
         self.in_dialogue["npc_id"] = None
 
-        return chat_msg.content
+        #return chat_msg.content
 
-    def process_input(self, input_str: str):
+    def process_input(self, input_str: str, navigation = False):
         """
         Handle a raw player input:  
         - Pass to DialogueManager if it is NPC dialogue
         - Or interpret as a game command (move, inspect, use item, etc.)  
         - After LLM replies come back, route any function calls via fn_handler
         """
+        if navigation:
+            return self.process_navigation_input(input_str), "Narrator"
+
         # TODO: parse command vs. dialogue
         # Example
         if self.in_dialogue["npc_id"]:
-            chat_msg = self.dialogue.ask(self.in_dialogue["npc_id"], input_str)
-            return chat_msg.content, "NPC"
+            resp = self.dialogue.ask(self.in_dialogue["npc_id"], input_str)
+            self.fn_handler.handle(resp)
+
+            if not self.in_dialogue["npc_id"]:
+                # convo ended
+                return f"You step away from the NPC...\n{self.process_navigation_input(input_str)}", "Narrator"
+
+            return resp.content, self.in_dialogue["npc_id"]
             # self.fn_handler.handle(chat_msg)
+        else:
+            return self.process_navigation_input(input_str), "Narrator"
 
         return "Nothing happened.", "Narrator"
+
+    def process_navigation_input(self, text):
+        # free form exploration
+        env_resp = self.env_agent.reply(text)
+        self.fn_handler.handle(env_resp)
+        return env_resp.content
 
 
 if __name__ == "__main__":
