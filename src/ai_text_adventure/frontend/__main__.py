@@ -110,6 +110,9 @@ if st.button(st.session_state["query_button_label"], key="hidden-button", type="
             resp = requests.get(f"{api_url}{text}")
             resp.raise_for_status()
             data = resp.json()
+            print(data)
+            role = data["role_response"].strip()
+            response = data["response"].strip()
             st.session_state.chat.append((data["role_response"], data["response"]))
         except Exception:
             st.session_state.chat.append(("Narrator", "The engine remained silent 🕯️🪞."))
