@@ -12,7 +12,7 @@ class Unlockable:
         self.locked = locked
         self.key_id = None
 
-    def unlock(self) -> None:
+    def unlock(self, state) -> None:
         """Perform the unlock (flip flags, consume items, etc.)."""
         raise NotImplementedError
 
@@ -22,11 +22,12 @@ class Door(Unlockable):
     A door (corridor) between two rooms.
     """
 
-    def __init__(self, id: str, room_id: str, description: str, locked: bool = False):
+    def __init__(self, id: str, room_id: str, description: str, locked: bool = False, connects_to: str = None):
         super().__init__(id, description, locked)
         self.room_id = room_id
+        self.connects_to = connects_to
 
-    def unlock(self) -> None:
+    def unlock(self, state) -> None:
         if self.locked:
             self.locked = False
         elif not self.locked:
@@ -48,7 +49,7 @@ class ElevatorLink(Unlockable):
         assert player_position == self.from_pos or player_position == self.to_pos, "Elevator not reachable."
         return self.to_pos, "UP" if player_position == self.from_pos else self.to_pos, "DOWN"
 
-    def unlock(self) -> None:
+    def unlock(self, state) -> None:
         if self.locked:
             self.locked = False
         elif not self.locked:
