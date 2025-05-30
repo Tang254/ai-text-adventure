@@ -1,0 +1,11 @@
+Here is the current game state:
+
+Player status:
+{player_status}
+
+Environment information:
+{environment_information}
+
+The player says: "{player_command}"
+
+Describe the scene and outcome in an immersive, atmospheric way. If the command is impossible or outside the game’s logic, respond in-character with a creative message that maintains immersion and gently guides the player back to possible actions.
