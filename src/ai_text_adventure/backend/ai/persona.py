@@ -24,7 +24,7 @@ class Persona:
         def parse_vals(z):
             if isinstance(z, list):
                 if not z:
-                    return "" #handle empty lists
+                    return ""  # handle empty lists
                 return reduce(
                     lambda x, y: f"{str(x)} | {str(y)} ", z) if len(z) > 1 else str(z[0])
             else:
@@ -33,15 +33,29 @@ class Persona:
         character_description = "\n".join([f"{label}: {parse_vals(value)}" for label, value in zip(
             ["ID", "Traits", "Abilities", "Background", "Knowledge"], [self.npc_id, self.npc.character_traits, self.npc.abilities, self.npc.background, self.npc.knowledge])])
 
-        npc_alignment = "\n".join([f"{label}: {value.current}/{value.max}" for label, value in zip(
-            ["Trust", "Anger"], [self.npc.trust, self.npc.anger])])
-
         specific_instructions = load_json(
             "npc_instructions.json").get(self.npc_id, [])
 
         system_prompt = load_template("persona_system.txt").format(
             character_description=character_description, specific_instructions="\n".join(specific_instructions))
         query_prompt = load_template("persona_query.txt").format(
-            input="{input}", npc_alignment=npc_alignment)
+            input="{input}", npc_alignment="{npc_alignment}")
+
+        return system_prompt, query_prompt
+
+
+class Narrator:
+    def __init__(self):
+        self.id = "narrator"
+
+        self.system_prompt, self.query_prompt = self.to_prompt()
+
+    def to_prompt(self) -> str:
+        """
+        Maps structure description to a system prompt. 
+        """
+
+        system_prompt = load_template("narrator_system.txt")
+        query_prompt = load_template("narrator_query.txt")
 
         return system_prompt, query_prompt

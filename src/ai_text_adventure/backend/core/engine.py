@@ -53,7 +53,7 @@ class GameEngine:
         dialogue = DialogueManager.load_all(state.map.npcs, npc_fn_handler)
 
         # an environment‐focused agent
-        env_agent = EnvironmentAgent.from_state(state, fn_handler)
+        env_agent = EnvironmentAgent(fn_handler)
 
         engine = cls(state, dialogue, fn_handler, env_agent, npc_fn_handler)
         engine.register_game_functions()
@@ -79,13 +79,12 @@ class GameEngine:
         self.fn_handler.register("inspect_item", self.inspect_item)
         self.fn_handler.register("pick_up_item", self.pick_up_item)
 
-
     def register_npc_functions(self):
         self.npc_fn_handler.register("describe_fov", self.get_player_fov)
         self.npc_fn_handler.register("end_conversation", self.exit_dialogue)
 
-
     # stub implementations for the item functions:
+
     def inspect_item(self, item_id: str) -> str:
         """
         Tell the player about an item in the current room or inventory.
@@ -132,7 +131,6 @@ class GameEngine:
                 "description": door.description,
                 "type": "door"
             })
-
 
         # 4) Elevator on this cell?
         if isinstance(cell, ElevatorLink):
@@ -181,31 +179,33 @@ class GameEngine:
         Returns a status string for the LLM (or for logging).
         """
         # 1) Try elevator first
-        elev = next((e for e in self.state.map.elevators if e.id == unlockable_id), None)
+        elev = next(
+            (e for e in self.state.map.elevators if e.id == unlockable_id), None)
         if elev:
-            #if elev.check_if_unlockable(self.state):
-                elev.unlock(self.state)
-                # update position
-                coords, floor = elev.to_position
-                self.state.player.position = (coords, floor)
-                return f"You step into the elevator and arrive at floor {floor}."
-            #else:
-                #return "The elevator is locked."
+            # if elev.check_if_unlockable(self.state):
+            elev.unlock(self.state)
+            # update position
+            coords, floor = elev.to_position
+            self.state.player.position = (coords, floor)
+            return f"You step into the elevator and arrive at floor {floor}."
+            # else:
+            # return "The elevator is locked."
 
         # 2) Otherwise search for a door on the current cell
-        current_cell = self.state.map.get_cell_at_position(self.state.player.position)
+        current_cell = self.state.map.get_cell_at_position(
+            self.state.player.position)
         door = getattr(current_cell, "door", None)
         if door and door.id == unlockable_id:
-            #if door.check_if_unlockable(self.state):
-                door.unlock(self.state)
-                # move into the room this door leads to
-                from backend.model.room import Room
-                # find the destination room by parsing map or storing connection
-                dest = self.state.map.get_by_id(door.connects_to)
-                self.state.player.position = dest.position
-                return f"You open the door and enter {dest.id}."
-            #else:
-                #return "The door is locked."
+            # if door.check_if_unlockable(self.state):
+            door.unlock(self.state)
+            # move into the room this door leads to
+            from backend.model.room import Room
+            # find the destination room by parsing map or storing connection
+            dest = self.state.map.get_by_id(door.connects_to)
+            self.state.player.position = dest.position
+            return f"You open the door and enter {dest.id}."
+            # else:
+            # return "The door is locked."
 
         if isinstance(current_cell, Corridor) and unlockable_id in current_cell.leads_to:
             dest = self.state.map.get_by_id(unlockable_id)
@@ -254,12 +254,12 @@ class GameEngine:
         if not self.in_dialogue["npc_id"]:
             return ""
 
-        #chat_msg = self.dialogue.ask(npc_id, "Bye for now.")
+        # chat_msg = self.dialogue.ask(npc_id, "Bye for now.")
         self.in_dialogue["npc_id"] = None
 
-        #return chat_msg.content
+        # return chat_msg.content
 
-    def process_input(self, input_str: str, navigation = False):
+    def process_input(self, input_str: str, navigation=False):
         """
         Handle a raw player input:  
         - Pass to DialogueManager if it is NPC dialogue
