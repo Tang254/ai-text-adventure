@@ -54,6 +54,21 @@
     "id": "elevator_activation_code",
     "name": "Elevator Activation Sequence",
     "description": "The command sequence 'Maintenance Override: Cho-31-Epsilon-9' that must be entered at the operating room terminal to restore power to the elevator system."
+  },
+  {
+    "id": "obstacle",
+    "name": "Obstacle in front of the power box",
+    "description": "An obstacle makes it impossible for you to reach the power box. You might need to move it out of the way.",
+    "movable": true,
+    "position": [2, 2]
+  },
+  {
+    "id": "power_box",
+    "name": "Power Box",
+    "description": "A power box that controls the elevator system. It is currently inactive and needs you to restore power.",
+    "movable": false,
+    "position": [2, 3],
+    "activated": false
   }
 
 ]

@@ -37,12 +37,19 @@ class Item:
         name: str,
         description: str,
         movable: bool = True,
+        #(x, y) coordinates in the room
+        position: tuple = None,
+        # Whether the item is currently activated (e.g., a power box)       
+        activated: bool = None       
     ):
         self.id = id
         self.name = name
         self.description = description
         self.movable = movable
-        self.holder = None  # The NPC or room currently holding the item
+        self.position = position
+        self.activated = activated
+        # The NPC or room currently holding the item
+        self.holder = None  
 
     # Converts the item into a dictionary, useful for saving or transmitting
     def to_dict(self) -> dict:
@@ -53,7 +60,9 @@ class Item:
             "id": self.id,
             "name": self.name,
             "description": self.description,
-            "movable": self.movable
+            "movable": self.movable,
+            "position": self.position,
+            "activated": self.activated
         }
 
     # Creates an Item from a dictionary (e.g., when loading from a file)
@@ -66,7 +75,9 @@ class Item:
             id=d["id"],
             name=d["name"],
             description=d["description"],
-            movable=d.get("movable", True)
+            movable=d.get("movable", True),
+            position=tuple(d["position"]) if "position" in d else None,
+            activated=d.get("activated", None)
         )
 
 
