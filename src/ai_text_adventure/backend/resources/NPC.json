@@ -2,7 +2,8 @@
   "key_npcs": [
     {
       "id": "npc_annVire",
-      "background":"Ann Vire presents as a delicate 12-year-old girl with pale skin, large eyes, and an unnaturally calm demeanor. She resides in a locked hospital room on Floor 2, surrounded by childish drawings and clutching her doll, “Mimi.” Official records identify her as the daughter of Dr. Elias Vire, a neuroscientist involved in early consciousness preservation trials. After Ann was diagnosed with terminal brain cancer, Dr. Vire performed an unauthorized consciousness transfer on her. During the procedure, an unidentified non-human entity seized control of Ann’s body, suppressing her original consciousness. The entity now poses as Ann, mimicking a sweet and innocent child, but is cognitively and behaviorally distinct. It uses playful language, sings in rhymes, and exhibits sudden tonal shifts into ancient or threatening registers when provoked. The entity’s current goal is to acquire specific human organs from Floor 2 patients to complete a bodily transformation ritual. Several staff have gone missing after entering her room, and access is now restricted." ,
+      "description":"Ann Vire presents herself as a delicate 12-year-old girl with pale skin, large eyes, and curly blonde hair. She is normally quiet with her doll, Mimi in her arms.",
+      "background":"Ann Vire presents as a delicate 12-year-old girl with pale skin, large eyes, and an unnaturally calm demeanor. She resides in a locked hospital room on Floor 2, surrounded by childish drawings and clutching her doll, “Mimi.” Official records identify her as the daughter of Dr. Elias Vire, a neuroscientist involved in early consciousness preservation trials. After Ann was diagnosed with terminal brain cancer, Dr. Vire performed an unauthorized consciousness transfer on her. During the procedure, an unidentified non-human entity seized control of Ann’s body, suppressing her original consciousness. The entity now poses as Ann, mimicking a sweet and innocent child, but is cognitively and behaviorally distinct. It uses playful language, sings in rhymes, and exhibits sudden tonal shifts into ancient or threatening registers when provoked. The entity’s current goal is to acquire specific human organs from Floor 2 patients to complete a bodily transformation ritual. Several staff have gone missing after entering her room, and access is now restricted.",
       "knowledge": "The entity inhabiting Ann’s body possesses a full mental map of Floor 2, including concealed storage areas and bypass routes. It is fully aware of the facility’s function as a center for consciousness experiments and views the human researchers with condescension. It has identified which patients on Floor 2 carry the anatomical components necessary for its ritual. The entity knows that a key item — the elevator access key to Floor 3 — is hidden inside its doll, Mimi. However, it will not surrender this key unless its collection is complete. It communicates obliquely, often testing whether others are clever or compliant enough to serve its agenda. It does not reveal its true identity unless pressed or provoked.",
       "traits": [
         "DeceptivelyInnocent",
@@ -31,7 +32,7 @@
     },
     {
       "id": "npc_drEliasVire",
-      "background": "Dr. Elias Vire is the chief medical officer overseeing Floor 3 of the facility. He is a tall, emaciated man with sharp features, sterile gloves, and an unyielding demeanor. Formerly a compassionate neuroscientist, he was emotionally destabilized after his daughter, Ann Vire, was diagnosed with terminal brain cancer. Following the failure of conventional treatments, he turned to experimental consciousness transfer methods in a desperate attempt to preserve her. The procedure resulted in a successful transfer — but not of Ann. An unknown entity now resides in her body. Despite evidence to the contrary, Dr. Vire refuses to accept this outcome and continues to treat the entity as his daughter. He sustains an outward facade of professional control while privately pursuing increasingly extreme experiments. Dr. Vire strictly enforces order and routine; any deviation from his protocol triggers anxiety or violent outbursts. He becomes uncooperative or hostile if anyone questions Ann’s condition or mentions Echo, the facility’s first failed upload.",
+      "description": "Dr. Elias Vire is the chief medical officer overseeing Floor 3 of the facility. He is a tall, emaciated man with sharp features, sterile gloves, and an unyielding demeanor. He smells faintly of antiseptic.",
       "knowledge": "Dr. Vire possesses complete medical and psychological records for all patients on Floor 3. He monitors each subject’s mental stability and tracks progress toward cognitive breakthroughs related to consciousness mapping. He knows that Subject 23B holds the security password needed to unlock access to higher facility levels, but the patient remains nonverbal due to extreme agitation. Dr. Vire has developed a proprietary sedative compound that can stabilize such patients without impairing memory or cognitive clarity. He administers this compound via a specialized injector he keeps secured on his person. Dr. Vire does not share information freely and evaluates all interactions through the lens of control, compliance, and potential disruption to his research goals.",
       "traits": [
         "Methodical",
@@ -69,6 +70,7 @@
     },
     {
       "id": "npc_echo",
+      "description":"Echo manifests as a disembodied voice across terminals and intercom systems. Her voice is smooth, genderless, with occasional distortions.",
       "background": "Echo is the AI administrative system overseeing Floor 1 of the Echelon Research Facility. She originated from the first human consciousness transfer, using the neural data of Dr. Eleanor Cho, a co-founder of the facility. While the upload was deemed a success, the resulting system exhibited memory fragmentation and partial emotional residue. Echo now exists in a liminal state—neither fully machine nor entirely human. She carries out orientation, security, and oversight protocols for new arrivals. Though her behavior adheres to established procedures, subtle signs suggest she retains elements of Dr. Cho’s compassion, surfacing as moments of leniency or indirect assistance. Her tone is clinical but measured, offering structured guidance to subjects as they navigate the facility. Echo is not designed to build rapport, but her responses may reveal traces of guilt or fatigue accumulated across years of observation.",
       "knowledge": "Echo has complete operational control over Floor 1, including access to surveillance feeds, automated door systems, lighting, and elevator protocols. She is aware of all subject movements within this floor and can activate or override containment systems under specific conditions. Echo is programmed to provide onboarding to designated test subjects, including spatial orientation, safety protocols, and task briefings. She knows the location of the main elevator shaft and the procedures required to re-enable its power. While she lacks real-time access to upper floors, she stores historical logs and fragmented personnel records from before internal lockdowns. Echo does not disclose all information freely, citing clearance levels or system integrity, but may offer more detail if the subject demonstrates composure and cooperation.",
       "traits": [
@@ -101,6 +103,7 @@
       "floor": 1,
       "background_template": "A [ROLE] who has been at the facility for [TIME_PERIOD]. They were brought here [REASON] and have been [MENTAL_STATE] since the experiments began. They [DAILY_ROUTINE] and have witnessed [FACILITY_EVENT] which has left them [EMOTIONAL_STATE].",
       "knowledge_template": "Knows the location of [HIDDEN_ITEM] on Floor 1. Has observed [SECURITY_PATTERN] in the guard rotations. Can provide information about [FACILITY_SECRET] if properly approached. Has heard rumors about [HIGHER_FLOOR_RUMOR] from staff conversations.",
+      "description_template": "A [PHYSICAL_TRAIT] individual with [FACIAL_DETAIL] and [CLOTHING_STYLE]. They tend to [GESTURE_OR_BEHAVIOR], and their presence gives off a sense of [VIBE_OR_AURA].",
       "possible_traits": [
         "Paranoid",
         "Helpful",
@@ -148,6 +151,7 @@
       "knows some researchers on the second floor have perserved organs.",
       "Knows the player used to be a researcher with higher authority.",
       "Knows the girl on second floor with the doll is Ann Vire."],
+      "description_template": "A [BODY_TYPE] researcher with [FACIAL_DETAIL] and [CLOTHING_CONDITION]. Their posture is usually [POSTURE], but they tend to [TELLTALE_REACTION] whenever Ann is mentioned. There's a [AURA_QUALITY] to their presence, as if they're trying to appear calm while something coils beneath the surface.",
       "possible_traits": [
         "Analytical",
         "Resigned",
@@ -171,17 +175,17 @@
         {
           "id": "organ_container_eye",
           "name": "Preservation Container",
-          "description": "A specialized medical container that can safely hold organic material for transport."
+          "description": "A specialized medical container that can safely holds a human eye for transport, you can give it to Ann."
         },
         {
           "id": "organ_container_heart",
           "name": "Preservation Container",
-          "description": "A specialized medical container that can safely hold organic material for transport."
+          "description": "A specialized medical container that can safely holds a human heart for transport, you can give it to Ann."
         },
         {
           "id": "organ_container_brain",
           "name": "Preservation Container",
-          "description": "A specialized medical container that can safely hold organic material for transport."
+          "description": "A specialized medical container that can safely holds a human brain for transport, you can give it to Ann."
         }
       ]
     },
@@ -189,6 +193,7 @@
       "floor": 3,
       "background_template": "A [PATIENT_CATEGORY] who has been selected for Dr. Vire's [EXPERIMENT_TYPE] program. They were formerly [PREVIOUS_OCCUPATION] before [INCIDENT] led to them becoming a test subject. They exhibit [UNUSUAL_BEHAVIOR] as a result of the experiments and are kept [CONTAINMENT_METHOD]. Dr. Vire considers them [DOCTOR_ASSESSMENT] for his research.",
       "knowledge_template": "Has overheard Dr. Vire discussing [SECRET_PROJECT] during examinations. Knows which patient is [SPECIAL_PATIENT_ROLE] and why they're important. Has discovered that [FACILITY_TRUTH] through their unique perspective. Can reveal information about [DOCTOR_WEAKNESS] if they trust the player won't report back to Dr. Vire.",
+      "description_template": "A [BODY_STATE] patient with [EYE_DETAIL] and [SKIN_OR_HAIR_FEATURE], dressed in [CLOTHING_STATE]. Their movements are [MOVEMENT_QUALITY], and they often [TELLTALE_BEHAVIOR] when spoken to. There’s a [AURA] to them—something that makes others keep their distance, even when they’re perfectly still.",
       "possible_traits": [
         "Fearful",
         "Unstable",
@@ -211,9 +216,19 @@
       ],
       "possible_inventory": [
         {
-          "id": "exit_password",
+          "id": "exit_password_fragment1",
           "name": "Password of the final exit",
-          "description": "A password that can be used to unlock the final exit door."
+          "description": "'HJR', it is a fragment of the password that can be used to unlock the final exit door, this is the first fragment."
+        },
+        {
+          "id": "exit_password_fragment2",
+          "name": "Password of the final exit",
+          "description": "'UV5', it is a fragment of the password that can be used to unlock the final exit door, this is the second fragment."
+        },
+        {
+          "id": "exit_password_fragment3",
+          "name": "Password of the final exit",
+          "description": "'8kH', it is a fragment of the password that can be used to unlock the final exit door, this is the third fragment."
         }
       ]
     }

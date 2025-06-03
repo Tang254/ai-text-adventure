@@ -34,6 +34,36 @@
     "name": "Mimi the Doll",
     "description": "A worn cloth doll that seems to watch you when Ann isn't looking. Contains the elevator key and possibly other secrets.",
     "movable": true
+  }, 
+  {
+    "id": "organ_container_eye",
+    "name": "Preservation Container",
+    "description": "A specialized medical container that can safely holds a human eye for transport, you can give it to Ann."
+  },
+  {
+    "id": "organ_container_heart",
+    "name": "Preservation Container",
+    "description": "A specialized medical container that can safely holds a human heart for transport, you can give it to Ann."
+  },
+  {
+    "id": "organ_container_brain",
+    "name": "Preservation Container",
+    "description": "A specialized medical container that can safely holds a human brain for transport, you can give it to Ann."
+  },
+  {
+    "id": "exit_password_fragment1",
+    "name": "Password of the final exit",
+    "description": "'HJR', it is a fragment of the password that can be used to unlock the final exit door, this is the first fragment."
+  },
+  {
+    "id": "exit_password_fragment2",
+    "name": "Password of the final exit",
+    "description": "'UV5', it is a fragment of the password that can be used to unlock the final exit door, this is the second fragment."
+  },
+  {
+    "id": "exit_password_fragment3",
+    "name": "Password of the final exit",
+    "description": "'8kH', it is a fragment of the password that can be used to unlock the final exit door, this is the third fragment."
   },
   {
     "id": "special_needle",
@@ -54,6 +84,21 @@
     "id": "elevator_activation_code",
     "name": "Elevator Activation Sequence",
     "description": "The command sequence 'Maintenance Override: Cho-31-Epsilon-9' that must be entered at the operating room terminal to restore power to the elevator system."
+  },
+  {
+    "id": "obstacle",
+    "name": "Obstacle in front of the power box",
+    "description": "An obstacle makes it impossible for you to reach the power box. You might need to move it out of the way.",
+    "movable": true,
+    "position": [2, 2]
+  },
+  {
+    "id": "power_box",
+    "name": "Power Box",
+    "description": "A power box that controls the elevator system. It is currently inactive and needs you to restore power.",
+    "movable": false,
+    "position": [2, 3],
+    "activated": false
   }
 
 ]

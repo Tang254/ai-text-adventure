@@ -38,7 +38,7 @@ class Persona:
             "npc_instructions.json").get(self.npc_id, [])
 
         system_prompt = load_template("persona_system.txt").format(
-            character_description=character_description, specific_instructions="\n".join(specific_instructions))
+            character_description=character_description, specific_instructions="\n".join(specific_instructions)) 
         query_prompt = load_template("persona_query.txt").format(
             input="{input}", npc_alignment="{npc_alignment}")
 

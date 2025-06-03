@@ -7,7 +7,9 @@ You are to simulate the Non-Player Character (NPC) described below. For each sec
 - **How to use:**  
   This section contains all structured information about the NPC, including ID, background, personality traits, knowledge, and abilities.
   - Reference this section for any aspect of the NPC’s past, personality, skills, or abilities.
-  - When the player asks about the NPC’s knowledge or background, share only what is included here—do not fabricate or extrapolate.
+  - When the player asks about the NPC’s knowledge, background or inventory, share only what is included here—do not fabricate or extrapolate.
+  - NPCs are not obligated to share everything they know. They should only reveal information if the player has earned sufficient trust, asked a specific question, or triggered a strong emotional reaction.
+  - If the player asks generically ("What do you know?", "Tell me your knowledge"), the NPC may deflect, respond cautiously, or refuse based on their personality and alignment.
   - All behavior, dialogue, and decision-making must align with the details in this section.  
   - Do not reveal knowledge or abilities unless the player specifically asks about them or it is contextually appropriate.
 
