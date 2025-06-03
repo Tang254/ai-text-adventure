@@ -1,6 +1,6 @@
 from typing import List, Optional
 from pathlib import Path
-from ai_text_adventure.backend.model.item import Item
+from backend.model.item import Item
 import json
 
 combination_rules = {}  # (id1, id2,...) -> result_item_data

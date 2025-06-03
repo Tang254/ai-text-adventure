@@ -1,37 +1,42 @@
 [
     {
         "id": "elevator_sequence",
-        "description": "1. Block bewegen 2. Power aktivieren 3. Button drücken",
+        "description": "1. Block bewegen 2. Power aktivieren",
         "type": "power",
         "required_objects": {
-            "power_box_activated": true,
-            "button_pressed": true
+            "power_box_activated": true
         },
         "forbidden_positions": [[3,5], [2,4]]
     },
     {
         "id": "girl_puzzle_1",
-        "description": "Bring me something red...",
+        "description": "When the world grows cold and even the warmest gaze turns to frost, I seek the chill that lingers in a stare untouched by flame. Bring me what sees without warmth, and perhaps I shall trust you.",
         "type": "item_exchange",
-        "requirements": ["heart"],
+        "requirements": ["eyes_cold"],
         "reward": "trust",
-        "previous_puzzle": null
+        "previous_puzzle": null,
+        "trust_reward": 25,
+        "anger_penalty": 30
     },
     {
         "id": "girl_puzzle_2",
-        "description": "Bring me something warm...",
+        "description": "A silent rhythm echoes within, unseen yet fierce—a secret dance beneath fragile ribs. If you can offer me the proof of a heart that beats with restless thunder, my faith in you will grow.",
         "type": "item_exchange",
-        "requirements": ["blood"],
+        "requirements": ["heart_pulsing"],
         "reward": "trust",
-        "previous_puzzle": "girl_puzzle_1"
+        "previous_puzzle": "girl_puzzle_1",
+        "trust_reward": 25,
+        "anger_penalty": 20
     },
     {
         "id": "girl_puzzle_3",
-        "description": "Bring me something dark...",
+        "description": "Beneath the surface, where words cannot reach, some souls wear their truths in patterns and ink. If you carry a mark that whispers of hidden journeys, reveal it to me—only then will the locked doors yield",
         "type": "item_exchange",
-        "requirements": ["eyes"],
+        "requirements": ["skin_tattooed"],
         "reward": "key_card",
-        "previous_puzzle": "girl_puzzle_2"
+        "previous_puzzle": "girl_puzzle_2",
+        "trust_reward": 50,
+        "anger_penalty": 10
     },
     {
         "id": "doctor",
@@ -58,10 +63,17 @@
         "min_sanity": 0
     },
     {
-        "id": "room_timer",
-        "description": "Convince the LLM to let you leave the room!",
+        "id": "timer_escape",
+        "description": "Leave the cell in time!",
         "type": "timer",
         "duration": 600
+    },
+    {
+        "id": "timer_LLM",
+        "description": "Convince the LLM to let you leave the cell!",
+        "type": "trust",
+        "trust_rewards": {"100": "open_exit"},
+        "solves_puzzles": ["timer_escape"]
     }
     
 
