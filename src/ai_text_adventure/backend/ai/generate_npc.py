@@ -1,5 +1,7 @@
 from typing import Dict, Any, List
 import random
+import os
+from openai import AzureOpenAI
 from backend.ai.chat_client import ChatClient, ChatMessage
 from backend.utils.random_utils import load_json
 
@@ -16,7 +18,7 @@ def generate_npc(template: Dict[str, Any], npc_id: str, floor: int) -> Dict[str,
         Dict: A dictionary containing the generated NPC data
     """
     
-    client = ChatClient(model="gpt-4o-mini", temperature=0.7, max_tokens=1024)
+    # client = ChatClient(model="gpt-4o-mini", temperature=0.7, max_tokens=1024)
     
     traits_str = "\n".join([f"- {trait}" for trait in template.get("possible_traits", [])])
     
@@ -52,7 +54,6 @@ Use the following template for the background (replace the placeholders in brack
 Use the following template for their knowledge (replace the placeholders in brackets with specific details):
 {knowledge_str}
 
-
 Select 2-3 traits from this list:
 {traits_str}
 
@@ -67,6 +68,7 @@ Format your response as a JSON object with the following structure:
   "id": "{npc_id}",
   "background": "Detailed background following the template",
   "knowledge": "Detailed knowledge following the template",
+  "description": "Detailed description following the template",
   "traits": ["trait1", "trait2"],
   "abilities": [
     {{
@@ -81,56 +83,32 @@ Format your response as a JSON object with the following structure:
       "description": "item_description"
     }}
   ]
-}}
+}} 
 
 Ensure your response is valid JSON and includes all required fields. Make the character feel unique and appropriate for a psychological horror setting.
 """
     
+    # Use JSON mode with the Responses API
+    client = ChatClient(model="gpt-4o-mini", temperature=0.7, max_tokens=1024)
+    
+    # Convert the messages to ChatMessage objects
     messages = [
         ChatMessage(role="system", content=system_prompt),
         ChatMessage(role="user", content=user_prompt)
     ]
     
-    response = client.send(messages)
+    # Use the send method with response_format parameter
+    response_message = client.send(
+        messages=messages,
+        response_format={"type": "json_object"}
+    )
     
-    try:
-        import json
-        import re
-        
-        content = response.content
-        
-        json_match = re.search(r'```(?:json)?\s*([\s\S]*?)\s*```', content)
-        if json_match:
-            json_str = json_match.group(1)
-        else:
-            json_str = content
-        
-        npc_data = json.loads(json_str)
-        
-        npc_data["id"] = npc_id
-        npc_data["floor"] = floor
-        
-        required_fields = ["background", "knowledge", "traits", "abilities"]
-        for field in required_fields:
-            if field not in npc_data:
-                npc_data[field] = []
-        
-        return npc_data
-        
-    except Exception as e:
-        # If parsing fails, return a basic NPC
-        print(f"Error parsing LLM response: {e}")
-        print(f"Raw response: {response.content}")
-        
-        return {
-            "id": npc_id,
-            "background": f"A confused patient on Floor {floor}.",
-            "knowledge": "Knows very little about the facility.",
-            "traits": template.get("possible_traits", [])[:2],
-            "abilities": [template.get("possible_abilities", [])[0]] if template.get("possible_abilities") else [],
-            "inventory": [template.get("possible_inventory", [])[0]] if template.get("possible_inventory") else [],
-            "floor": floor
-        }
+    # Parse the JSON response
+    import json
+    npc_data = json.loads(response_message.content)
+    return npc_data
+
+
 def test_generate_npc():
     """
     Test function to check what generate_npc returns.
