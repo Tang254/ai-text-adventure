@@ -1,5 +1,6 @@
 from backend.utils.random_utils import load_template, load_json
 from backend.model.npc import NPC
+from backend.model.player import Player
 from functools import reduce
 
 
@@ -45,9 +46,9 @@ class Persona:
 
 
 class Narrator:
-    def __init__(self):
+    def __init__(self, player: Player):
         self.id = "narrator"
-
+        self.player = player
         self.system_prompt, self.query_prompt = self.to_prompt()
 
     def to_prompt(self) -> str:

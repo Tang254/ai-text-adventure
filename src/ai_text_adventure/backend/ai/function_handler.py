@@ -2,6 +2,7 @@ from typing import Callable, Dict
 from backend.ai.chat_client import ChatMessage
 import json
 
+
 class FunctionCallHandler:
     """
     Receives any function_call requests from the LLM and dispatches to
@@ -23,7 +24,6 @@ class FunctionCallHandler:
         if message.function_call:
             fn_name = message.function_call.name
             args = message.function_call.arguments
-            print(f"Calling function: {fn_name} with params: {args}")
             if not args:
                 args = {}
             else:

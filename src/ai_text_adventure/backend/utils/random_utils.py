@@ -7,9 +7,47 @@ from backend.resources import JSON_DIR
 from backend.templates import TEMPLATE_DIR
 from pathlib import Path
 
+import numpy as np
+from typing import Dict, Tuple
+
 
 # Dynamically set the project's root directory
 ROOT_DIR = Path(__file__).parent.parent.parent.parent  # /group-2
+
+
+def get_direction(target_direction, player_direction) -> Dict:
+
+    map_directions = {
+        "forward-1": [-1, 0],
+        "forward-2": [-1, 1],
+        "forward-3": [-1, -1],
+        "right": [0, 1],
+        "left": [0, -1],
+        "backward-1": [1, 0],
+        "backward-2": [1, 1],
+        "backward-3": [1, -1]
+    }
+
+    def signed_angle(a, b):
+        return np.arctan2(a[0]*b[1] - a[1]*b[0], np.dot(a, b))
+    angle_rad = signed_angle([-1, 0], player_direction)
+
+    R = np.array([
+        [np.cos(angle_rad), -np.sin(angle_rad)],
+        [np.sin(angle_rad),  np.cos(angle_rad)]
+    ], dtype=int)
+    for k, v in map_directions.items():
+        map_directions[k] = (R @ v).tolist()
+
+    return {str(v): k for k, v in map_directions.items()}[str(target_direction)]
+
+
+def get_direction_vector(source: Tuple[int, int], target: Tuple[int, int]) -> Tuple[int, int]:
+
+    direction = np.array(target) - np.array(source)
+    direction = [1 if x == 2 else -1 if x == -2 else x.item()
+                 for x in direction]
+    return direction
 
 
 def get_npc_persona_db_path():

@@ -19,7 +19,7 @@ class NPC:
         abilities: List[Ability],
         is_key_npc: bool = False,
         floor: int = None,
-        is_narrator = False
+        is_narrator=False
     ):
         self.id = id
         self.background = background
@@ -260,20 +260,6 @@ class NPC:
             side_npcs.append(npc)
 
         return side_npcs
-
-
-    @classmethod
-    def only_sys_prompt(cls, npc_id, system_prompt, is_narrator=False):
-
-        return cls(
-            id=npc_id,
-            background=system_prompt,
-            knowledge="",
-            character_traits=[],
-            abilities=[],
-            is_narrator=is_narrator
-        )
-
 
 
 # test

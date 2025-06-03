@@ -19,6 +19,7 @@ class Player:
         self.sanity_bar = sanity_bar
         self.inventory = inventory
         self.position = position
+        self.direction = [-1, 0]
 
     @classmethod
     def init_at_position(cls, position: Tuple[Union[Tuple[int], int]]) -> 'Player':

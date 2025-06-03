@@ -3,64 +3,106 @@
     {
       "level": 1,
       "grid": [
-        ["c_11_1", "c_12_1", "r_13_1"],
-        ["c_21_1", "r_22_1", "r_23_1"],
-        ["e_31_1", "c_32_1", "c_33_1"]
+        ["c_11_1", "c_12_1", "c_13_1", "e_14_1"],
+        ["r_21_1", "c_22_1", "r_23_1", "r_24_1"],
+        ["c_31_1", "c_32_1", "c_33_1", "c_34_1"],
+        ["c_41_1", "r_42_1", "r_43_1", "c_44_1"]
       ],
-      "description": "You are on the first floor of a mysterious building. The walls are covered in strange symbols, and the air is thick with an eerie silence. A faint light flickers in the distance, illuminating a door to the north and a staircase leading down to the basement.",
+      "description": "You are on the strange floor, it has a slight nostalgic feeling. As if you were here before but you can't recall. The walls are strangely similar and it feels like you are moving through a maze.",
       "doors": [
         {
           "id": "d1_1",
-          "room_id": "r_22_1",
-          "locked": false,
-          "description": "this is door 1",
-          "connects_to": "c_21_1"
+          "room_id": "r_21_1",
+          "locked": true,
+          "description": "an old looking door with a rustly label that says 'Power Room'",
+          "connects_to": "c_11_1"
         },
         {
           "id": "d2_1",
           "room_id": "r_23_1",
-          "locked": true,
-          "description": "this is door 2",
-          "connects_to": "c_33_1"
+          "locked": false,
+          "description": "A red velvet door with a handle that looks worn from use",
+          "connects_to": "c_22_1"
         },
         {
           "id": "d3_1",
-          "room_id": "r_13_1",
+          "room_id": "r_24_1",
           "locked": false,
-          "description": "this is door 3",
-          "connects_to": "c_12_1"
+          "description": "A gray door with a small window, through which you can see a flickering light",
+          "connects_to": "c_34_1"
+        },
+        {
+          "id": "d4_1",
+          "room_id": "r_42_1",
+          "locked": false,
+          "description": "A plain looking door with a brass handle",
+          "connects_to": "c_32_1"
+        },
+        {
+          "id": "d5_1",
+          "room_id": "r_43_1",
+          "locked": false,
+          "description": "A heavy wooden door with iron reinforcements, it creaks loudly when opened",
+          "connects_to": "c_44_1"
         }
       ],
       "rooms": [
-        { "id": "r_22_1", "description": "this is room r1" },
-        { "id": "r_23_1", "description": "this is room r2" },
-        { "id": "r_13_1", "description": "this is room r3" }
+        { "id": "r_21_1", "description": "this is room r1" },
+        { "id": "r_23_1", "description": "this is room r1" },
+        { "id": "r_24_1", "description": "this is room r1" },
+        { "id": "r_42_1", "description": "this is room r2" },
+        { "id": "r_43_1", "description": "this is room r3" }
       ],
       "corridors": [
         {
           "id": "c_11_1",
           "description": "this is corridor c1",
-          "leads_to": ["c_12_1", "c_21_1"]
+          "leads_to": ["c_12_1", "d1_1", "c_22_2", "d_2_1"]
         },
         {
           "id": "c_12_1",
           "description": "this is corridor c2",
-          "leads_to": ["c_11_1", "d3_1"]
+          "leads_to": ["c_11_1", "d1_1", "c_22_2", "d_2_1", "c_13_1"]
         },
         {
-          "id": "c_21_1",
+          "id": "c_13_1",
           "description": "this is corridor c3",
-          "leads_to": ["c_11_1", "c_32_1","d1_1", "e_31_1"]
+          "leads_to": ["c_12_1", "c_22_2", "d_2_1", "c_14_1"]
+        },
+        {
+          "id": "c_22_1",
+          "description": "this is corridor c4",
+          "leads_to": ["c_11_1","d2_1", "d1_1", "c_12_1", "c_13_1", "c_31_1", "c_32_1", "c_33_1", "d4_1"]
         },
         {
           "id": "c_32_1",
           "description": "this is corridor c5",
-          "leads_to": ["c_21_1","c_33_1"]
+          "leads_to": ["c_22_1", "c_31_1", "c_41_1", "c_33_1", "d2_1", "d4_1"]
+        },
+        {
+          "id": "c_31_1",
+          "description": "this is corridor c6",
+          "leads_to": ["c_22_1", "c_41_1", "c_32_1", "d4_1"]
+        },
+        {
+          "id": "c_41_1",
+          "description": "this is corridor c7",
+          "leads_to": ["c_31_1", "c_32_1", "d4_1"]
         },
         {
           "id": "c_33_1",
-          "description": "this is corridor c6",
-          "leads_to": ["c_32_1","d2_1"]
+          "description": "this is corridor c8",
+          "leads_to": ["c_22_1", "c_32_1", "c_34_1", "c_44_1", "d4_1", "d5_1", "d3_1"]
+        },
+        {
+          "id": "c_34_1",
+          "description": "this is corridor c9",
+          "leads_to": ["c_33_1", "c_44_1", "d5_1", "d3_1"]
+        },
+        {
+          "id": "c_44_1",
+          "description": "this is corridor c10",
+          "leads_to": ["c_34_1", "c_33_1", "d5_1", "d3_1"]
         }
       ],
       "side_npc_count": 0
@@ -70,7 +112,7 @@
       "grid": [
         ["r_11_2", "c_12_2", "c_13_2"],
         ["e_21_2", "r_22_2", "r_23_2"],
-        ["e_31_1", "c_32_2", "r_33_2"]
+        ["e_14_1", "c_32_2", "r_33_2"]
       ],
       "description": "You are on the first floor of a mysterious building. The walls are covered in strange symbols, and the air is thick with an eerie silence. A faint light flickers in the distance, illuminating a door to the north and a staircase leading down to the basement.",
       "doors": [
@@ -126,7 +168,7 @@
           "leads_to": ["c_12_2","e_31_1","d4_2"]
         }
       ],
-      "side_npc_count": 2
+      "side_npc_count": 0
     },
     {
       "level": 3,
@@ -186,14 +228,14 @@
           "leads_to": ["c_32_3", "d2_3"]
         }
       ],
-      "side_npc_count": 2
+      "side_npc_count": 0
     }
   ],
   "elevators": [
     {
-      "id": "e_31_1",
-      "from_position": { "coordinates": [3, 1], "floor": 1 },
-      "to_position": { "coordinates": [3, 2], "floor": 2 },
+      "id": "e_14_1",
+      "from_position": { "coordinates": [1, 4], "floor": 1 },
+      "to_position": { "coordinates": [1, 4], "floor": 2 },
       "locked": true,
       "description": "this is elevator 1"
     },

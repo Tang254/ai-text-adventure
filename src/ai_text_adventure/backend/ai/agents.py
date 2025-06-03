@@ -1,3 +1,4 @@
+from backend.model.player import Player
 from backend.ai.persona import Narrator
 from backend.ai.function_handler import FunctionCallHandler
 from backend.ai.chat_client import ChatClient, ChatMessage
@@ -26,6 +27,14 @@ class Agent:
             ["Trust", "Anger"], [self.persona.npc.trust, self.persona.npc.anger])])
         return npc_alignment
 
+    def get_player_status(self) -> str:
+        player_status = "\n".join([f"{label}: {value.current}/{value.max}" for label, value in zip(
+            ["Health", "Sanity"], [self.persona.player.health_bar, self.persona.player.sanity_bar])])
+        return player_status
+
+    def get_fov(self) -> str:
+        return self.fn_handler.registry["describe_fov"]()
+
     def reply(self, player_input: str, is_narrator=False) -> ChatMessage:
         """
         - Add the player's message to history.
@@ -44,10 +53,10 @@ class Agent:
         # 2) Record player message
         if is_narrator:
             user_msg = ChatMessage(
-                role="user", content=self.persona.query_prompt.format(input=player_input))
+                role="user", content=self.persona.query_prompt.format(player_command=player_input, player_status=self.get_player_status(), environment_information=self.get_fov()))
         else:
             user_msg = ChatMessage(
-                role="user", content=self.persona.query_prompt.format(input=player_input))
+                role="user", content=self.persona.query_prompt.format(input=player_input, npc_alignment=self.get_npc_alignment()))
 
         # b) long-term summary
         if self.context.long_term_summary:
@@ -76,9 +85,10 @@ class Agent:
             messages.append(reply_msg)  # Function call message
             messages.append(function_response_msg)  # Function result message
 
-            fov = self.fn_handler.registry["describe_fov"]()
-            sys_msg = ChatMessage("system", f"FOV: {fov}")
-            messages.append(sys_msg)
+            if is_narrator:
+                fov = self.fn_handler.registry["describe_fov"]()
+                sys_msg = ChatMessage("system", f"FOV: {fov}")
+                messages.append(sys_msg)
 
             # Ask model again with function result
             follow_up_msg = self.client.send(messages)
@@ -87,6 +97,20 @@ class Agent:
             self.context.add_message(user_msg)
             self.context.add_message(reply_msg)  # Function call
             self.context.add_message(function_response_msg)  # Function output
+            self.context.add_message(follow_up_msg)  # Final response
+
+            return follow_up_msg
+
+        elif is_narrator:
+            fov = self.fn_handler.registry["describe_fov"]()
+            sys_msg = ChatMessage(
+                "system", "You tried something, but nothing happened. \n FOV: {fov}".format(fov=fov))
+
+            messages.append(sys_msg)
+
+            follow_up_msg = self.client.send(messages)
+            self.context.add_message(user_msg)
+            self.context.add_message(reply_msg)  # Function call
             self.context.add_message(follow_up_msg)  # Final response
 
             return follow_up_msg
@@ -120,7 +144,7 @@ class NPCAgent(Agent):
         return super().reply(player_input, is_narrator=False)
 
     def define_functions(self):
-        self.function_defs = [
+        return [
             {
                 "name": "describe_fov",
                 "description": "Describe what the player currently sees",
@@ -153,14 +177,15 @@ class EnvironmentAgent(Agent):
 
     def __init__(
         self,
-        fn_handler: FunctionCallHandler
+        fn_handler: FunctionCallHandler,
+        player: Player
     ):
         client = ChatClient()
         ctx = Context(long_term_summary="")
-        super().__init__(Narrator(), client, ctx, fn_handler, self.define_functions())
+        super().__init__(Narrator(player), client, ctx, fn_handler, self.define_functions())
 
     def define_functions(self):
-        self.function_defs = [
+        return [
             {
                 "name": "move_to",
                 "description": "Move the player through a door or elevator",
@@ -242,8 +267,4 @@ class EnvironmentAgent(Agent):
         ]
 
     def reply(self, player_input: str):
-        # inject the latest FOV as system context
-        fov = self.fn_handler.registry["describe_fov"]()
-        sys_msg = ChatMessage("system", f"FOV: {fov}")
-        self.context.add_message(sys_msg)
         return super().reply(player_input, is_narrator=True)

@@ -85,7 +85,8 @@ class GameMap:
                     )"""
 
                     leads_to = []
-                    new_cell = Corridor(cell, [[i, j], floor], description, leads_to)
+                    new_cell = Corridor(
+                        cell, [[i, j], floor], description, leads_to)
                     description = next(
                         (corridor["description"] for corridor in corridors if corridor["id"] == cell), None)
                     leads_to = next(
@@ -94,7 +95,6 @@ class GameMap:
                     assert leads_to, f"Corridor {cell} connections not defined."
                     new_cell.description = description
                     new_cell.leads_to = leads_to
-
 
                 elif "r" in cell:
                     new_cell = Room(cell, [[i, j], floor], description)
@@ -134,7 +134,8 @@ class GameMap:
         return [room for rooms in self.floors[floor_number-1].floor_grid for room in rooms if isinstance(room, Corridor)]
 
     def get_cell_at_position(self, player_position: Union[List[int], int]) -> Union[Corridor, Room, ElevatorLink]:
-        print(f"Current Cell: {self.floors[player_position[1] - 1].floor_grid[player_position[0][0]][player_position[0][1]].get_npcs()}")
+        print(
+            f"Current Cell: {self.floors[player_position[1] - 1].floor_grid[player_position[0][0]][player_position[0][1]].get_npcs()}")
         return self.floors[player_position[1]-1].floor_grid[player_position[0][0]][player_position[0][1]]
 
     def remove_room_by_pos(self, rooms: List[Union[Corridor, Room]], player_position: Union[List[int], int]) -> List[Union[Room, Corridor]]:
@@ -170,6 +171,9 @@ class GameMap:
 
             floor_npcs = NPC.load_floor_npcs(
                 "NPC.json", floor.level_number, floor.side_npc_count)
+
+            print(floor.level_number)
+
             for npc in floor_npcs:
                 print(npc.id)
             floor_rooms = self.get_rooms_at_floor(floor.level_number, locked=False) if player_position is None else self.remove_room_by_pos(

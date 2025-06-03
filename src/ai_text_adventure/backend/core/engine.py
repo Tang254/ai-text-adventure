@@ -2,16 +2,17 @@ from backend.core.gamestate import GameState
 from backend.ai.dialogue_manager import DialogueManager
 from backend.ai.function_handler import FunctionCallHandler
 from backend.ai.chat_client import ChatClient
-from backend.ai.npc_agent import NPCAgent
-from backend.ai.environment_agent import EnvironmentAgent
+from backend.ai.agents import NPCAgent, EnvironmentAgent
 from backend.ai.context import Context
 from typing import Dict, Any, List
 from backend.model.unlockable import ElevatorLink
 from backend.model.room import Cell
 from backend.model.room import Corridor
 from backend.model.unlockable import ElevatorLink, Door
+from backend.utils.random_utils import get_direction_vector, get_direction
 
 from typing import List, Dict, Any, Tuple, Union, Optional
+import numpy as np
 
 
 class GameEngine:
@@ -53,7 +54,7 @@ class GameEngine:
         dialogue = DialogueManager.load_all(state.map.npcs, npc_fn_handler)
 
         # an environment‐focused agent
-        env_agent = EnvironmentAgent(fn_handler)
+        env_agent = EnvironmentAgent(fn_handler, state.player)
 
         engine = cls(state, dialogue, fn_handler, env_agent, npc_fn_handler)
         engine.register_game_functions()
@@ -99,10 +100,13 @@ class GameEngine:
         # TODO: remove from cell._items, add to player.inventory
         return f"You pick up {item_id}."
 
+    def vector_to_direction(self, target_vector: Tuple[int, int]) -> str:
+        return get_direction(target_vector, self.state.player.direction)
+
     def get_player_fov(self) -> Dict[str, Any]:
         """
         Return the current cell’s:
-          - id
+
           - description
           - items (by id)
           - npcs (by id)
@@ -125,11 +129,14 @@ class GameEngine:
         # 3) Door on this cell?
         door = getattr(cell, "door", None)
         if door:
+            connected_cell_pos = self.state.map.get_by_id(
+                door.connects_to).position
             fov["exits"].append({
                 "id": door.id,
                 "locked": door.locked,
                 "description": door.description,
-                "type": "door"
+                "type": "door",
+                "position": self.vector_to_direction(get_direction_vector(player_pos[0], connected_cell_pos[0]))
             })
 
         # 4) Elevator on this cell?
@@ -140,7 +147,6 @@ class GameEngine:
                 "description": cell.description,
                 "type": "elevator"
             })
-
         # 5) If we're on a corridor, also expose its leads_to exits
         if isinstance(cell, Corridor):
             for target_id in cell.leads_to:
@@ -148,26 +154,36 @@ class GameEngine:
 
                 if target_id[0] == 'd':
                     target = self.state.map.get_door(target_id)
+                    target_pos = self.state.map.get_by_id(
+                        target.room_id).position
+                else:
+                    target_pos = target.position
+                # Calculate the direction vector from player to target
+                target_direction = self.vector_to_direction(
+                    get_direction_vector(player_pos[0], target_pos[0]))
 
                 if isinstance(target, Corridor):
                     fov["continuations"].append({
                         "id": target.id,
                         "description": target.description,
-                        "type": "corridor"
+                        "type": "corridor",
+                        "position": target_direction
                     })
                 elif isinstance(target, ElevatorLink):
                     fov["exits"].append({
                         "id": target.id,
                         "locked": target.locked,
                         "description": target.description,
-                        "type": "elevator"
+                        "type": "elevator",
+                        "position": target_direction
                     })
                 elif isinstance(target, Door):
                     fov["exits"].append({
                         "id": target.id,
                         "locked": target.locked,
                         "description": target.description,
-                        "type": "door"
+                        "type": "door",
+                        "position": target_direction
                     })
 
         print(f"Current FOV: {fov}")
@@ -199,10 +215,11 @@ class GameEngine:
             # if door.check_if_unlockable(self.state):
             door.unlock(self.state)
             # move into the room this door leads to
-            from backend.model.room import Room
-            # find the destination room by parsing map or storing connection
             dest = self.state.map.get_by_id(door.connects_to)
+            self.state.player.direction = get_direction_vector(
+                self.state.player.position[0], dest.position[0])
             self.state.player.position = dest.position
+            print(dest.position, f"You open the door and enter {dest.id}.")
             return f"You open the door and enter {dest.id}."
             # else:
             # return "The door is locked."
@@ -210,6 +227,8 @@ class GameEngine:
         if isinstance(current_cell, Corridor) and unlockable_id in current_cell.leads_to:
             dest = self.state.map.get_by_id(unlockable_id)
             if isinstance(dest, Corridor):
+                self.state.player.direction = get_direction_vector(
+                    self.state.player.position[0], dest.position[0])
                 self.state.player.position = dest.position
                 return f"You move into corridor {dest.id}."
             elif isinstance(dest, ElevatorLink):

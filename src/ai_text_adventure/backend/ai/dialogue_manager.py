@@ -5,7 +5,7 @@ from backend.ai.chat_client import ChatClient, ChatMessage
 from backend.ai.persona import Persona
 from backend.ai.context import Context
 from backend.ai.function_handler import FunctionCallHandler
-from backend.ai.npc_agent import NPCAgent
+from backend.ai.agents import NPCAgent
 
 
 class DialogueManager:
@@ -13,7 +13,7 @@ class DialogueManager:
     Routes player inputs to the correct NPCAgent.
     """
 
-    def __init__(self, agents: Dict[str, NPCAgent], function_handler:FunctionCallHandler=None):
+    def __init__(self, agents: Dict[str, NPCAgent], function_handler: FunctionCallHandler = None):
         # Build a lookup map: npc_id → agent
         self.agents: Dict[str, NPCAgent] = agents
         self.fn_handler = function_handler
@@ -37,7 +37,7 @@ class DialogueManager:
     from backend.model.npc import NPC
 
     @classmethod
-    def load_all(cls, npc_list: List[NPC], fn_handler:FunctionCallHandler=None) -> "DialogueManager":
+    def load_all(cls, npc_list: List[NPC], fn_handler: FunctionCallHandler = None) -> "DialogueManager":
         """
         Factory: read persona JSON, instantiate ChatClient, Context, FunctionHandler,
         and wire up one NPCAgent per NPC.
@@ -50,7 +50,7 @@ class DialogueManager:
             fn_handler = FunctionCallHandler()
 
         # TODO: fn_handler.register("unlock_door", unlock_door_fn) etc.
-        #DialogueManager.register_npc_functions(fn_handler=fn_handler)
+        # DialogueManager.register_npc_functions(fn_handler=fn_handler)
 
         # 3) Build each NPCAgent
         print("Loading Agents...")
