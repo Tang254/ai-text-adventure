@@ -7,6 +7,8 @@ import json
 items = {}                   # id -> Item-Object
 
 # Items are loaded into a global dictionary because they are core objects used throughout
+
+
 def load_items(filename: str) -> None:
     """
     Lädt Item-Definitionen aus JSON-Datei
@@ -21,8 +23,6 @@ def load_items(filename: str) -> None:
         item["id"]: Item.from_dict(item)
         for item in raw_items
     }
-
-
 
 
 class Item:
@@ -80,8 +80,7 @@ class Item:
             activated=d.get("activated", None)
         )
 
-
-    from ai_text_adventure.backend.model.unlockable import Unlockable
+    from backend.model.unlockable import Unlockable
 
     def unlocks(self, unlockable: 'Unlockable') -> bool:
         """
@@ -91,4 +90,4 @@ class Item:
 
 
 # Load the item definitions from "items.json"
-load_items("items.json")  
+load_items("items.json")

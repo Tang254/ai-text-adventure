@@ -23,11 +23,15 @@ class GameState:
         print("Creating new game state...")
         print("Loading map...")
         game_map = GameMap('map.json')
-        print("Loading NPCs...")
+
         starting_position = game_map.random_init_player()
+        print(starting_position)
+
+        print("Loading NPCs...")
         game_map.randomly_place_npcs(starting_position)
         print("Loading player...")
         player = Player.init_at_position(starting_position)
+        print(player.position)
         return cls(player, game_map, 1)
 
     def load_from(self, data_dir: str) -> bool:

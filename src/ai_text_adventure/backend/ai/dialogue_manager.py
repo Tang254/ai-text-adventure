@@ -5,7 +5,7 @@ from backend.ai.chat_client import ChatClient, ChatMessage
 from backend.ai.persona import Persona
 from backend.ai.context import Context
 from backend.ai.function_handler import FunctionCallHandler
-from backend.ai.npc_agent import NPCAgent
+from backend.ai.agents import NPCAgent
 
 
 class DialogueManager:
@@ -13,9 +13,10 @@ class DialogueManager:
     Routes player inputs to the correct NPCAgent.
     """
 
-    def __init__(self, agents: Dict[str, NPCAgent]):
+    def __init__(self, agents: Dict[str, NPCAgent], function_handler: FunctionCallHandler = None):
         # Build a lookup map: npc_id → agent
         self.agents: Dict[str, NPCAgent] = agents
+        self.fn_handler = function_handler
 
     def find_agent(self, npc_id: str) -> NPCAgent:
         """Lookup agent by its persona.npc_id."""
@@ -36,7 +37,7 @@ class DialogueManager:
     from backend.model.npc import NPC
 
     @classmethod
-    def load_all(cls, npc_list: List[NPC]) -> "DialogueManager":
+    def load_all(cls, npc_list: List[NPC], fn_handler: FunctionCallHandler = None) -> "DialogueManager":
         """
         Factory: read persona JSON, instantiate ChatClient, Context, FunctionHandler,
         and wire up one NPCAgent per NPC.
@@ -45,8 +46,11 @@ class DialogueManager:
 
         # 2) Shared client and function handler
         client = ChatClient()
-        fn_handler = FunctionCallHandler()
+        if not fn_handler:
+            fn_handler = FunctionCallHandler()
+
         # TODO: fn_handler.register("unlock_door", unlock_door_fn) etc.
+        # DialogueManager.register_npc_functions(fn_handler=fn_handler)
 
         # 3) Build each NPCAgent
         print("Loading Agents...")
@@ -57,4 +61,14 @@ class DialogueManager:
             context = Context()
             npc_agents[npc.id] = NPCAgent(persona, client, context, fn_handler)
 
-        return cls(npc_agents)
+        return cls(npc_agents, fn_handler)
+
+    """
+    @staticmethod
+    def register_npc_functions(fn_handler) -> None:
+        
+        # Expose hard-coded npc-logic functions to the LLM via the FunctionCallHandler.
+        
+        # fn_handler.register("adjust_trust", self.adjust_trust)
+        # TODO: Add all the functions here in the same way that NPCs can invoke
+        pass"""

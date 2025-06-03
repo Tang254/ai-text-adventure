@@ -19,6 +19,7 @@ class NPC:
         abilities: List[Ability],
         is_key_npc: bool = False,
         floor: int = None,
+        is_narrator=False
     ):
         self.id = id
         self.background = background
@@ -33,6 +34,7 @@ class NPC:
                          current=0)    # scale 0–100
         self.position = Tuple[Union[Tuple[int], int]]  # assigned at runtime
         self.is_key_npc = is_key_npc
+        self.is_narrator = is_narrator
 
     def return_npc_info(self, player_message: str, context: List[str]) -> str:
         """

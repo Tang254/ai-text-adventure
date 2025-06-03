@@ -205,6 +205,9 @@ class Corridor(Cell):
         id: str,
         position: Tuple[Union[Tuple[int], int]],
         description: str,
-
+        leads_to=None
     ):
+        if leads_to is None:
+            leads_to = []
+        self.leads_to = leads_to
         super().__init__(id, position, description)

@@ -73,11 +73,28 @@ class GameMap:
             for j, cell in enumerate(row):
                 description = ""
                 if "c" in cell:
-                    new_cell = Corridor(cell, [[i, j], floor], description)
+                    """# Hole Metadaten (Beschreibung + Verbindungen) für diesen Korridor
+                    corridor_meta = next((c for c in corridors if c["id"] == cell), None)
+
+                    assert corridor_meta, f"Corridor {cell} not defined."
+                    new_cell = Corridor(
+                            cell,
+                            [[i, j], floor],
+                            corridor_meta.get("description", ""),
+                            corridor_meta.get("leads_to", [])
+                    )"""
+
+                    leads_to = []
+                    new_cell = Corridor(
+                        cell, [[i, j], floor], description, leads_to)
                     description = next(
                         (corridor["description"] for corridor in corridors if corridor["id"] == cell), None)
+                    leads_to = next(
+                        (corridor["leads_to"] for corridor in corridors if corridor["id"] == cell), None)
                     assert description, f"Corridor {cell} not defined."
+                    assert leads_to, f"Corridor {cell} connections not defined."
                     new_cell.description = description
+                    new_cell.leads_to = leads_to
 
                 elif "r" in cell:
                     new_cell = Room(cell, [[i, j], floor], description)
@@ -117,6 +134,8 @@ class GameMap:
         return [room for rooms in self.floors[floor_number-1].floor_grid for room in rooms if isinstance(room, Corridor)]
 
     def get_cell_at_position(self, player_position: Union[List[int], int]) -> Union[Corridor, Room, ElevatorLink]:
+        print(
+            f"Current Cell: {self.floors[player_position[1] - 1].floor_grid[player_position[0][0]][player_position[0][1]].get_npcs()}")
         return self.floors[player_position[1]-1].floor_grid[player_position[0][0]][player_position[0][1]]
 
     def remove_room_by_pos(self, rooms: List[Union[Corridor, Room]], player_position: Union[List[int], int]) -> List[Union[Room, Corridor]]:
@@ -134,11 +153,12 @@ class GameMap:
 
         assert starting_room_dict, "No starting room found in the map file."
         # Randomly select a floor and room
-
+        print(f"STD: {starting_room_dict}")
         locked_starting_cell = random.choice(
-            self.get_rooms_at_floor(1, locked=True))
+            self.get_rooms_at_floor(1, locked=False))
         locked_starting_cell.description = starting_room_dict["description"]
         locked_starting_cell.init_player(locked_starting_cell.position)
+        print(f"Pos: {locked_starting_cell.position}")
         return locked_starting_cell.position
 
     def randomly_place_npcs(self, player_position: Tuple[Union[Tuple[int], int]] = None) -> None:
@@ -151,6 +171,9 @@ class GameMap:
 
             floor_npcs = NPC.load_floor_npcs(
                 "NPC.json", floor.level_number, floor.side_npc_count)
+
+            print(floor.level_number)
+
             for npc in floor_npcs:
                 print(npc.id)
             floor_rooms = self.get_rooms_at_floor(floor.level_number, locked=False) if player_position is None else self.remove_room_by_pos(
@@ -183,6 +206,7 @@ class GameMap:
                 room_id=door["room_id"],
                 description=door["description"],
                 locked=door.get("locked", False),
+                connects_to=door.get("connects_to")
             )
             output_doors.append(door_obj)
         return output_doors
@@ -206,6 +230,17 @@ class GameMap:
                 for cell in row:
                     if cell.id == id:
                         return cell
+        return None
+
+    def get_door(self, door_id: str) -> Door:
+        from backend.model.room import Room
+        for floor in self.floors:
+            for row in floor.floor_grid:
+                for cell in row:
+                    if isinstance(cell, Room):
+                        if cell.door.id == door_id:
+                            return cell.door
+
         return None
 
 

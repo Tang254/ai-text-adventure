@@ -10,21 +10,29 @@ class ChatMessage:
     """
     A single message in the chat exchange.
     """
-    def __init__(self, role: str, content: str, function_call: Optional[dict] = None):
+
+    def __init__(self, role: str, content: str, function_call: Optional[dict] = None, name=None):
         self.role = role            # "system" | "user" | "assistant"
         self.content = content
-        self.function_call = function_call  # holds {"name":..., "arguments":...} if provided
+        # holds {"name":..., "arguments":...} if provided
+        self.function_call = function_call
+        self.name = name
+
+        if content is None:
+            self.content = ""
 
 
 class ChatClient:
     """
     Wraps the (Azure) OpenAI Chat Completion API.
     """
+
     def __init__(self, model: str = "gpt-4o-mini", temperature: float = 0.7, max_tokens: int = 512):
         self.model = model
         self.temperature = temperature
         self.max_tokens = max_tokens
-        self.client = AzureOpenAI(api_version="2024-12-01-preview", azure_deployment=os.getenv("AZURE_OPENAI_DEPLOYMENT_NAME"), azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"), api_key=os.getenv("AZURE_OPENAI_API_KEY"))
+        self.client = AzureOpenAI(api_version="2024-12-01-preview", azure_deployment=os.getenv("AZURE_OPENAI_DEPLOYMENT_NAME"),
+                                  azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"), api_key=os.getenv("AZURE_OPENAI_API_KEY"))
 
     def send(self, messages: List[ChatMessage], functions: Optional[List[Dict]] = None) -> ChatMessage:
         """
@@ -33,7 +41,7 @@ class ChatClient:
         """
         # Convert our ChatMessage objects into the dicts Azure expects
         azure_messages = [
-            {"role": m.role, "content": m.content}
+            {"role": m.role, "content": m.content, "name": m.name}
             for m in messages
         ]
 
@@ -46,18 +54,17 @@ class ChatClient:
         }
         if functions:
             params["functions"] = functions
-
+        # print(f"Sending request to openai: {params}")
         # Call the API
         response = self.client.chat.completions.create(**params)
 
         # Take the first choice
         choice = response.choices[0]
         msg = choice.message
-        #print(msg.json)
+        # print(msg.json)
         # Wrap and return
         return ChatMessage(
             role=msg.role,
             content=msg.content,
             function_call=getattr(msg, "function_call", None),
         )
-

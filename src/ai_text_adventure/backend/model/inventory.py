@@ -7,6 +7,8 @@ combination_rules = {}  # (id1, id2,...) -> result_item_data
 
 # Combinations are loaded and returned as plain data structures since they are rule-based, stateless
 # only needed locally where crafting logic is applied
+
+
 def load_combinations(filename):
     """
     Loads combination rules from a JSON file and returns them as a dictionary.
@@ -15,13 +17,15 @@ def load_combinations(filename):
     abs_path = Path(__file__).parent.parent / "resources" / filename
     with open(abs_path) as f:
         return {
-             # Use sorted tuple of ingredients as key
+            # Use sorted tuple of ingredients as key
             tuple(sorted(entry["ingredients"])): entry["result"]
             for entry in json.load(f)
         }
 
+
 # Load the combination rules "combinations.json"
 combination_rules = load_combinations("combinations.json")
+
 
 class Inventory:
     """
@@ -39,19 +43,20 @@ class Inventory:
         if not self.has_item(item.id):
             # Check if the item is already in the inventory
             self.items.append(item)
+
     def add_item_from_dict(self, item_dict: dict) -> None:
         """
         Create an Item from a dictionary and add it to the inventory.
-    
+
         Parameters:
         item_dict (dict): Dictionary containing item data with at least 'id' and 'name' keys
         """
         if not isinstance(item_dict, dict):
             raise TypeError("Item data must be a dictionary")
-    
+
         # Create an Item instance from the dictionary
         item = Item.from_dict(item_dict)
-    
+
         # Add the item to the inventory
         self.add_item(item)
 
@@ -67,7 +72,7 @@ class Inventory:
     def list_items(self) -> List[Item]:
         """Return the current list of items."""
         return self.items
-    
+
     # Accepts any number of Item objects as arguments (*args), returns an Item or None
     def combine_items(self, *items: Item) -> Optional[Item]:
         """
@@ -81,10 +86,9 @@ class Inventory:
         if result_data := combination_rules.get(ingredient_ids):
             # Create a new Item instance for the result
             return Item(
-            id=result_data["id"],
-            name=result_data["name"],
-            description=result_data["description"],
-            movable=result_data.get("movable", True)
-        )
+                id=result_data["id"],
+                name=result_data["name"],
+                description=result_data["description"],
+                movable=result_data.get("movable", True)
+            )
         return None
-

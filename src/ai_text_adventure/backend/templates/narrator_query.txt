@@ -1,0 +1,16 @@
+Here is the current game state:
+
+Player status:
+{player_status}
+
+Environment information:
+{environment_information}
+
+The player says: "{player_command}"
+
+** Describe the Environment **
+- Keep your description short, concise and easy to read.
+
+** Function Calls **
+- If the player tries to move or interact with environment, call the corresponding function.
+- Make sure to interpret player command by calling the suitable function.
