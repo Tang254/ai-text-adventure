@@ -226,8 +226,17 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
                 print("\nEnding conversation.")
                 break
             
-            # Format the query with the user input
-            formatted_query = persona.query_prompt.format(input=user_input)
+            # Get NPC alignment (trust and anger levels)
+            npc_alignment = "\n".join([
+                f"Trust: {npc.trust.current}/{npc.trust.max}",
+                f"Anger: {npc.anger.current}/{npc.anger.max}"
+            ])
+            
+            # Format the query with the user input and NPC alignment
+            formatted_query = persona.query_prompt.format(
+                input=user_input,
+                npc_alignment=npc_alignment
+            )
             
             # Send the query to the LLM using ChatMessage objects
             messages = [
