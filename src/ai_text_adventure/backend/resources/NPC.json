@@ -17,18 +17,7 @@
           "description": "Though weak, Ann can lash out unexpectedly if frightened or cornered."
         }
       ],
-      "inventory": [
-        {
-          "id": "key_2f_to_3f",
-          "name": "Elevator Key (2F-3F)",
-          "description": "A brass key labeled for the elevator connecting Floor 2 to Floor 3. Slightly warm to the touch."
-        },
-        {
-          "id": "doll_mimi",
-          "name": "Mimi the Doll",
-          "description": "A worn cloth doll that seems to watch you when Ann isn't looking. Contains the elevator key and possibly other secrets."
-        }
-      ]
+      "inventory": ["key_2f_to_3f", "doll_mimi"]
     },
     {
       "id": "npc_drEliasVire",
@@ -55,18 +44,7 @@
           "description": "If he believes someone has gone mad or poses a threat to his research, he can activate facility protocols to have them imprisoned as a new 'patient', which leads to the 'patient' being imprisoned, game over"
         }
       ],
-      "inventory": [
-        {
-          "id": "special_needle",
-          "name": "Experimental Sedative Needle",
-          "description": "A precisely calibrated injection device containing a unique compound that calms agitated patients without clouding their memory or cognitive functions."
-        },
-        {
-          "id": "patient_records",
-          "name": "Patient Database Tablet",
-          "description": "Contains detailed records on all patients, including which one knows the security password needed for the final escape."
-        }
-      ]
+      "inventory": ["special_needle", "patient_records"]
     },
     {
       "id": "npc_echo",
@@ -84,18 +62,7 @@
           "description": "Can directly control all electronic systems on Floor 1, including doors, lights, surveillance, and communications. Will cite 'protocol violations' when helping the player, to maintain the appearance of following programming."
         }
       ],
-      "inventory": [
-        {
-          "id": "cell_door_control",
-          "name": "Cell Door Override",
-          "description": "Can unlock the player's cell by initiating 'Emergency Protocol 7-Delta' which temporarily disables containment systems for 'maintenance purposes.'"
-        },
-        {
-          "id": "elevator_activation_code",
-          "name": "Elevator Activation Sequence",
-          "description": "The command sequence 'Maintenance Override: Cho-31-Epsilon-9' that must be entered at the operating room terminal to restore power to the elevator system."
-        }
-      ]
+      "inventory": ["cell_door_control", "elevator_activation_code"]
     }
   ],
   "side_npc_templates": [
@@ -124,23 +91,7 @@
           "description": "Can heal the player when gained trust."
         }
       ],
-      "possible_inventory": [
-        {
-          "id": "keycard_fragment",
-          "name": "Damaged Keycard Fragment",
-          "description": "A piece of a security keycard that might be combined with others to create a functioning access card."
-        },
-        {
-          "id": "staff_schedule",
-          "name": "Guard Rotation Schedule",
-          "description": "A crumpled paper showing the timing of security patrols on Floor 1."
-        },
-        {
-          "id": "strange_tool",
-          "name": "Repurposed Medical Tool",
-          "description": "A medical instrument that has been modified to serve as a lockpick for certain doors."
-        }
-      ]
+      "possible_inventory": ["keycard_fragment", "staff_schedule", "strange_tool"]
     },
     {
       "floor": 2,
@@ -171,23 +122,7 @@
           "description": "Can heal the player when gained trust."
         }
       ],
-      "possible_inventory": [
-        {
-          "id": "organ_container_eye",
-          "name": "Preservation Container",
-          "description": "A specialized medical container that can safely holds a human eye for transport, you can give it to Ann."
-        },
-        {
-          "id": "organ_container_heart",
-          "name": "Preservation Container",
-          "description": "A specialized medical container that can safely holds a human heart for transport, you can give it to Ann."
-        },
-        {
-          "id": "organ_container_brain",
-          "name": "Preservation Container",
-          "description": "A specialized medical container that can safely holds a human brain for transport, you can give it to Ann."
-        }
-      ]
+      "possible_inventory": ["organ_container_eye", "organ_container_heart", "organ_container_brain"]
     },
     {
       "floor": 3,
@@ -214,23 +149,7 @@
           "description": "Can heal the player when gained trust."
         }
       ],
-      "possible_inventory": [
-        {
-          "id": "exit_password_fragment1",
-          "name": "Password of the final exit",
-          "description": "'HJR', it is a fragment of the password that can be used to unlock the final exit door, this is the first fragment."
-        },
-        {
-          "id": "exit_password_fragment2",
-          "name": "Password of the final exit",
-          "description": "'UV5', it is a fragment of the password that can be used to unlock the final exit door, this is the second fragment."
-        },
-        {
-          "id": "exit_password_fragment3",
-          "name": "Password of the final exit",
-          "description": "'8kH', it is a fragment of the password that can be used to unlock the final exit door, this is the third fragment."
-        }
-      ]
+      "possible_inventory": ["exit_password_fragment1", "exit_password_fragment2", "exit_password_fragment3"]
     }
   ]
 }

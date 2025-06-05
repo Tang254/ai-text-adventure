@@ -38,52 +38,62 @@
   {
     "id": "organ_container_eye",
     "name": "Preservation Container",
-    "description": "A specialized medical container that can safely holds a human eye for transport, you can give it to Ann."
+    "description": "A specialized medical container that can safely holds a human eye for transport, you can give it to Ann.",
+    "movable": true
   },
   {
     "id": "organ_container_heart",
     "name": "Preservation Container",
-    "description": "A specialized medical container that can safely holds a human heart for transport, you can give it to Ann."
+    "description": "A specialized medical container that can safely holds a human heart for transport, you can give it to Ann.",
+    "movable": true
   },
   {
     "id": "organ_container_brain",
     "name": "Preservation Container",
-    "description": "A specialized medical container that can safely holds a human brain for transport, you can give it to Ann."
+    "description": "A specialized medical container that can safely holds a human brain for transport, you can give it to Ann.",
+    "movable": true
   },
   {
     "id": "exit_password_fragment1",
     "name": "Password of the final exit",
-    "description": "'HJR', it is a fragment of the password that can be used to unlock the final exit door, this is the first fragment."
+    "description": "'HJR', it is a fragment of the password that can be used to unlock the final exit door, this is the first fragment.",
+    "movable": true
   },
   {
     "id": "exit_password_fragment2",
     "name": "Password of the final exit",
-    "description": "'UV5', it is a fragment of the password that can be used to unlock the final exit door, this is the second fragment."
+    "description": "'UV5', it is a fragment of the password that can be used to unlock the final exit door, this is the second fragment.",
+    "movable": true
   },
   {
     "id": "exit_password_fragment3",
     "name": "Password of the final exit",
-    "description": "'8kH', it is a fragment of the password that can be used to unlock the final exit door, this is the third fragment."
+    "description": "'8kH', it is a fragment of the password that can be used to unlock the final exit door, this is the third fragment.",
+    "movable": true
   },
   {
     "id": "special_needle",
     "name": "Experimental Sedative Needle",
-    "description": "A precisely calibrated injection device containing a unique compound that calms agitated patients without clouding their memory or cognitive functions."
+    "description": "A precisely calibrated injection device containing a unique compound that calms agitated patients without clouding their memory or cognitive functions.",
+    "movable": true
   },
   {
     "id": "patient_records",
     "name": "Patient Database Tablet",
-    "description": "Contains detailed records on all patients, including which one knows the security password needed for the final escape."
+    "description": "Contains detailed records on all patients, including which one knows the security password needed for the final escape.",
+    "movable": true
   },
   {
     "id": "cell_door_control",
     "name": "Cell Door Override",
-    "description": "Can unlock the player's cell by initiating 'Emergency Protocol 7-Delta' which temporarily disables containment systems for 'maintenance purposes.'"
+    "description": "Can unlock the player's cell by initiating 'Emergency Protocol 7-Delta' which temporarily disables containment systems for 'maintenance purposes.'",
+    "movable": false
   },
   {
     "id": "elevator_activation_code",
     "name": "Elevator Activation Sequence",
-    "description": "The command sequence 'Maintenance Override: Cho-31-Epsilon-9' that must be entered at the operating room terminal to restore power to the elevator system."
+    "description": "The command sequence 'Maintenance Override: Cho-31-Epsilon-9' that must be entered at the operating room terminal to restore power to the elevator system.",
+    "movable": false
   },
   {
     "id": "obstacle",
@@ -99,6 +109,23 @@
     "movable": false,
     "position": [2, 3],
     "activated": false
+  },
+  {
+    "id": "keycard_fragment",
+    "name": "Damaged Keycard Fragment",
+    "description": "A piece of a security keycard that might be combined with others to create a functioning access card.",
+    "movable": true
+  },
+  {
+    "id": "staff_schedule",
+    "name": "Guard Rotation Schedule",
+    "description": "A crumpled paper showing the timing of security patrols on Floor 1.",
+    "movable": true
+  },
+  {
+    "id": "strange_tool",
+    "name": "Repurposed Medical Tool",
+    "description": "A medical instrument that has been modified to serve as a lockpick for certain doors.",
+    "movable": true
   }
-
 ]

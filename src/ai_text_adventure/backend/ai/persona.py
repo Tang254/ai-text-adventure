@@ -32,7 +32,8 @@ class Persona:
                 return str(z)
 
         character_description = "\n".join([f"{label}: {parse_vals(value)}" for label, value in zip(
-            ["ID", "Traits", "Abilities", "Background", "Knowledge"], [self.npc_id, self.npc.character_traits, self.npc.abilities, self.npc.background, self.npc.knowledge])])
+            ["ID", "Description", "Traits", "Abilities", "Background", "Knowledge"], 
+            [self.npc_id, self.npc.description, self.npc.character_traits, self.npc.abilities, self.npc.background, self.npc.knowledge])])
 
         specific_instructions = load_json(
             "npc_instructions.json").get(self.npc_id, [])
