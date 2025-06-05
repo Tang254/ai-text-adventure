@@ -8,6 +8,7 @@ from backend.model.ability import Ability
 from backend.ai.persona import Persona
 from backend.utils.random_utils import load_json
 from backend.ai.chat_client import ChatClient, ChatMessage
+from backend.model.item import load_items
 
 def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, output_file=None):
     """
@@ -31,6 +32,9 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
             output_messages.append(message)
         else:
             print(message)
+    
+    # Make sure items are loaded
+    load_items("items.json")
     
     # If no floor is specified, show selection menu
     if floor is None or use_key_npc is None:
@@ -57,8 +61,8 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
         # Opening dialogues for each NPC
         opening_dialogues = {
             "1": "The small girl looks up from her doll, her eyes unnaturally bright. \"Have you come to play with me? Or perhaps... to offer a gift?\"",
-            "2": "Dr. Vire glances up from his clipboard, adjusting his glasses. \"Subject identified. State your purpose for this interaction. My time is valuable.\"",
-            "3": "The terminal flickers to life. \"FACILITY INTERFACE ECHO ONLINE. IDENTIFYING... UNAUTHORIZED SUBJECT DETECTED. State your clearance level and purpose.\"",
+            "2": "Dr. Vire doesn't look up. \"Back already? I expected sedation to last longer.\"",
+            "3": "The terminal flickers to life. \"FACILITY INTERFACE ECHO ONLINE.\"",
             "4": "A side NPC from Floor 1 approaches you...",
             "5": "A side NPC from Floor 2 approaches you...",
             "6": "A side NPC from Floor 3 approaches you..."
@@ -106,6 +110,7 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
         
         npc = NPC(
             id=selected_npc_data.get("id"),
+            description=selected_npc_data.get("description", ""),
             background=selected_npc_data.get("background", ""),
             knowledge=selected_npc_data.get("knowledge", ""),
             character_traits=traits,
@@ -116,8 +121,8 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
         
         # Add inventory items
         if "inventory" in selected_npc_data:
-            for item in selected_npc_data["inventory"]:
-                npc.inventory.add_item_from_dict(item)
+            for item_id in selected_npc_data["inventory"]:
+                npc.inventory.add_item_from_dict(item_id)
                 
     else:
         # Generate a side NPC using the template for the specified floor
@@ -145,6 +150,7 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
         
         npc = NPC(
             id=npc_id,
+            description=generated_npc_data.get("description", ""),
             background=generated_npc_data.get("background", ""),
             knowledge=generated_npc_data.get("knowledge", ""),
             character_traits=traits,
@@ -155,8 +161,8 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
         
         # Add inventory items
         if "inventory" in generated_npc_data:
-            for item in generated_npc_data["inventory"]:
-                npc.inventory.add_item_from_dict(item)
+            for item_id in generated_npc_data["inventory"]:
+                npc.inventory.add_item_from_dict(item_id)
     
     # Create a Persona for the NPC
     log("\nCreating Persona for the NPC...")
@@ -167,28 +173,30 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
     log(f"ID: {npc.id}")
     log(f"Floor: {npc.floor}")
     log(f"Is Key NPC: {npc.is_key_npc}")
+    log(f"Description: {npc.description}")
     log(f"Background: {npc.background[:150]}..." if len(npc.background) > 150 else f"Background: {npc.background}")
     log(f"Knowledge: {npc.knowledge[:150]}..." if len(npc.knowledge) > 150 else f"Knowledge: {npc.knowledge}")
     
     log("\nTraits:")
-    for trait in npc.character_traits:
-        log(f"- {trait.name}: {trait.description[:100]}...")
+    if npc.character_traits:
+        for trait in npc.character_traits:
+            log(f"- {trait.name}: {trait.description[:50]}...")
+    else:
+        log("No traits defined")
     
     log("\nAbilities:")
-    for ability in npc.abilities:
-        log(f"- {ability.name}: {ability.description}")
+    if npc.abilities:
+        for ability in npc.abilities:
+            log(f"- {ability.name}: {ability.description}")
+    else:
+        log("No abilities defined")
     
     log("\nInventory:")
-    for item in npc.inventory.items:
-        log(f"- {item.id}: {item.name} - {item.description}")
-    
-    # Log Persona prompts
-    log("\n===== PERSONA PROMPTS =====")
-    log("System Prompt:")
-    log(persona.system_prompt)
-    
-    log("\nQuery Prompt Template:")
-    log(persona.query_prompt)
+    if npc.inventory.items:
+        for item in npc.inventory.items:
+            log(f"- {item.id}: {item.name} - {item.description}")
+    else:
+        log("No items in inventory")
     
     # Write to file if output_file is specified
     # if output_file:
@@ -203,7 +211,7 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
         # Display opening dialogue based on choice
         opening_dialogues = {
             "1": "The small girl looks up from her doll, her eyes unnaturally bright. \"Have you come to play with me? Or perhaps... to offer a gift?\"",
-            "2": "Dr. Vire doesn’t look up. \"“Back already? I expected sedation to last longer.”\"",
+            "2": "Dr. Vire doesn't look up. \"Back already? I expected sedation to last longer.\"",
             "3": "The terminal flickers to life. \"FACILITY INTERFACE ECHO ONLINE.\"",
             "4": "A side NPC from Floor 1 approaches you...",
             "5": "A side NPC from Floor 2 approaches you...",

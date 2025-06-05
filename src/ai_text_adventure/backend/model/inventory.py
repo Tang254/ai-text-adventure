@@ -1,6 +1,6 @@
 from typing import List, Optional
 from pathlib import Path
-from backend.model.item import Item
+from backend.model.item import Item, items
 import json
 
 combination_rules = {}  # (id1, id2,...) -> result_item_data
@@ -44,18 +44,23 @@ class Inventory:
             # Check if the item is already in the inventory
             self.items.append(item)
 
-    def add_item_from_dict(self, item_dict: dict) -> None:
+    def add_item_from_dict(self, item_data: dict) -> None:
         """
-        Create an Item from a dictionary and add it to the inventory.
+        Create an Item from a dictionary or item ID and add it to the inventory.
 
         Parameters:
-        item_dict (dict): Dictionary containing item data with at least 'id' and 'name' keys
+        item_data (dict or str): Either a dictionary containing item data or an item ID string
         """
-        if not isinstance(item_dict, dict):
-            raise TypeError("Item data must be a dictionary")
-
-        # Create an Item instance from the dictionary
-        item = Item.from_dict(item_dict)
+        if isinstance(item_data, str):
+            # If item_data is a string, treat it as an item ID
+            if item_data not in items:
+                raise ValueError(f"No item found with ID: {item_data}")
+            item = items[item_data]
+        else:
+            # If item_data is a dictionary, create a new Item instance
+            if not isinstance(item_data, dict):
+                raise TypeError("Item data must be a dictionary or string ID")
+            item = Item.from_dict(item_data)
 
         # Add the item to the inventory
         self.add_item(item)
