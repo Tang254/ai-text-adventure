@@ -72,6 +72,7 @@ class Agent:
 
         # 4) If model requested a function call, dispatch it
         if reply_msg.function_call:
+            print("Function call detected:", reply_msg.function_call.name)
             function_response = self.fn_handler.handle(reply_msg)
             # (re-query the model for a follow-up admission ? )
             # yes
@@ -238,7 +239,7 @@ class EnvironmentAgent(Agent):
             },
             {
                 "name": "inspect_item",
-                "description": "Get details about an item in the room or inventory",
+                "description": "Get details about an item in the room/corridor.",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -252,7 +253,7 @@ class EnvironmentAgent(Agent):
             },
             {
                 "name": "pick_up_item",
-                "description": "Pick up an item from the room into the player's inventory",
+                "description": "Pick up an item from the room/corridor into the player's inventory",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -262,6 +263,12 @@ class EnvironmentAgent(Agent):
                         }
                     },
                     "required": ["item_id"]
+                }
+            },
+            {
+                "name": "describe_inventory",
+                "description": "Describe the player's inventory, including items and their descriptions.",
+                "parameters": {
                 }
             }
         ]

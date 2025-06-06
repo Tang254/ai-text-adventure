@@ -22,7 +22,7 @@ class GameState:
 
         print("Creating new game state...")
         print("Loading map...")
-        game_map = GameMap('map.json')
+        game_map = GameMap('map_1.json')
 
         starting_position = game_map.random_init_player()
         print(starting_position)

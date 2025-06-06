@@ -32,9 +32,9 @@
   {
     "id": "doll_mimi",
     "name": "Mimi the Doll",
-    "description": "A worn cloth doll that seems to watch you when Ann isn't looking. Contains the elevator key and possibly other secrets.",
+    "description": "A worn cloth doll that seems to watch you when Ann isn't looking.Contains possibly other secrets.",
     "movable": true
-  }, 
+  },
   {
     "id": "organ_container_eye",
     "name": "Preservation Container",
@@ -100,5 +100,4 @@
     "position": [2, 3],
     "activated": false
   }
-
 ]

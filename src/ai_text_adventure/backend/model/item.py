@@ -23,6 +23,7 @@ def load_items(filename: str) -> None:
         item["id"]: Item.from_dict(item)
         for item in raw_items
     }
+    return items
 
 
 class Item:
@@ -37,10 +38,10 @@ class Item:
         name: str,
         description: str,
         movable: bool = True,
-        #(x, y) coordinates in the room
+        # (x, y) coordinates in the room
         position: tuple = None,
-        # Whether the item is currently activated (e.g., a power box)       
-        activated: bool = None       
+        # Whether the item is currently activated (e.g., a power box)
+        activated: bool = None
     ):
         self.id = id
         self.name = name
@@ -49,7 +50,7 @@ class Item:
         self.position = position
         self.activated = activated
         # The NPC or room currently holding the item
-        self.holder = None  
+        self.holder = None
 
     # Converts the item into a dictionary, useful for saving or transmitting
     def to_dict(self) -> dict:

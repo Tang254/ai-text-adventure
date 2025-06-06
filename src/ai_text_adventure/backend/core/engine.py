@@ -6,7 +6,7 @@ from backend.ai.agents import NPCAgent, EnvironmentAgent
 from backend.ai.context import Context
 from typing import Dict, Any, List
 from backend.model.unlockable import ElevatorLink
-from backend.model.room import Cell
+from backend.model.room import Cell, ItemNotFound, ItemNotMovable
 from backend.model.room import Corridor
 from backend.model.unlockable import ElevatorLink, Door
 from backend.utils.random_utils import get_direction_vector, get_direction
@@ -80,25 +80,56 @@ class GameEngine:
         self.fn_handler.register("inspect_item", self.inspect_item)
         self.fn_handler.register("pick_up_item", self.pick_up_item)
 
+        # inventory
+        self.fn_handler.register("describe_inventory", self.describe_inventory)
+
     def register_npc_functions(self):
         self.npc_fn_handler.register("describe_fov", self.get_player_fov)
         self.npc_fn_handler.register("end_conversation", self.exit_dialogue)
 
     # stub implementations for the item functions:
 
+    def describe_inventory(self) -> str:
+        """
+        Describe the player's inventory.
+        """
+        if not self.state.player.inventory:
+            return "You have nothing in your inventory."
+        items = [
+            f"{item.name}: {item.description}" for item in self.state.player.inventory]
+        return "You have:\n" + "\n".join(items)
+
     def inspect_item(self, item_id: str) -> str:
         """
-        Tell the player about an item in the current room or inventory.
+        Tell the player about an item in the current room.
         """
-        # TODO: lookup `item_id` in cell or inventory, return its description
-        return f"You see nothing special about {item_id}."
+        current_cell = self.state.map.get_cell_at_position(
+            self.state.player.position)
+        item = next((item for item in getattr(
+            current_cell, "_items", []) if item.id == item_id), None)
+        if item:
+            return f"You look closer into {item.name}, {item.description}."
+        else:
+            return f"You don't see any such item here."
 
     def pick_up_item(self, item_id: str) -> str:
         """
         Attempt to pick up an item from the room into inventory.
         """
-        # TODO: remove from cell._items, add to player.inventory
-        return f"You pick up {item_id}."
+        current_cell = self.state.map.get_cell_at_position(
+            self.state.player.position)
+
+        try:
+            item = current_cell.take_item(item_id)
+
+        except ItemNotMovable as e:
+            return f"You can't move the item: {item.name}."
+
+        except ItemNotFound as e:
+            return f"You don't see any such item here."
+
+        self.state.player.inventory.add_item(item)
+        return f"You took the {item.name}, and added it to your inventory."
 
     def vector_to_direction(self, target_vector: Tuple[int, int]) -> str:
         return get_direction(target_vector, self.state.player.direction)
@@ -120,8 +151,8 @@ class GameEngine:
         fov = {
             "cell_id": cell.id,
             "description": cell.description or self.state.map.map_dict["floors"][player_pos[1]-1]["description"],
-            "items": [item.id for item in getattr(cell, "_items", [])],
-            "npcs": [npc.id for npc in getattr(cell, "_npcs", [])],
+            "items": [{"id": item.id, "name": item.name} for item in getattr(cell, "_items", [])],
+            "npcs": [{"id": npc.id, "name": npc.description} for npc in getattr(cell, "_npcs", [])],
             "exits": [],
             "continuations": []
         }
@@ -186,7 +217,7 @@ class GameEngine:
                         "position": target_direction
                     })
 
-        print(f"Current FOV: {fov}")
+        # print(f"Current FOV: {fov}")
         return fov
 
     def move_to(self, unlockable_id: str) -> str:
@@ -213,16 +244,17 @@ class GameEngine:
         door = getattr(current_cell, "door", None)
         if door and door.id == unlockable_id:
             # if door.check_if_unlockable(self.state):
-            door.unlock(self.state)
+            #     door.unlock(self.state)
             # move into the room this door leads to
-            dest = self.state.map.get_by_id(door.connects_to)
-            self.state.player.direction = get_direction_vector(
-                self.state.player.position[0], dest.position[0])
-            self.state.player.position = dest.position
-            print(dest.position, f"You open the door and enter {dest.id}.")
-            return f"You open the door and enter {dest.id}."
-            # else:
-            # return "The door is locked."
+            if not door.locked:
+                dest = self.state.map.get_by_id(door.connects_to)
+                self.state.player.direction = get_direction_vector(
+                    self.state.player.position[0], dest.position[0])
+                self.state.player.position = dest.position
+                print(dest.position, f"You open the door and enter {dest.id}.")
+                return f"You open the door and enter {dest.id}."
+            else:
+                return "The door is locked."
 
         if isinstance(current_cell, Corridor) and unlockable_id in current_cell.leads_to:
             dest = self.state.map.get_by_id(unlockable_id)
@@ -278,15 +310,13 @@ class GameEngine:
 
         # return chat_msg.content
 
-    def process_input(self, input_str: str, navigation=False):
+    def process_input(self, input_str: str):
         """
         Handle a raw player input:  
         - Pass to DialogueManager if it is NPC dialogue
         - Or interpret as a game command (move, inspect, use item, etc.)  
         - After LLM replies come back, route any function calls via fn_handler
         """
-        if navigation:
-            return self.process_navigation_input(input_str), "Narrator"
 
         # TODO: parse command vs. dialogue
         # Example
@@ -301,9 +331,9 @@ class GameEngine:
             return resp.content, self.in_dialogue["npc_id"]
             # self.fn_handler.handle(chat_msg)
         else:
-            return self.process_navigation_input(input_str), "Narrator"
+            response = self.process_navigation_input(input_str)
 
-        return "Nothing happened.", "Narrator"
+            return response, self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator"
 
     def process_navigation_input(self, text):
         # free form exploration

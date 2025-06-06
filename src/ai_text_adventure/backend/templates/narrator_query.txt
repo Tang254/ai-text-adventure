@@ -8,14 +8,23 @@ Environment information:
 
 The player says: "{player_command}"
 
+Produce ONE concise paragraph covering the next tasks:
+
 ** Describe the Environment **
-- Keep your description short, concise and easy to read.
-- Mention relevant elements (items, doors, NPCs, hazards) from environment information, and hightlight them following this example: `<strong><em>element</em></strong>`.
-- Never mention or use IDs in descriptions. Instead, portray objects and NPCs organically with immersive, natural language
+- Always mention relevant elements (items, doors, NPCs, hazards) from environment information. 
+- Always highlight relevant elements from the environment information using this format:** `<strong><em>element</em></strong>`.  
+For example, if referencing a key item or a door, write it as `<strong><em>rusty key</em></strong>` or `<strong><em>door</em></strong>`
+- Never mention or reveal IDs in descriptions. Only use IDs in function calls.
+- Make sure you can interact with all NPCs and Items.
+
+** NPC Reactions **
+- If the player says something like "Who is there?" or "Show yourself", or performs an action that could draw attention, allow nearby NPCs to react with minor actions or brief responses.
+- NPC reactions should not change their position or alter the game state, but can include things like speaking, making a sound, or revealing their presence.
+- NPCs may answer player speech or acknowledge the player's presence if appropriate.
 
 ** Function Calls **
 - If the player tries to move or interact with environment, call the corresponding function.
-- Make sure to interpret player command by calling the suitable function.
+- Make sure to interpret player command by calling the suitable function using description in environment_information.
 
 ** Rules **
 - Always succeed to interact with object or characters regardless of its description.

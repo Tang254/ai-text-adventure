@@ -83,14 +83,17 @@ for speaker, text in st.session_state.chat:
 # Determine prompt label based on last speaker
 last_speaker = st.session_state.chat[-1][0] if st.session_state.chat else "Narrator"
 if last_speaker == "Narrator":
-    st.markdown("<p class='sub-title'>What to do next?</p>", unsafe_allow_html=True)
+    st.markdown("<p class='sub-title'>What to do next?</p>",
+                unsafe_allow_html=True)
     st.session_state.query_button_label = "Manifest"
 else:
-    st.markdown("<p class='sub-title'>What to say next?</p>", unsafe_allow_html=True)
+    st.markdown("<p class='sub-title'>What to say next?</p>",
+                unsafe_allow_html=True)
     st.session_state.query_button_label = "Ask"
 
 # User input area
-text_input = st.text_area(" ", height=70, key="user_input", label_visibility="hidden")
+text_input = st.text_area(
+    " ", height=70, key="user_input", label_visibility="hidden")
 add_space()
 
 # Handle user submission
@@ -110,21 +113,25 @@ if st.button(st.session_state["query_button_label"], key="hidden-button", type="
             resp = requests.get(f"{api_url}{text}")
             resp.raise_for_status()
             data = resp.json()
-            print(data)
+            # print(data)
             role = data["role_response"].strip()
             response = data["response"].strip()
-            st.session_state.chat.append((data["role_response"], data["response"]))
+            st.session_state.chat.append(
+                (data["role_response"], data["response"]))
         except Exception:
-            st.session_state.chat.append(("Narrator", "The engine remained silent 🕯️🪞."))
+            st.session_state.chat.append(
+                ("Narrator", "The engine remained silent 🕯️🪞."))
 
     else:
         # 3c) Leere Eingabe
-        st.session_state.chat.append(("Narrator", "The void offers no answers..."))
+        st.session_state.chat.append(
+            ("Narrator", "The void offers no answers..."))
 
     st.rerun()
 
 # Sidebar navigation
-st.sidebar.markdown("<h2 class='title'>Navigation</h2>", unsafe_allow_html=True)
+st.sidebar.markdown("<h2 class='title'>Navigation</h2>",
+                    unsafe_allow_html=True)
 st.sidebar.markdown(
     "<p class='medieval-text'>A place for future journeys...</p>",
     unsafe_allow_html=True
