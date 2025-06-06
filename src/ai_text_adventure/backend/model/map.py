@@ -148,10 +148,12 @@ class GameMap:
 
     def get_rooms_at_floor(self, floor_number: int, locked: bool = None) -> List[Room]:
         from backend.model.room import Room
+
         return [room for rooms in self.floors[floor_number-1].floor_grid for room in rooms if isinstance(room, Room) and (room.door.locked == locked or locked == None)]
 
     def get_corridors_at_floor(self, floor_number: int) -> List[Corridor]:
         from backend.model.room import Corridor
+
         return [room for rooms in self.floors[floor_number-1].floor_grid for room in rooms if isinstance(room, Corridor)]
 
     def get_cell_at_position(self, player_position: Union[List[int], int]) -> Union[Corridor, Room, ElevatorLink]:
@@ -163,7 +165,8 @@ class GameMap:
         """
         Filter the rooms and corridors at the player's position.
         """
-        return [room for rooms in self.floors[player_position[1]-1].floor_grid for room in rooms if hasattr(room, "position") and room.position != player_position]
+        print(f"Removing room at position: {player_position}")
+        return [room for room in rooms if hasattr(room, "position") and room.position != player_position]
 
     def random_init_player(self) -> Tuple[Union[Tuple[int], int]]:
         from backend.model.room import Room
@@ -199,12 +202,9 @@ class GameMap:
             floor_npcs = NPC.load_floor_npcs(
                 "NPC.json", floor.level_number, floor.side_npc_count)
 
-            print(floor.level_number)
-
-            for npc in floor_npcs:
-                print(npc.id)
             floor_rooms = self.get_rooms_at_floor(floor.level_number, locked=False) if player_position is None else self.remove_room_by_pos(
                 self.get_rooms_at_floor(floor.level_number, locked=False), player_position)
+
             floor_cells = self.get_corridors_at_floor(
                 floor.level_number) + floor_rooms
 
