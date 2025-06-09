@@ -149,7 +149,7 @@ class GameMap:
     def get_rooms_at_floor(self, floor_number: int, locked: bool = None) -> List[Room]:
         from backend.model.room import Room
 
-        return [room for rooms in self.floors[floor_number-1].floor_grid for room in rooms if isinstance(room, Room) and (room.door.locked == locked or locked == None)]
+        return [room for rooms in self.floors[floor_number-1].floor_grid for room in rooms if isinstance(room, Room) and (room.door.locked == locked or locked == False)]
 
     def get_corridors_at_floor(self, floor_number: int) -> List[Corridor]:
         from backend.model.room import Corridor
@@ -185,7 +185,7 @@ class GameMap:
                 self.get_rooms_at_floor(1, locked=False))
 
         if starting_room_dict.get("description", None):
-            locked_starting_cell.description = starting_room_dict["description"]
+            locked_starting_cell.description = starting_room_dict.get("description")
 
         locked_starting_cell.init_player(locked_starting_cell.position)
         print(f"Pos: {locked_starting_cell.position}")
@@ -215,9 +215,9 @@ class GameMap:
                     floor_npcs), "Not enough cells to place NPCs."
 
                 for i, npc in enumerate(floor_npcs):
-                    if npc.id == "npc_echo":
+                    """if npc.id == "npc_echo":
                         self.get_cell_at_position(
-                            player_position).add_npcs([npc])
+                            player_position).add_npcs([npc])"""
                     sampled_cells[i].add_npcs([npc])
                     print(f"Placed NPC {npc.id} at {sampled_cells[i].id} ")
 
@@ -239,6 +239,7 @@ class GameMap:
                 locked=door.get("locked", False),
                 connects_to=door.get("connects_to")
             )
+            #print(door_obj.__dict__)
             output_doors.append(door_obj)
         return output_doors
 
@@ -252,7 +253,7 @@ class GameMap:
 
         pass
     
-    def get_by_id(self, id: str) -> Union[Room, Corridor, ElevatorLink, None]:
+    def get_by_id(self, id: str) -> Union[Room, Corridor, ElevatorLink, Door, None]:
         """
         Get a room, corridor, or elevator link by its ID.
         """
@@ -261,7 +262,8 @@ class GameMap:
                 for cell in row:
                     if cell.id == id:
                         return cell
-        return None
+
+        return self.get_door(id)
 
     def get_door(self, door_id: str) -> Door:
         from backend.model.room import Room
