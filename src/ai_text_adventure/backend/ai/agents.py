@@ -28,8 +28,7 @@ class Agent:
         return npc_alignment
 
     def get_player_status(self) -> str:
-        player_status = "\n".join([f"{label}: {value.current}/{value.max}" for label, value in zip(
-            ["Health", "Sanity"], [self.persona.player.health_bar, self.persona.player.sanity_bar])])
+        player_status = str(self.persona.player)
         return player_status
 
     def get_fov(self) -> str:

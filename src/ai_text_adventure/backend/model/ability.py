@@ -1,5 +1,5 @@
 from typing import Callable, List
-from backend.model.bar import Bar
+from backend.model.player import Player
 
 
 class Ability:
@@ -26,8 +26,8 @@ class Healing(Ability):
     @property
     def logic(self) -> Callable:
         # update: direct effect on bar
-        def heal(bar: Bar) -> None:
-            bar.increase(self.heal_power)
+        def heal(player: Player) -> None:
+            player.health_bar.increase(self.heal_power)
         return heal
 
 
@@ -39,8 +39,8 @@ class Poison(Ability):
     @property
     def logic(self) -> Callable:
         # update: direct effect on bar
-        def poison(bar: Bar) -> None:
-            bar.decrease(self.dot)
+        def poison(player: Player) -> None:
+            player.apply_poisoned_status(self.dot)
         return poison
 
 
@@ -62,8 +62,8 @@ class Attack(Ability):
         self.attack_power = attack_power
 
     def logic(self) -> Callable:
-        def attack(player_health: int) -> int:
-            bar.decrease(self.attack_power)
+        def attack(player: Player) -> int:
+            player.health_bar.decrease(self.attack_power)
         return attack
 
 

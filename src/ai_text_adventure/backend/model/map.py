@@ -251,7 +251,7 @@ class GameMap:
         from backend.model.item import Item
 
         pass
-
+    
     def get_by_id(self, id: str) -> Union[Room, Corridor, ElevatorLink, None]:
         """
         Get a room, corridor, or elevator link by its ID.

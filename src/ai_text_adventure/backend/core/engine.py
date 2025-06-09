@@ -9,7 +9,7 @@ from backend.model.unlockable import ElevatorLink
 from backend.model.room import Cell, ItemNotFound, ItemNotMovable
 from backend.model.room import Corridor
 from backend.model.unlockable import ElevatorLink, Door
-from backend.utils.random_utils import get_direction_vector, get_direction
+from backend.utils.random_utils import get_direction_vector, get_direction, visualize_player_bars, visualize_npc_bars
 
 from typing import List, Dict, Any, Tuple, Union, Optional
 import numpy as np
@@ -87,7 +87,9 @@ class GameEngine:
         self.npc_fn_handler.register("describe_fov", self.get_player_fov)
         self.npc_fn_handler.register("end_conversation", self.exit_dialogue)
 
-    # stub implementations for the item functions:
+    ################################
+    ### NARRATOR FUNCTIONS CALLS ###
+    ################################
 
     def describe_inventory(self) -> str:
         """
@@ -271,20 +273,6 @@ class GameEngine:
 
         return f"No exit with id `{unlockable_id}` here."
 
-    # Game Loop ### uncessary since we are using Flask for api
-
-    # def start(self):
-    #     """
-    #     Loads initial state, then enters the main input/output loop.
-    #     """
-    #     # TODO: print intro, maybe load from state
-    #     while True:
-    #         user_input = input("> ")
-    #         if user_input.lower() in {"quit", "exit"}:
-    #             break
-    #         self.process_input(user_input)
-
-    ### Input Processing ###
     def enter_dialogue(self, npc_id: str):
         """
         Enter dialogue with a specific NPC.
@@ -298,10 +286,15 @@ class GameEngine:
 
         return chat_msg.content
 
+    ############################
+    ### NPCS FUNCTIONS CALLS ###
+    ############################
+
     def exit_dialogue(self, npc_id: str):
         """
         Enter dialogue with a specific NPC.
         """
+        print(npc_id)
         if not self.in_dialogue["npc_id"]:
             return ""
 
@@ -309,6 +302,77 @@ class GameEngine:
         self.in_dialogue["npc_id"] = None
 
         # return chat_msg.content
+
+    def heal_player(self, npc_id: str) -> str:
+        """
+        Heal the player via an NPC.
+        """
+        if not self.in_dialogue["npc_id"]:
+            return ""
+
+        npc = self.dialogue.find_agent(npc_id).persona.npc
+        from backend.model.ability import Healing
+        for ability in npc.abilities:
+            if isinstance(ability, Healing):
+                # Heal the player
+                heal = ability.logic
+                heal(self.state.player)
+                return f"The player is healed for for {ability.heal_power} HP."
+
+        return f"This character can't heal the player."
+
+    def poison_player(self, npc_id: str) -> str:
+        """
+        Heal the player via an NPC.
+        """
+        if not self.in_dialogue["npc_id"]:
+            return ""
+
+        npc = self.dialogue.find_agent(npc_id).persona.npc
+        from backend.model.ability import Poison
+        for ability in npc.abilities:
+            if isinstance(ability, Poison):
+                # Heal the player
+                poison = ability.logic
+                poison(self.state.player)
+                return f"Player is now poisoned."
+
+        return f"This character can't heal the player."
+
+    def give_item(self, npc_id: str, item_id: str) -> str:
+        """
+        Give an item to the player via an NPC.
+        """
+        if not self.in_dialogue["npc_id"]:
+            return ""
+
+        npc = self.dialogue.find_agent(npc_id).persona.npc
+        from backend.model.ability import Poison
+        for item in npc.inventory:
+            if item.id == item_id:
+                # Give the item to the player
+                self.state.player.inventory.add_item(item)
+                npc.inventory.remove_item(item)
+                return f"You received {item.name}."
+
+        return f"This character doesn't have the item."
+
+    ########################
+    ### INPUT PROCESSING ###
+    ########################
+    def get_npc_viz(self) -> str:
+        npc_id = self.in_dialogue["npc_id"]
+        agent = self.dialogue.find_agent(npc_id)
+        print(agent)
+        npc = agent.persona.npc
+        return visualize_npc_bars(npc)
+
+    def get_updated_player_viz(self) -> str:
+        """
+        Get the updated player visualization.
+        """
+        self.state.player.update_bars()
+        return visualize_player_bars(self.state.player)
 
     def process_input(self, input_str: str):
         """
@@ -320,20 +384,30 @@ class GameEngine:
 
         # TODO: parse command vs. dialogue
         # Example
+        profiles = {"Player": None, "NPC": None}
+
         if self.in_dialogue["npc_id"]:
             resp = self.dialogue.ask(self.in_dialogue["npc_id"], input_str)
             self.fn_handler.handle(resp)
-
+            profiles["Player"] = self.get_updated_player_viz()
             if not self.in_dialogue["npc_id"]:
                 # convo ended
-                return f"You step away from the NPC...\n{self.process_navigation_input(input_str)}", "Narrator"
+                profiles["NPC"] = None
+                return f"You step away from the NPC...\n{self.process_navigation_input(input_str)}", "Narrator", profiles
 
-            return resp.content, self.in_dialogue["npc_id"]
+            # npc vizualization
+            profiles["NPC"] = self.get_npc_viz()
+
+            return resp.content, self.in_dialogue["npc_id"], profiles
             # self.fn_handler.handle(chat_msg)
         else:
-            response = self.process_navigation_input(input_str)
 
-            return response, self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator"
+            response = self.process_navigation_input(input_str)
+            profiles["Player"] = self.get_updated_player_viz()
+
+            if self.in_dialogue["npc_id"]:
+                profiles["NPC"] = self.get_npc_viz()
+            return response, self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator", profiles
 
     def process_navigation_input(self, text):
         # free form exploration

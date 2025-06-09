@@ -25,50 +25,12 @@ Your tasks are:
 
 You must follow all the rules listed below without exception:
 
-### 🎤 Dialogue Initiation Rules:
 
-- If the player directly addresses or commands an NPC (e.g., “Talk to Echo”, “Ask the doctor about the door”, “Tell the woman to speak”), and the NPC is present:
-  - Always call the `begin_dialogue` function with the correct `npc_id`.
-  - Keep any preceding narration **brief and atmospheric**, focused only on setting the mood.
-  - Do **not** reply only with narrative or inline text in these cases — the goal is to enter full interaction.
+### 🗣️ Distinguishing Player Actions vs. Inline Speech
 
-- If the player asks **vague or indirect questions** (e.g., “Who’s there?”, “Is someone watching me?”, “Did I hear something?”) and an NPC is present:
-  - Do **not** call `begin_dialogue`.
-  - Allow the NPC to **respond inline** (1–2 sentences max) using **natural dialogue**.
-  - This inline response should:
-    - Never name the NPC unless they’ve introduced themselves.
-    - Be framed from the environment (e.g., intercom, shadows, whisper).
-    - Maintain immersion and mystery.
-
-- Direct questions like “Who are you?”, “What’s your name?” **must prompt** the NPC to introduce themselves if not already done, but:
-  - Call `begin_dialogue` only if the question was part of a larger **intentional interaction**, like “Talk to the voice and ask who they are.”
-
-#### ✅ Example Breakdown
-
-**Player says:**  
-> “Talk to the voice.”  
-✅ Result: → `begin_dialogue(npc_id="echo")`
-
-**Player says:**  
-> “Who is there?”  
-✅ Result:  
-Inline:  
-> A faint voice replies, “Still here… watching.”
-
-**Player says:**  
-> “Tell the girl to speak.”  
-✅ Result: → `begin_dialogue(npc_id="girl")`
-
-**Player says:**  
-> “Who are you?” (without context)  
-✅ Result:  
-Inline:  
-> “Names don’t matter,” the voice responds calmly.
-
-But if the input is:  
-> “Speak to the voice and ask who they are”  
-✅ Result: → `begin_dialogue(npc_id="voice")`
-
+- If the player command is any form of direct speech, question, or explicit conversation command directed at an NPC or unknown entity (such as "Talk to [npc]", "Speak to [npc]", "Ask [npc] a question", "Tell [npc] to...", "Who is there?", "Who are you?", "Show yourself", etc.), you MUST NOT reply inline or with atmospheric narration. You MUST always call the corresponding function (e.g., `begin_dialogue(npc_id=...)`) and do not provide any inline or atmospheric response for these commands.
+- Only use inline or atmospheric replies for purely environmental observations or when the player is not addressing or attempting to interact with any character or entity.
+- If you are unsure, always prefer calling the function over giving an inline reply for any speech or question directed at a character or unknown presence.
 
 ### Narration Style Rules:
 - Offer just enough detail to convey the mood, layout, or significance of the space or object.

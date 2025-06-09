@@ -56,38 +56,49 @@ if not st.session_state.engine_started:
         resp = requests.get(api_url)
         resp.raise_for_status()
         data = resp.json()
-        st.session_state.chat.append((data["role_response"], data["response"]))
+        st.session_state.chat.append(
+            (data["role_response"], data["profiles"], data["response"]))
     except Exception:
         st.session_state.chat.append((
             "Narrator",
+            {},
             "The engine refused to awaken 🕯️🪞. <i>'The path forward is shrouded in darkness.'</i>"
         ))
     st.session_state.engine_started = True
 
 # Main title
 st.markdown(
-    "<p class='title'>Ascend into Freedom: Fragile Chains</p>",
+    "<p class='title'>Ascend into Freedom: Secret Laboratory</p>",
     unsafe_allow_html=True
 )
 add_space()
 
 # Render  conversation history
-for speaker, text in st.session_state.chat:
+for speaker, profiles, text in st.session_state.chat:
+    npc_html = f"<p class='medieval-text'>{profiles.get('NPC')}</p>" if profiles and profiles.get(
+        "NPC") else ""
     st.markdown(
         f"<p class='sub-title'>{speaker}:</p>"
-        f"<p class='medieval-text'>{text}</p>",
+        + npc_html
+        + f"<p class='medieval-text'>{text}</p>",
         unsafe_allow_html=True
     )
     add_space()
 
 # Determine prompt label based on last speaker
-last_speaker = st.session_state.chat[-1][0] if st.session_state.chat else "Narrator"
+last_idx = -1
+last_speaker = st.session_state.chat[last_idx][0] if st.session_state.chat else ""
+last_profiles = st.session_state.chat[last_idx][1] if st.session_state.chat else ""
+player_html = f"<p class='medieval-text'>{last_profiles.get('Player')}</p>" if profiles and profiles.get(
+    "Player") else ""
 if last_speaker == "Narrator":
-    st.markdown("<p class='sub-title'>What to do next?</p>",
+    st.markdown("<p class='sub-title'>What to do next?</p>"
+                + player_html,
                 unsafe_allow_html=True)
     st.session_state.query_button_label = "Manifest"
 else:
-    st.markdown("<p class='sub-title'>What to say next?</p>",
+    st.markdown("<p class='sub-title'>What to say next?</p>"
+                + player_html,
                 unsafe_allow_html=True)
     st.session_state.query_button_label = "Ask"
 
@@ -105,7 +116,7 @@ if st.button(st.session_state["query_button_label"], key="hidden-button", type="
 
     if text:
         # 3a) Nachricht speichern
-        st.session_state.chat.append(("You", text))
+        st.session_state.chat.append(("You", {}, text))
 
         # 3b) API
         try:
@@ -117,15 +128,15 @@ if st.button(st.session_state["query_button_label"], key="hidden-button", type="
             role = data["role_response"].strip()
             response = data["response"].strip()
             st.session_state.chat.append(
-                (data["role_response"], data["response"]))
+                (data["role_response"], data["profiles"], data["response"]))
         except Exception:
             st.session_state.chat.append(
-                ("Narrator", "The engine remained silent 🕯️🪞."))
+                ("Narrator", {}, "The engine remained silent 🕯️🪞."))
 
     else:
         # 3c) Leere Eingabe
         st.session_state.chat.append(
-            ("Narrator", "The void offers no answers..."))
+            ("Narrator", {}, "The void offers no answers..."))
 
     st.rerun()
 

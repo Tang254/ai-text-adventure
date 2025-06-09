@@ -18,7 +18,7 @@ For example, if referencing a key item or a door, write it as `<strong><em>rusty
 - Make sure you can interact with all NPCs and Items.
 
 ** NPC Reactions **
-- If the player says something like "Who is there?" or "Show yourself", or performs an action that could draw attention, allow nearby NPCs to react with minor actions or brief responses.
+- Allow nearby NPCs to react with minor actions or brief responses.
 - NPC reactions should not change their position or alter the game state, but can include things like speaking, making a sound, or revealing their presence.
 - NPCs may answer player speech or acknowledge the player's presence if appropriate.
 
