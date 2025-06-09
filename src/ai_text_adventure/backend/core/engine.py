@@ -192,8 +192,11 @@ class GameEngine:
 
                 if target_id[0] == 'd':
                     target = self.state.map.get_door(target_id)
+                    print(f"Target is: {target}, Target ID is: {target_id}")
                     target_pos = self.state.map.get_by_id(
                         target.room_id).position
+                elif target_id[0] == 'e':
+                    pass
                 else:
                     target_pos = target.position
                 # Calculate the direction vector from player to target
@@ -224,7 +227,7 @@ class GameEngine:
                         "position": target_direction
                     })
 
-        # print(f"Current FOV: {fov}")
+        print(f"Current FOV: {fov}")
         return fov
 
     def move_to(self, unlockable_id: str) -> str:
@@ -232,6 +235,7 @@ class GameEngine:
         Called by the LLM via function_call.
         Returns a status string for the LLM (or for logging).
         """
+        print(f"Move to Command with param: {unlockable_id}")
         # 1) Try elevator first
         elev = next(
             (e for e in self.state.map.elevators if e.id == unlockable_id), None)
@@ -249,7 +253,9 @@ class GameEngine:
         current_cell = self.state.map.get_cell_at_position(
             self.state.player.position)
         door = getattr(current_cell, "door", None)
+
         if door and door.id == unlockable_id:
+            print(f"Found door: {door}, the ID is: {door.id}")
             # if door.check_if_unlockable(self.state):
             #     door.unlock(self.state)
             # move into the room this door leads to
@@ -264,17 +270,29 @@ class GameEngine:
                 return "The door is locked."
 
         if isinstance(current_cell, Corridor) and unlockable_id in current_cell.leads_to:
+            print("e")
             dest = self.state.map.get_by_id(unlockable_id)
             if isinstance(dest, Corridor):
+                print("f")
                 self.state.player.direction = get_direction_vector(
                     self.state.player.position[0], dest.position[0])
                 self.state.player.position = dest.position
                 return f"You move into corridor {dest.id}."
             elif isinstance(dest, ElevatorLink):
+                print("g")
+                # TODO: IMPLEMENT THIS ELEVATOR LINK PART
                 dest.unlock(self.state)
                 coords, floor = dest.to_position
                 self.state.player.position = (coords, floor)
                 return f"You step into the elevator and arrive at floor {floor}."
+            elif isinstance(dest, Door):
+                dest.unlock(self.state)
+                room_id = dest.room_id
+                room_obj = self.state.map.get_by_id(room_id)
+                coords = room_obj.position
+                print(f"Destination Coordinates: {coords}")
+                self.state.player.position = coords
+                return f"You step into the room and arrive at cell {dest.id}."
 
         return f"No exit with id `{unlockable_id}` here."
 
@@ -418,29 +436,38 @@ class GameEngine:
         # TODO: parse command vs. dialogue
         # Example
         profiles = {"Player": None, "NPC": None}
-
-        if self.in_dialogue["npc_id"]:
-            resp = self.dialogue.ask(self.in_dialogue["npc_id"], input_str)
-            self.fn_handler.handle(resp)
-            profiles["Player"] = self.get_updated_player_viz()
-            if not self.in_dialogue["npc_id"]:
-                # convo ended
-                profiles["NPC"] = None
-                return f"You step away from the NPC...\n{self.process_navigation_input(input_str)}", "Narrator", profiles
-
-            # npc vizualization
-            profiles["NPC"] = self.get_npc_viz()
-
-            return resp.content, self.in_dialogue["npc_id"], profiles
-            # self.fn_handler.handle(chat_msg)
-        else:
-
-            response = self.process_navigation_input(input_str)
-            profiles["Player"] = self.get_updated_player_viz()
-
+        try:
             if self.in_dialogue["npc_id"]:
+                resp = self.dialogue.ask(self.in_dialogue["npc_id"], input_str)
+                self.fn_handler.handle(resp)
+                profiles["Player"] = self.get_updated_player_viz()
+                if not self.in_dialogue["npc_id"]:
+                    # convo ended
+                    profiles["NPC"] = None
+                    return f"You step away from the NPC...\n{self.process_navigation_input(input_str)}", "Narrator", profiles
+
+                # npc vizualization
                 profiles["NPC"] = self.get_npc_viz()
-            return response, self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator", profiles
+
+                return resp.content, self.in_dialogue["npc_id"], profiles
+                # self.fn_handler.handle(chat_msg)
+            else:
+
+                response = self.process_navigation_input(input_str)
+                profiles["Player"] = self.get_updated_player_viz()
+
+                if self.in_dialogue["npc_id"]:
+                    profiles["NPC"] = self.get_npc_viz()
+                return response, self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator", profiles
+
+        except Exception as e:
+            error_message = f"CRITICAL. Exception in backend detected: {e}"
+            print(error_message)
+            curr_agent = self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator"
+            profiles["Player"] = self.get_updated_player_viz()
+            if curr_agent != "Narrator":
+                profiles["NPC"] = self.get_npc_viz()
+            return error_message, curr_agent, profiles
 
     def process_navigation_input(self, text):
         # free form exploration
