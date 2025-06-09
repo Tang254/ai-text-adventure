@@ -449,6 +449,10 @@ class GameEngine:
                 # npc vizualization
                 profiles["NPC"] = self.get_npc_viz()
 
+                game_step_resp = self.game_step()
+                if game_step_resp:
+                    resp.content = f"{resp.content}\n{game_step_resp}"
+
                 return resp.content, self.in_dialogue["npc_id"], profiles
                 # self.fn_handler.handle(chat_msg)
             else:
@@ -458,6 +462,10 @@ class GameEngine:
 
                 if self.in_dialogue["npc_id"]:
                     profiles["NPC"] = self.get_npc_viz()
+
+                game_step_resp = self.game_step()
+                if game_step_resp:
+                    response = f"{response}\n{game_step_resp}"
                 return response, self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator", profiles
 
         except Exception as e:
@@ -474,6 +482,13 @@ class GameEngine:
         env_resp = self.env_agent.reply(text)
         self.fn_handler.handle(env_resp)
         return env_resp.content
+
+
+    def game_step(self) -> str:
+        # TODO: Implement a check for the Sanity Puzzle (player.sanity < 30...) and also implement the Trust Puzzle Mimic NPC (that acts like he player himself)
+        # Also here we can implement poison effect (if player.poisoned: health -= 5...)
+        # This method is called after each interaction (i.e. prompt) of the player (at the end), the output is appended to the llm response. So make the return value game output worthy.
+        pass
 
 
 if __name__ == "__main__":
