@@ -352,8 +352,8 @@ class GameEngine:
         """
         if not self.in_dialogue["npc_id"]:
             return ""
+        npc = self.dialogue.find_agent(npc_id).persona.npc
 
-        from backend.model.ability import Poison
         for item in npc.inventory:
             if item.id == item_id:
                 # Give the item to the player
