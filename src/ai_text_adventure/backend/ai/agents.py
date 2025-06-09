@@ -166,6 +166,88 @@ class NPCAgent(Agent):
                     },
                     "required": ["npc_id"]
                 }
+            },
+            {
+                "name": "heal_player",
+                "description": "Heal the player using the current NPC, call this whenever the Player asks for healing or the NPC offers healing",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "npc_id": {
+                            "type": "string",
+                            "description": "The ID of the NPC that the player is talking to"
+                        }
+                    },
+                    "required": ["npc_id"]
+                }
+            },
+            {
+                "name": "poison_player",
+                "description": "Poison the player using the current NPC, call this if the NPC is hostile or the player asks for it",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "npc_id": {
+                            "type": "string",
+                            "description": "The ID of the NPC that the player is talking to"
+                        }
+                    },
+                    "required": ["npc_id"]
+                }
+            },
+            {
+                "name": "give_item",
+                "description": "Give an item to the player from the NPC, call this whenever the Player asks for the item or the NPC offers it",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "npc_id": {
+                            "type": "string",
+                            "description": "The ID of the NPC that the player is talking to"
+                        },
+                        "item_id": {
+                            "type": "string",
+                            "description": "The ID of the item to give to the player"
+                        }
+                    },
+                    "required": ["npc_id", "item_id"]
+                }
+            },
+            {
+                "name": "increase_trust",
+                "description": "Increase the level of trust of the NPC, call this whenever the Player aligns with the NPC or does something good for them",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "npc_id": {
+                            "type": "string",
+                            "description": "The ID of the NPC that the player is talking to"
+                        },
+                        "amount": {
+                            "type": "integer",
+                            "description": "The amount of trust to increase between 10 and 15"
+                        }
+                    },
+                    "required": ["npc_id", "amount"]
+                }
+            },
+            {
+                "name": "decrease_trust",
+                "description": "Decrease the level of trust of the NPC, call this whenever the Player does something bad for the NPC or the NPC is hostile or the player disaligns with them",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "npc_id": {
+                            "type": "string",
+                            "description": "The ID of the NPC that the player is talking to"
+                        },
+                        "amount": {
+                            "type": "integer",
+                            "description": "The amount of trust to increase between 10 and 15"
+                        }
+                    },
+                    "required": ["npc_id", "amount"]
+                }
             }
         ]
 

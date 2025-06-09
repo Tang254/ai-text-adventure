@@ -86,6 +86,11 @@ class GameEngine:
     def register_npc_functions(self):
         self.npc_fn_handler.register("describe_fov", self.get_player_fov)
         self.npc_fn_handler.register("end_conversation", self.exit_dialogue)
+        self.npc_fn_handler.register("heal_player", self.heal_player)
+        self.npc_fn_handler.register("poison_player", self.poison_player)
+        self.npc_fn_handler.register("give_item", self.give_item)
+        self.npc_fn_handler.register("increase_trust", self.increase_trust)
+        self.npc_fn_handler.register("decrease_trust", self.decrease_trust)
 
     ################################
     ### NARRATOR FUNCTIONS CALLS ###
@@ -313,12 +318,13 @@ class GameEngine:
         npc = self.dialogue.find_agent(npc_id).persona.npc
         from backend.model.ability import Healing
         for ability in npc.abilities:
-            if isinstance(ability, Healing):
+            if isinstance(ability, Healing) and npc.trust.current == 100:
                 # Heal the player
                 heal = ability.logic
                 heal(self.state.player)
                 return f"The player is healed for for {ability.heal_power} HP."
-
+            if isinstance(ability, Healing) and npc.trust.current < 100:
+                return f"NPC doesn't trust the player enough."
         return f"This character can't heal the player."
 
     def poison_player(self, npc_id: str) -> str:
@@ -331,12 +337,13 @@ class GameEngine:
         npc = self.dialogue.find_agent(npc_id).persona.npc
         from backend.model.ability import Poison
         for ability in npc.abilities:
-            if isinstance(ability, Poison):
+            if isinstance(ability, Poison) and npc.anger.current == 100:
                 # Heal the player
                 poison = ability.logic
                 poison(self.state.player)
                 return f"Player is now poisoned."
-
+            if isinstance(ability, Poison) and npc.anger.current < 100:
+                return f"NPC is not angry enough."
         return f"This character can't heal the player."
 
     def give_item(self, npc_id: str, item_id: str) -> str:
@@ -346,7 +353,6 @@ class GameEngine:
         if not self.in_dialogue["npc_id"]:
             return ""
 
-        npc = self.dialogue.find_agent(npc_id).persona.npc
         from backend.model.ability import Poison
         for item in npc.inventory:
             if item.id == item_id:
@@ -357,9 +363,36 @@ class GameEngine:
 
         return f"This character doesn't have the item."
 
+    def increase_trust(self, npc_id: str, amount: int) -> str:
+        if not self.in_dialogue["npc_id"]:
+            return ""
+        # Ensure amount is between 0 and 100
+        clipped_amount = max(10, min(amount, 20))
+        print("Raising trust for NPC:", npc_id,
+              f"by amount: {amount}->{clipped_amount} ")
+        npc = self.dialogue.find_agent(npc_id).persona.npc
+        if npc.trust.current + clipped_amount > npc.trust.max:
+            return "NPC trusts you completely."
+        npc.trust.increase(clipped_amount)
+        return f"NPC trusts you more."
+
+    def decrease_trust(self, npc_id: str, amount: int) -> str:
+        if not self.in_dialogue["npc_id"]:
+            return ""
+        # Ensure amount is between 0 and 100
+        clipped_amount = max(10, min(amount, 20))
+        print("Decreasing trust for NPC:", npc_id,
+              f"by amount: {amount}->{clipped_amount} ")
+        npc = self.dialogue.find_agent(npc_id).persona.npc
+        if npc.trust.current - clipped_amount < 0:
+            return "NPC doesn't trust you at all."
+        npc.trust.decrease(clipped_amount)
+        return f"NPC trusts you less."
+
     ########################
     ### INPUT PROCESSING ###
     ########################
+
     def get_npc_viz(self) -> str:
         npc_id = self.in_dialogue["npc_id"]
         agent = self.dialogue.find_agent(npc_id)
