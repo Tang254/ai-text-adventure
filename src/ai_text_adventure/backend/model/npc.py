@@ -3,6 +3,7 @@ from backend.model.traits import CharacterTrait
 from backend.model.bar import Bar, BarName
 from backend.model.inventory import Inventory
 from backend.model.ability import Ability
+from backend.ai.context import Context
 
 
 class NPC:
@@ -265,6 +266,46 @@ class NPC:
             side_npcs.append(npc)
 
         return side_npcs
+
+
+class MimicNPC(NPC):
+    """
+    A special NPC that mimics player's speech patterns using LLM analysis of chat history.
+    Used for selfconversation when player sanity drops below a threshold (30).
+    """
+
+    def __init__(
+            self, 
+            context,
+            **kwargs
+    ):
+        super().__init__(**kwargs)
+        self.context = context
+        # flag: with if npc.is_mimic: different logic usable
+        self.is_mimic = True
+    
+    # generates response based on players current input and context
+    def generate_response(self, player_input: str) -> str:
+        from backend.ai.generate_npc import generate_mimic_response
+
+        return generate_mimic_response(
+            chat_history=self.context.get_recent(),
+            # current player message that the NPC will respond to
+            player_input=player_input
+        )
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 # test

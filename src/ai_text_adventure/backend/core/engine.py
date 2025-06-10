@@ -1,7 +1,7 @@
 from backend.core.gamestate import GameState
 from backend.ai.dialogue_manager import DialogueManager
 from backend.ai.function_handler import FunctionCallHandler
-from backend.ai.chat_client import ChatClient
+from backend.ai.chat_client import ChatClient, ChatMessage
 from backend.ai.agents import NPCAgent, EnvironmentAgent
 from backend.ai.context import Context
 from typing import Dict, Any, List
@@ -11,6 +11,10 @@ from backend.model.room import Corridor
 from backend.model.unlockable import ElevatorLink, Door
 from backend.utils.random_utils import get_direction_vector, get_direction, visualize_player_bars, visualize_npc_bars, matches_solve_pattern
 from backend.model.item import get_item
+from backend.model.npc import MimicNPC
+from backend.ai.generate_npc import generate_mimic_response
+from backend.ai.context import Context
+from backend.model.puzzle import SanityPuzzle
 
 from typing import List, Dict, Any, Tuple, Union, Optional
 import numpy as np
@@ -557,13 +561,28 @@ class GameEngine:
             player.health -= 5
             if player.health <= 0:
                 return "Your health has dropped to zero due to poison. You have died."
-            
+        
+        # add player input to chat history
+        self.context.add_message(ChatMessage(role="user", content=user_input))
         
         # --- Sanity Puzzle ---
         sanity_puzzle = self.state.puzzles.get("sanity_limit")
         if isinstance(sanity_puzzle, SanityPuzzle) and sanity_puzzle.validate({}):
-                return "You have succumbed to insanity..."
-        #Selbstkonversation
+            mimic = MimicNPC(
+                context = self.context,
+                id="mimic_npc",
+                description="A strange, unsettling presence that seems to mimic your every move and word.",
+                character_traits=[],
+                abilities=[],
+                is_key_npc=True
+            )
+            # call generate_response with user_input as argument; the method uses the context from the chat history for the LLM to generate text
+            mimic_response = mimic.generate_response(self.context.short_term_history, user_input)
+            # response of MimicNPC saved to context
+            self.context.add_message(ChatMessage(role="npc", content=mimic_response))
+            return ("You have succumbed to insanity.\n"
+                    f"{mimic_response}"
+            )
 
 
 if __name__ == "__main__":
