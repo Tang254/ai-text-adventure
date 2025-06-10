@@ -65,7 +65,7 @@
         "description": "Don't lose your mind...",
         "type": "sanity",
         "requirements": [],
-        "min_sanity": 0
+        "min_sanity": 30
     },
     {
         "id": "timer_escape",

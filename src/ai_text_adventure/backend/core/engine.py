@@ -37,6 +37,8 @@ class GameEngine:
 
         self.npc_fn_handler = npc_fn_handler
 
+        self.context = Context()
+
     ### Initialization ###
 
     @classmethod
@@ -544,10 +546,24 @@ class GameEngine:
         return None
 
     def game_step(self, user_input) -> str:
-        # TODO: Implement a check for the Sanity Puzzle (player.sanity < 30...) and also implement the Trust Puzzle Mimic NPC (that acts like he player himself)
+        # TODO: Implement a check for the Sanity Puzzle (player.sanity < 30...) and also implement the Sanity Puzzle Mimic NPC (that acts like the player himself)
         # Also here we can implement poison effect (if player.poisoned: health -= 5...)
         # This method is called after each interaction (i.e. prompt) of the player (at the end), the output is appended to the llm response. So make the return value game output worthy.
-        pass
+        
+        player = self.state.player
+
+        # Check if the player is poisoned
+        if player.poisoned:
+            player.health -= 5
+            if player.health <= 0:
+                return "Your health has dropped to zero due to poison. You have died."
+            
+        
+        # --- Sanity Puzzle ---
+        sanity_puzzle = self.state.puzzles.get("sanity_limit")
+        if isinstance(sanity_puzzle, SanityPuzzle) and sanity_puzzle.validate({}):
+                return "You have succumbed to insanity..."
+        #Selbstkonversation
 
 
 if __name__ == "__main__":

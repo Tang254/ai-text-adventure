@@ -231,7 +231,7 @@ class SanityPuzzle(Puzzle):
         type: str,
         # Reference to the Player instance
         player: Player,
-        min_sanity: int = 0
+        min_sanity: int = 30
     ):
         super().__init__(id, description, type)
         self.player = player

@@ -6,11 +6,15 @@ class GameState:
     """
     from backend.model.player import Player
     from backend.model.map import GameMap
+    from backend.model.puzzle import Puzzle, load_puzzles
+    from typing import Dict
 
     def __init__(self, player: Player, game_map: GameMap, current_floor: int = 0):
         self.player = player
         self.map = game_map
         self.current_floor = current_floor
+        #[puzzleId, SubPuzzle], initially empty; enables access to puzzles by ID
+        self.puzzles: Dict[str, Puzzle] = {}
 
     @classmethod
     def new(cls) -> 'GameState':
@@ -32,7 +36,29 @@ class GameState:
         print("Loading player...")
         player = Player.init_at_position(starting_position)
         print(player.position)
-        return cls(player, game_map, 1)
+
+        # game_state object with player, map and current floor
+        game_state = cls(player, game_map, 1)
+
+        game_state.puzzles = load_puzzles(
+            filename='puzzles.json',
+            # Dict[str, NPC] that maps npcIDs to the actual NPC instances (objects of class NPC) in the game
+            # Acts as a lookup table for load_puzzles() to resolve references between puzzles and NPCs
+            # Example: If a puzzle in puzzles.json specifies "npc": "doctor", the game can quickly find the NPC object for "doctor"
+            npc_registry={npc.id: npc for npc in game_map.npcs}
+        )
+
+        sanity_puzzle = game_state.puzzles.get("sanity_limit")
+        # Check if the sanity puzzle exists and assign the player to it
+        if isinstance(sanity_puzzle, SanityPuzzle):
+            sanity_puzzle.player = player
+        
+        return game_state
+
+    
+        
+    
+    
 
     def load_from(self, data_dir: str) -> bool:
         """
