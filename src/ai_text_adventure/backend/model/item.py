@@ -41,7 +41,8 @@ class Item:
         # (x, y) coordinates in the room
         position: tuple = None,
         # Whether the item is currently activated (e.g., a power box)
-        activated: bool = None
+        activated: bool = None,
+        args:dict = None
     ):
         self.id = id
         self.name = name
@@ -49,8 +50,10 @@ class Item:
         self.movable = movable
         self.position = position
         self.activated = activated
+        self.args = args
         # The NPC or room currently holding the item
         self.holder = None
+
 
     # Converts the item into a dictionary, useful for saving or transmitting
     def to_dict(self) -> dict:
@@ -63,7 +66,8 @@ class Item:
             "description": self.description,
             "movable": self.movable,
             "position": self.position,
-            "activated": self.activated
+            "activated": self.activated,
+            "args": self.args
         }
 
     # Creates an Item from a dictionary (e.g., when loading from a file)
@@ -78,7 +82,8 @@ class Item:
             description=d["description"],
             movable=d.get("movable", True),
             position=tuple(d["position"]) if "position" in d else None,
-            activated=d.get("activated", None)
+            activated=d.get("activated", None),
+            args=d.get("args", None)
         )
 
     from backend.model.unlockable import Unlockable
@@ -88,6 +93,23 @@ class Item:
         Return True if this item is the correct key for that Unlockable.
         """
         return getattr(unlockable, 'key_id', None) == self.id
+
+    def use_lever(self, state):
+        ## Only for lever
+        if not "lever" in str(self.id):
+            return "This is not a lever!"
+
+        target_id = self.args.get("target_item_id")
+        if target_id:
+            box = state.items.get(target_id)
+            if box and not getattr(box, "activated", False):
+                box.activated = True
+                return "You pull the lever. You hear a distant click as the power box hums to life."
+            elif box and getattr(box, "activated", False):
+                return "The power box is already activated."
+
+def get_item(id: str) -> Item:
+    return items.get(id, None)
 
 
 # Load the item definitions from "items.json"

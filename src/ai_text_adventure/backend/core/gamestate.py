@@ -1,4 +1,4 @@
-
+from backend.model.item import load_items
 
 class GameState:
     """

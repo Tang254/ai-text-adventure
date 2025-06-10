@@ -1,12 +1,13 @@
 from typing import Optional, Dict, List
 from ai_text_adventure.backend.model.npc import NPC
 from ai_text_adventure.backend.model.player import Player
-from ai_text_adventure.backend.model.item import Item
+from ai_text_adventure.backend.model.item import Item, get_item
 from ai_text_adventure.backend.model.unlockable import Unlockable
 from pathlib import Path
 import time
 import json
-
+import re
+import difflib
 
 class Puzzle:
     """
@@ -56,58 +57,22 @@ class PowerPuzzle(Puzzle):
             'obstacle': items['obstacle'],
             'power_box': items['power_box']
         }
+
+        Changed this ^^ just requires lever flick
     """
 
     def __init__(
         self,
-        id: str,
-        description: str,
-        type: str,
-        # Conditions that must be met (e.g., whether the power box is activated).
-        required_objects: dict, 
-        forbidden_positions = None
+        spec: dict
     ):
-        super().__init__(id, description, type)
-        self.required_objects = required_objects
-        self.forbidden_positions = forbidden_positions if forbidden_positions is not None else []
-        self.current_step = 0
+        super().__init__(spec["id"], spec["description"], spec["type"])
+        self.solve_patterns = spec["solve_patterns"]
+        self.target_item_id = spec["target_item_id"]
 
 
-    def validate(self, attempt: dict) -> bool:
-        """
-        Checks if all required conditions are met in the player's attempt.
-        The attempt dict should contain:
-            'obstacle_position': not in (x, y),
-            'power_box_activated': True/False,
-        """
-
-        obstacle = attempt.get("obstacle")
-        power_box = attempt.get("power_box")
-
-        # Check if obstacle is not in a forbidden position
-        if self.current_step == 0:
-            # If the obstacle is no longer in a forbidden position, proceed to the next step.
-            if obstacle.position not in self.forbidden_positions:
-                # Advance to the next step
-                self.current_step = 1 
-            else:
-                # Obstacle still in a forbidden position (in front of the power box)
-                return False
-    
-        # Check if power box is activated
-        if self.current_step == 1:
-            # Compares whether the status of the power box in the attempt matches the required status.
-            # If yes, the puzzle is marked as solved and True is returned.
-            if power_box.activated == self.required_objects.get("power_box_activated"):
-                self.is_solved = True
-                # Puzzle solved
-                return True
-            else:
-                # Power box not activated
-                return False
-
-        return self.is_solved
-
+    def validate(self, state) -> bool:
+        power_box = get_item(self.target_item_id)
+        return getattr(power_box, "activated", False)
 
 class ItemExchangePuzzle(Puzzle):
     """ 

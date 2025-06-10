@@ -9,7 +9,8 @@ from backend.model.unlockable import ElevatorLink
 from backend.model.room import Cell, ItemNotFound, ItemNotMovable
 from backend.model.room import Corridor
 from backend.model.unlockable import ElevatorLink, Door
-from backend.utils.random_utils import get_direction_vector, get_direction, visualize_player_bars, visualize_npc_bars
+from backend.utils.random_utils import get_direction_vector, get_direction, visualize_player_bars, visualize_npc_bars, matches_solve_pattern
+from backend.model.item import get_item
 
 from typing import List, Dict, Any, Tuple, Union, Optional
 import numpy as np
@@ -150,10 +151,12 @@ class GameEngine:
           - npcs (by id)
           - exits: list of { id, locked, description, type }
         """
+        print("0")
         # 1) Find the cell object where the player is
         player_pos = self.state.player.position
+        print(player_pos)
         cell = self.state.map.get_cell_at_position(player_pos)
-
+        print("1")
         # 2) Core info
         fov = {
             "cell_id": cell.id,
@@ -163,7 +166,7 @@ class GameEngine:
             "exits": [],
             "continuations": []
         }
-
+        print("2")
         # 3) Door on this cell?
         door = getattr(cell, "door", None)
         if door:
@@ -176,7 +179,7 @@ class GameEngine:
                 "type": "door",
                 "position": self.vector_to_direction(get_direction_vector(player_pos[0], connected_cell_pos[0]))
             })
-
+        print("3")
         # 4) Elevator on this cell?
         if isinstance(cell, ElevatorLink):
             fov["exits"].append({
@@ -185,8 +188,10 @@ class GameEngine:
                 "description": cell.description,
                 "type": "elevator"
             })
+            print("4")
         # 5) If we're on a corridor, also expose its leads_to exits
         if isinstance(cell, Corridor):
+            print("5")
             for target_id in cell.leads_to:
                 target = self.state.map.get_by_id(target_id)
 
@@ -202,7 +207,7 @@ class GameEngine:
                 # Calculate the direction vector from player to target
                 target_direction = self.vector_to_direction(
                     get_direction_vector(player_pos[0], target_pos[0]))
-
+                print("6")
                 if isinstance(target, Corridor):
                     fov["continuations"].append({
                         "id": target.id,
@@ -243,8 +248,12 @@ class GameEngine:
             # if elev.check_if_unlockable(self.state):
             elev.unlock(self.state)
             # update position
-            coords, floor = elev.to_position
-            self.state.player.position = (coords, floor)
+            coords, floor = elev.to_pos
+            coordinates = []
+            for coord in coords:
+                coordinates.append(coord-1)
+            self.state.player.position = (coordinates, floor)
+            print(f"You step into the elevator and arrive at floor {floor}.")
             return f"You step into the elevator and arrive at floor {floor}."
             # else:
             # return "The elevator is locked."
@@ -438,6 +447,8 @@ class GameEngine:
         profiles = {"Player": None, "NPC": None}
         try:
             if self.in_dialogue["npc_id"]:
+                pre_game_step_resp = self.pre_game_step(input_str)
+
                 resp = self.dialogue.ask(self.in_dialogue["npc_id"], input_str)
                 self.fn_handler.handle(resp)
                 profiles["Player"] = self.get_updated_player_viz()
@@ -449,23 +460,32 @@ class GameEngine:
                 # npc vizualization
                 profiles["NPC"] = self.get_npc_viz()
 
-                game_step_resp = self.game_step()
+                if pre_game_step_resp:
+                    resp.content = f"{resp.content}\n{pre_game_step_resp}"
+
+                game_step_resp = self.game_step(input_str)
                 if game_step_resp:
                     resp.content = f"{resp.content}\n{game_step_resp}"
 
                 return resp.content, self.in_dialogue["npc_id"], profiles
                 # self.fn_handler.handle(chat_msg)
             else:
-
+                pre_game_step_resp = self.pre_game_step(input_str)
                 response = self.process_navigation_input(input_str)
+                print("ok")
                 profiles["Player"] = self.get_updated_player_viz()
-
+                print("ok")
                 if self.in_dialogue["npc_id"]:
                     profiles["NPC"] = self.get_npc_viz()
 
-                game_step_resp = self.game_step()
+                if pre_game_step_resp:
+                    response = f"{response}\n{pre_game_step_resp}"
+
+                game_step_resp = self.game_step(input_str)
                 if game_step_resp:
                     response = f"{response}\n{game_step_resp}"
+
+
                 return response, self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator", profiles
 
         except Exception as e:
@@ -483,8 +503,47 @@ class GameEngine:
         self.fn_handler.handle(env_resp)
         return env_resp.content
 
+    def pre_game_step(self, user_input):
+        # Runs before every game step
 
-    def game_step(self) -> str:
+        # Find the cell object where the player is
+        player_pos = self.state.player.position
+        cell = self.state.map.get_cell_at_position(player_pos)
+
+        # Core info
+        cell_id = cell.id
+        description = cell.description or self.state.map.map_dict["floors"][player_pos[1] - 1]["description"]
+        cell_items = list([{"id": item.id, "name": item.name} for item in getattr(cell, "_items", [])])
+
+        # Check for lever (Power Puzzle F1)
+        solve_patterns = [
+        "flip lever",
+        "pull lever",
+        "use lever",
+        "flick lever",
+        "activate lever",
+        ".*lever.*"]
+        for item in cell_items:
+            if item["id"] == "lever":
+                # if flick command
+                if matches_solve_pattern(user_input, solve_patterns):
+                    item_obj = get_item(item["id"])
+                    target_power_box_id = item_obj.args["target_item_id"]
+                    power_box = get_item(target_power_box_id)
+                    power_box.args["activated"] = True
+                    return_msg = "You pull the lever. You hear a distant click as the power box hums to life."
+                    ## Directly activate elevator because we make it as simple as possible :')
+
+                    for elevator in self.state.map.elevators:
+                        if str(elevator.from_pos[1]) == "1":
+                            # If floor 1
+                            elevator.unlock(self.state)
+                            return_msg += " Power restored. The elevator is now unlocked."
+                            return return_msg
+
+        return None
+
+    def game_step(self, user_input) -> str:
         # TODO: Implement a check for the Sanity Puzzle (player.sanity < 30...) and also implement the Trust Puzzle Mimic NPC (that acts like he player himself)
         # Also here we can implement poison effect (if player.poisoned: health -= 5...)
         # This method is called after each interaction (i.e. prompt) of the player (at the end), the output is appended to the llm response. So make the return value game output worthy.

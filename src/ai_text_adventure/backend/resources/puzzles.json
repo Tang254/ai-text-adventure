@@ -1,12 +1,17 @@
 [
     {
-        "id": "elevator_sequence",
-        "description": "1. Block bewegen 2. Power aktivieren",
-        "type": "power",
-        "required_objects": {
-            "power_box_activated": true
-        },
-        "forbidden_positions": [[3,5], [2,4]]
+        "id": "power_puzzle",
+        "type": "lever",
+        "description": "A rusty lever somewhere on this floor is connected to the main power box. It looks like pulling it could restore the facility’s power.",
+        "target_item_id": "power_box",
+        "solve_patterns": [
+            "flip lever",
+            "pull lever",
+            "use lever",
+            "flick lever",
+            "activate lever",
+            ".*lever.*"
+        ]
     },
     {
         "id": "girl_puzzle_1",
