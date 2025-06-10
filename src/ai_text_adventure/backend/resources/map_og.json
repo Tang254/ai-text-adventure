@@ -216,7 +216,7 @@
       "id": "e_31_1",
       "from_position": { "coordinates": [3, 1], "floor": 1 },
       "to_position": { "coordinates": [3, 2], "floor": 2 },
-      "locked": false,
+      "locked": true,
       "description": "The elevator's interior is cold and sterile, lit by a single flickering light. You feel like you\u2019re being transportedy into something you won\u2019t understand."
     },
     {
