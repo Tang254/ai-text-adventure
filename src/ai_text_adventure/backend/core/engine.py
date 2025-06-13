@@ -100,10 +100,11 @@ class GameEngine:
         """
         Describe the player's inventory.
         """
-        if not self.state.player.inventory:
+        print("INVENTORY", self.state.player.inventory.items)
+        if not self.state.player.inventory.items:
             return "You have nothing in your inventory."
         items = [
-            f"{item.name}: {item.description}" for item in self.state.player.inventory]
+            f"{item.name}: {item.description}" for item in self.state.player.inventory.items]
         return "You have:\n" + "\n".join(items)
 
     def inspect_item(self, item_id: str) -> str:
