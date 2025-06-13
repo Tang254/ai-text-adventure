@@ -1,8 +1,8 @@
 from typing import Optional, Dict, List
-from ai_text_adventure.backend.model.npc import NPC
-from ai_text_adventure.backend.model.player import Player
-from ai_text_adventure.backend.model.item import Item, get_item
-from ai_text_adventure.backend.model.unlockable import Unlockable
+from backend.model.npc import NPC
+from backend.model.player import Player
+from backend.model.item import Item, get_item
+from backend.model.unlockable import Unlockable
 from pathlib import Path
 import time
 import json
@@ -165,7 +165,8 @@ class TrustPuzzle(Puzzle):
         type: str,
         # Reference to the NPC that the player has to gain trust with
         npc: NPC, 
-        trust_rewards: dict,
+        reward: dict,
+        required_trust: int = 0,
         # Optional exit unlockable
         unlock_exit: Unlockable = None,  
         # Optional puzzles that will be solved if this puzzle is solved
@@ -175,7 +176,8 @@ class TrustPuzzle(Puzzle):
         # Stores the reference to the relevant NPC
         self.npc = npc
         # Stores the reward the player can receive
-        self.reward = trust_rewards
+        self.reward = reward
+        self.required_trust = required_trust
         # Set to save the given rewards
         self.given_rewards = set()
         # Stores the exit unlockable, if any
@@ -230,11 +232,9 @@ class SanityPuzzle(Puzzle):
         description: str,
         type: str,
         # Reference to the Player instance
-        player: Player,
         min_sanity: int = 30
     ):
         super().__init__(id, description, type)
-        self.player = player
         # Stores the minimum sanity value at which the puzzle triggers
         self.min_sanity = min_sanity
 
@@ -390,6 +390,7 @@ def load_puzzles(filename: str, npc_registry: Dict[str, NPC]) -> Dict[str, Puzzl
     # 1. Create puzzle objects (without previous_puzzle references)
     for p in raw_puzzles:
         p_type = p["type"]
+        puzzle = None
 
         if p_type == "power":
             puzzle = PowerPuzzle(
@@ -405,7 +406,7 @@ def load_puzzles(filename: str, npc_registry: Dict[str, NPC]) -> Dict[str, Puzzl
                 id=p["id"],
                 description=p["description"],
                 type=p["type"],
-                requirements=p("requirements", []),
+                requirements=p.get("requirements", []),
                 npc=npc_registry[p["npc"]],
                 reward=p.get("reward"),
                 previous_puzzle=None  # Wird später gesetzt
@@ -417,9 +418,9 @@ def load_puzzles(filename: str, npc_registry: Dict[str, NPC]) -> Dict[str, Puzzl
                 description=p["description"],
                 type=p["type"],
                 npc=npc_registry[p["npc"]],
-                trust_rewards=p.get("reward"),
-                required_trust=p.get("required_trust"),
-                unlock_target=None,
+                reward=p.get("reward"),
+                required_trust=p.get("required_trust, 0"), # default 0
+                unlock_exit=None,
                 solves_puzzles=[]
             )
 
@@ -461,10 +462,15 @@ def load_puzzles(filename: str, npc_registry: Dict[str, NPC]) -> Dict[str, Puzzl
 
     for p in raw_puzzles:
         if p["type"] == "item_exchange" and "previous_puzzle" in p:
-            # get the current puzzle object and the previous puzzle object
+            previous_id = p["previous_puzzle"]
+            # skip if previous_puzzle is empty or none
+            if not previous_id:
+              continue
+            # check if reference id exists
+            if previous_id not in puzzles:
+                raise KeyError(f"Puzzle {p['id']} verweist auf unbekanntes previous_puzzle: {previous_id}")
             current = puzzles[p["id"]]
-            previous = puzzles[p["previous_puzzle"]]
-            # Set the previous_puzzle reference in the current puzzle
+            previous = puzzles[previous_id]
             if isinstance(current, ItemExchangePuzzle):
                 current.previous_puzzle = previous
 

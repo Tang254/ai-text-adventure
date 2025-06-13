@@ -6,7 +6,7 @@ class GameState:
     """
     from backend.model.player import Player
     from backend.model.map import GameMap
-    from backend.model.puzzle import Puzzle, load_puzzles
+    from backend.model.puzzle import Puzzle
     from typing import Dict
 
     def __init__(self, player: Player, game_map: GameMap, current_floor: int = 0):
@@ -23,6 +23,7 @@ class GameState:
         """
         from backend.model.map import GameMap
         from backend.model.player import Player
+        from backend.model.puzzle import load_puzzles, SanityPuzzle
 
         print("Creating new game state...")
         print("Loading map...")
