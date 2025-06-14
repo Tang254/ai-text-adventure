@@ -1,6 +1,6 @@
 from backend.model.item import load_items
-from backend.model.puzzle import Puzzle
 from typing import Dict
+from backend.model.puzzle import Puzzle
 
 class GameState:
     """
@@ -15,7 +15,7 @@ class GameState:
         self.map = game_map
         self.current_floor = current_floor
         #[puzzleId, SubPuzzle], initially empty; enables access to puzzles by ID
-        self.puzzles = Dict[str, Puzzle] = {}
+        self.puzzles: Dict[str, Puzzle] = {}
 
     @classmethod
     def new(cls) -> 'GameState':
