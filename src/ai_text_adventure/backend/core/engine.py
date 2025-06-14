@@ -15,6 +15,7 @@ from backend.model.npc import MimicNPC
 from backend.ai.generate_npc import generate_mimic_response
 from backend.ai.context import Context
 from backend.model.puzzle import SanityPuzzle
+import traceback
 
 from typing import List, Dict, Any, Tuple, Union, Optional
 import numpy as np
@@ -497,6 +498,7 @@ class GameEngine:
         except Exception as e:
             error_message = f"CRITICAL. Exception in backend detected: {e}"
             print(error_message)
+            traceback.print_exc()
             curr_agent = self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator"
             profiles["Player"] = self.get_updated_player_viz()
             if curr_agent != "Narrator":
@@ -549,6 +551,7 @@ class GameEngine:
 
         return None
 
+
     def game_step(self, user_input) -> str:
         # TODO: Implement a check for the Sanity Puzzle (player.sanity < 30...) and also implement the Sanity Puzzle Mimic NPC (that acts like the player himself)
         # Also here we can implement poison effect (if player.poisoned: health -= 5...)
@@ -556,14 +559,17 @@ class GameEngine:
         
         player = self.state.player
 
-        # Check if the player is poisoned
-        if player.poisoned:
-            player.health -= 5
-            if player.health <= 0:
-                return "Your health has dropped to zero due to poison. You have died."
-        
         # add player input to chat history
         self.context.add_message(ChatMessage(role="user", content=user_input))
+
+        # process status effects and update player health/sanity
+        player.update_bars()
+
+        # check death/ insanity states
+        if player.is_dead():
+            return ("Your health has dropped to 0. You have died.\n")
+        if player.is_insane():
+            return ("Your sanity has dropped to 0.\n")
         
         # --- Sanity Puzzle ---
         sanity_puzzle = self.state.puzzles.get("sanity_limit")

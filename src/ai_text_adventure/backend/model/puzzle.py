@@ -243,7 +243,7 @@ class SanityPuzzle(Puzzle):
         Check whether the player's sanity is below the minimum threshold.
         """
         # Checks if the player's sanity is less than or equal to the minimum value
-        self.is_solved = self.player.sanity_bar <= self.min_sanity
+        self.is_solved = self.player.sanity_bar.current <= self.min_sanity
         # Returns True if self-conversation should be triggered
         return self.is_solved
         
