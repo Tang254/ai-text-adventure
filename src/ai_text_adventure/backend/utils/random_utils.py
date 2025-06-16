@@ -1,3 +1,4 @@
+import difflib
 import json
 import os
 from typing import List
@@ -10,6 +11,7 @@ from pathlib import Path
 import numpy as np
 from typing import Dict, Tuple
 
+import re
 
 # Dynamically set the project's root directory
 ROOT_DIR = Path(__file__).parent.parent.parent.parent  # /group-2
@@ -211,3 +213,19 @@ def visualize_npc_bars(npc):
     )
 
     return f"{trust_bar_str}\n{anger_bar_str}".replace('\n', '<br>')
+
+def matches_solve_pattern(cmd: str, patterns: list[str]) -> bool:
+
+    c = cmd.lower()
+    print(c)
+    print(patterns)
+    for pat in patterns:
+        if pat.lower() in cmd:
+            return True
+
+        if pat.startswith(".*") or pat.endswith(".*"):
+            if re.match(pat, c):
+                return True
+    return bool(difflib.get_close_matches(c, patterns, n=1, cutoff=0.8))
+
+

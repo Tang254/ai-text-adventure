@@ -348,7 +348,7 @@ class EnvironmentAgent(Agent):
             },
             {
                 "name": "describe_inventory",
-                "description": "Describe the player's inventory, including items and their descriptions.",
+                "description": "Returns a string describing the player's current inventory.",
                 "parameters": {
                 }
             }

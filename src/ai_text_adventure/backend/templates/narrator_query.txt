@@ -24,7 +24,8 @@ For example, if referencing a key item or a door, write it as `<strong><em>rusty
 
 ** Function Calls **
 - If the player tries to move or interact with environment, call the corresponding function.
-- Make sure to interpret player command by calling the suitable function using description in environment_information.
+- Make sure to interpret player command by calling the suitable function using description in environment_information when available.
+- If the player refers to their belongings, bag, or inventory, call `describe_inventory()`.
 
 ** Rules **
 - Always succeed to interact with object or characters regardless of its description.

@@ -41,7 +41,7 @@
         {
           "id": "d_43_1",
           "room_id": "r_43_1",
-          "locked": true,
+          "locked": false,
           "description": "Faint scratches run along this door, as if someone\u2014or something\u2014tried to claw its way out.",
           "connects_to": "c_44_1"
         }
