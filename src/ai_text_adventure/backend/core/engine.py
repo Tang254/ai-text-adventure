@@ -108,10 +108,11 @@ class GameEngine:
         """
         Describe the player's inventory.
         """
-        if not self.state.player.inventory:
+        print("INVENTORY: ", self.state.player.inventory.items)
+        if not self.state.player.inventory.items:
             return "You have nothing in your inventory."
         items = [
-            f"{item.name}: {item.description}" for item in self.state.player.inventory]
+            f"{item.name}: {item.description}" for item in self.state.player.inventory.items]
         return "You have:\n" + "\n".join(items)
 
     def inspect_item(self, item_id: str) -> str:
@@ -492,7 +493,6 @@ class GameEngine:
                 if game_step_resp:
                     response = f"{response}\n{game_step_resp}"
 
-
                 return response, self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator", profiles
 
         except Exception as e:
@@ -520,17 +520,19 @@ class GameEngine:
 
         # Core info
         cell_id = cell.id
-        description = cell.description or self.state.map.map_dict["floors"][player_pos[1] - 1]["description"]
-        cell_items = list([{"id": item.id, "name": item.name} for item in getattr(cell, "_items", [])])
+        description = cell.description or self.state.map.map_dict[
+            "floors"][player_pos[1] - 1]["description"]
+        cell_items = list([{"id": item.id, "name": item.name}
+                          for item in getattr(cell, "_items", [])])
 
         # Check for lever (Power Puzzle F1)
         solve_patterns = [
-        "flip lever",
-        "pull lever",
-        "use lever",
-        "flick lever",
-        "activate lever",
-        ".*lever.*"]
+            "flip lever",
+            "pull lever",
+            "use lever",
+            "flick lever",
+            "activate lever",
+            ".*lever.*"]
         for item in cell_items:
             if item["id"] == "lever":
                 # if flick command
@@ -540,7 +542,7 @@ class GameEngine:
                     power_box = get_item(target_power_box_id)
                     power_box.args["activated"] = True
                     return_msg = "You pull the lever. You hear a distant click as the power box hums to life."
-                    ## Directly activate elevator because we make it as simple as possible :')
+                    # Directly activate elevator because we make it as simple as possible :')
 
                     for elevator in self.state.map.elevators:
                         if str(elevator.from_pos[1]) == "1":
@@ -551,12 +553,11 @@ class GameEngine:
 
         return None
 
-
     def game_step(self, user_input) -> str:
         # TODO: Implement a check for the Sanity Puzzle (player.sanity < 30...) and also implement the Sanity Puzzle Mimic NPC (that acts like the player himself)
         # Also here we can implement poison effect (if player.poisoned: health -= 5...)
         # This method is called after each interaction (i.e. prompt) of the player (at the end), the output is appended to the llm response. So make the return value game output worthy.
-        
+
         player = self.state.player
 
         # add player input to chat history
@@ -570,12 +571,12 @@ class GameEngine:
             return ("Your health has dropped to 0. You have died.\n")
         if player.is_insane():
             return ("Your sanity has dropped to 0.\n")
-        
+
         # --- Sanity Puzzle ---
         sanity_puzzle = self.state.puzzles.get("sanity_limit")
         if isinstance(sanity_puzzle, SanityPuzzle) and sanity_puzzle.validate({}):
             mimic = MimicNPC(
-                context = self.context,
+                context=self.context,
                 id="mimic_npc",
                 description="A strange, unsettling presence that seems to mimic your every move and word.",
                 character_traits=[],
@@ -583,12 +584,14 @@ class GameEngine:
                 is_key_npc=True
             )
             # call generate_response with user_input as argument; the method uses the context from the chat history for the LLM to generate text
-            mimic_response = mimic.generate_response(self.context.short_term_history, user_input)
+            mimic_response = mimic.generate_response(
+                self.context.short_term_history, user_input)
             # response of MimicNPC saved to context
-            self.context.add_message(ChatMessage(role="npc", content=mimic_response))
+            self.context.add_message(ChatMessage(
+                role="npc", content=mimic_response))
             return ("You have succumbed to insanity.\n"
                     f"{mimic_response}"
-            )
+                    )
 
 
 if __name__ == "__main__":
