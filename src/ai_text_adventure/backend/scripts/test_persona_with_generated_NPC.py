@@ -9,6 +9,7 @@ from backend.ai.persona import Persona
 from backend.utils.random_utils import load_json
 from backend.ai.chat_client import ChatClient, ChatMessage
 from backend.model.item import load_items
+from backend.ai.trust_evaluator import TrustEvaluator
 
 def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, output_file=None):
     """
@@ -198,14 +199,6 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
     else:
         log("No items in inventory")
     
-    # Write to file if output_file is specified
-    # if output_file:
-    #     os.makedirs(os.path.dirname(output_file), exist_ok=True)
-    #     with open(output_file, 'w', encoding='utf-8') as f:
-    #         for message in output_messages:
-    #             f.write(f"{message}\n")
-    #     print(f"Output written to {output_file}")
-    
     # Start interactive conversation if running in interactive mode
     if selected_choice is not None:
         # Display opening dialogue based on choice
@@ -221,9 +214,11 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
         print("\n=== Begin Conversation ===")
         print(f"\n{npc.id}: {opening_dialogues.get(selected_choice, 'Hello there.')}")
         print(f"\nYou are now talking to {npc.id}. Type 'exit' to end the conversation.")
+        print("Type 'stats' to see current trust/anger levels.")
         
         # Initialize chat client for NPC responses
         client = ChatClient()
+        trust_evaluator = TrustEvaluator()
         
         while True:
             # Get user input
@@ -233,6 +228,12 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
             if user_input.lower() == 'exit':
                 print("\nEnding conversation.")
                 break
+                
+            # Check if user wants to see stats
+            if user_input.lower() == 'stats':
+                print(f"\nCurrent Trust: {npc.trust.current}/{npc.trust.max}")
+                print(f"Current Anger: {npc.anger.current}/{npc.anger.max}")
+                continue
             
             # Get NPC alignment (trust and anger levels)
             npc_alignment = "\n".join([
@@ -256,6 +257,30 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
             
             # Display the NPC's response
             print(f"\n{npc.id}: {response.content}")
+            
+            # Evaluate the conversation for trust/anger changes
+            npc_info = {
+                'id': npc.id,
+                'description': npc.description,
+                'background': npc.background,
+                'traits': [trait.name.lower() for trait in npc.character_traits],
+                'trust_level': npc.trust.current,
+                'anger_level': npc.anger.current
+            }
+            
+            trust_change, anger_change = trust_evaluator.evaluate_conversation(
+                npc_info=npc_info,
+                player_input=user_input,
+                npc_response=response.content
+            )
+            
+            # Apply changes
+            if trust_change != 0:
+                npc.update_trust(trust_change)
+                print(f"\n[Trust changed by {trust_change:+d}]")
+            if anger_change != 0:
+                npc.update_anger(anger_change)
+                print(f"[Anger changed by {anger_change:+d}]")
     
     return npc, persona
 
