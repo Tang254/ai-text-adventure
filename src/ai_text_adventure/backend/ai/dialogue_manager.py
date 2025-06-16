@@ -22,8 +22,8 @@ class DialogueManager:
 
     def find_agent(self, npc_id: str) -> NPCAgent:
         """Lookup agent by its persona.npc_id."""
-        for agent in self.agents:
-            if agent.persona.npc_id == npc_id:
+        for agent_id, agent in self.agents.items():
+            if agent_id == npc_id:
                 return agent
         raise KeyError(f"No agent found with id={npc_id}")
 

@@ -28,8 +28,7 @@ class Agent:
         return npc_alignment
 
     def get_player_status(self) -> str:
-        player_status = "\n".join([f"{label}: {value.current}/{value.max}" for label, value in zip(
-            ["Health", "Sanity"], [self.persona.player.health_bar, self.persona.player.sanity_bar])])
+        player_status = str(self.persona.player)
         return player_status
 
     def get_fov(self) -> str:
@@ -72,6 +71,7 @@ class Agent:
 
         # 4) If model requested a function call, dispatch it
         if reply_msg.function_call:
+            print("Function call detected:", reply_msg.function_call.name)
             function_response = self.fn_handler.handle(reply_msg)
             # (re-query the model for a follow-up admission ? )
             # yes
@@ -166,6 +166,88 @@ class NPCAgent(Agent):
                     },
                     "required": ["npc_id"]
                 }
+            },
+            {
+                "name": "heal_player",
+                "description": "Heal the player using the current NPC, call this whenever the Player asks for healing or the NPC offers healing",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "npc_id": {
+                            "type": "string",
+                            "description": "The ID of the NPC that the player is talking to"
+                        }
+                    },
+                    "required": ["npc_id"]
+                }
+            },
+            {
+                "name": "poison_player",
+                "description": "Poison the player using the current NPC, call this if the NPC is hostile or the player asks for it",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "npc_id": {
+                            "type": "string",
+                            "description": "The ID of the NPC that the player is talking to"
+                        }
+                    },
+                    "required": ["npc_id"]
+                }
+            },
+            {
+                "name": "give_item",
+                "description": "Give an item to the player from the NPC, call this whenever the Player asks for the item or the NPC offers it",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "npc_id": {
+                            "type": "string",
+                            "description": "The ID of the NPC that the player is talking to"
+                        },
+                        "item_id": {
+                            "type": "string",
+                            "description": "The ID of the item to give to the player"
+                        }
+                    },
+                    "required": ["npc_id", "item_id"]
+                }
+            },
+            {
+                "name": "increase_trust",
+                "description": "Increase the level of trust of the NPC, call this whenever the Player aligns with the NPC or does something good for them",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "npc_id": {
+                            "type": "string",
+                            "description": "The ID of the NPC that the player is talking to"
+                        },
+                        "amount": {
+                            "type": "integer",
+                            "description": "The amount of trust to increase between 10 and 15"
+                        }
+                    },
+                    "required": ["npc_id", "amount"]
+                }
+            },
+            {
+                "name": "decrease_trust",
+                "description": "Decrease the level of trust of the NPC, call this whenever the Player does something bad for the NPC or the NPC is hostile or the player disaligns with them",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "npc_id": {
+                            "type": "string",
+                            "description": "The ID of the NPC that the player is talking to"
+                        },
+                        "amount": {
+                            "type": "integer",
+                            "description": "The amount of trust to increase between 10 and 15"
+                        }
+                    },
+                    "required": ["npc_id", "amount"]
+                }
             }
         ]
 
@@ -238,7 +320,7 @@ class EnvironmentAgent(Agent):
             },
             {
                 "name": "inspect_item",
-                "description": "Get details about an item in the room or inventory",
+                "description": "Get details about an item in the room/corridor.",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -252,7 +334,7 @@ class EnvironmentAgent(Agent):
             },
             {
                 "name": "pick_up_item",
-                "description": "Pick up an item from the room into the player's inventory",
+                "description": "Pick up an item from the room/corridor into the player's inventory",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -262,6 +344,12 @@ class EnvironmentAgent(Agent):
                         }
                     },
                     "required": ["item_id"]
+                }
+            },
+            {
+                "name": "describe_inventory",
+                "description": "Returns a string describing the player's current inventory.",
+                "parameters": {
                 }
             }
         ]

@@ -45,7 +45,6 @@ class ElevatorLink(Unlockable):
         self.to_pos = to_position
 
     def get_desstination(self, player_position: Tuple[Union[Tuple[int], int]]) -> Tuple[Union[Tuple[Union[Tuple[int], int]], str]]:
-
         assert player_position == self.from_pos or player_position == self.to_pos, "Elevator not reachable."
         return self.to_pos, "UP" if player_position == self.from_pos else self.to_pos, "DOWN"
 
@@ -53,4 +52,4 @@ class ElevatorLink(Unlockable):
         if self.locked:
             self.locked = False
         elif not self.locked:
-            print("This door is already unlocked.")
+            print("This elevator is already unlocked.")

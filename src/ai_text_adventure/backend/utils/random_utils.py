@@ -1,3 +1,4 @@
+import difflib
 import json
 import os
 from typing import List
@@ -10,6 +11,7 @@ from pathlib import Path
 import numpy as np
 from typing import Dict, Tuple
 
+import re
 
 # Dynamically set the project's root directory
 ROOT_DIR = Path(__file__).parent.parent.parent.parent  # /group-2
@@ -147,3 +149,83 @@ def visualize_map(floor_grid: List[List[object]], floor: int) -> str:
             output.append("|" + "|".join(line) + "|")
         output.append(border)  # Add in-between row separator
     return "\n".join(output)  # Join all lines into a single string
+
+
+def visualize_player_bars(player):
+    """
+    Visualize the player's health and sanity bars, showing lost health/sanity as a different character.
+    Also display player statuses as emojis.
+    """
+    health_bar = player.health_bar
+    sanity_bar = player.sanity_bar
+
+    total_blocks = 10
+    health_blocks = health_bar.current // (health_bar.max // total_blocks)
+    lost_health_blocks = total_blocks - health_blocks
+    health_bar_str = (
+        f"Health: {'█' * health_blocks}{'░' * lost_health_blocks} ({health_bar.current}/{health_bar.max})"
+    )
+
+    sanity_blocks = sanity_bar.current // (sanity_bar.max // total_blocks)
+    lost_sanity_blocks = total_blocks - sanity_blocks
+    sanity_bar_str = (
+        f"Sanity: {'█' * sanity_blocks}{'░' * lost_sanity_blocks} ({sanity_bar.current}/{sanity_bar.max})"
+    )
+
+    # Status emoji mapping
+    status_emojis = {
+        "HEALTHY": "💪",
+        "POISONED": "☠️",
+        "LOSING_SANITY": "😵‍💫",
+        "INSANE": "🤪",
+        "DEAD": "💀"
+    }
+    # Collect active statuses (except HEALTHY if others are present)
+    active_statuses = [key for key in player.status if player.status[key]]
+    if not active_statuses:
+        active_statuses = ["HEALTHY"]
+    elif "HEALTHY" in active_statuses and len(active_statuses) > 1:
+        active_statuses.remove("HEALTHY")
+
+    status_str = " ".join(status_emojis.get(s, s) for s in active_statuses)
+
+    return f"{status_str}\n{health_bar_str}\n{sanity_bar_str}".replace('\n', '<br>')
+
+
+def visualize_npc_bars(npc):
+    """
+    Visualize the npc's trust and anger bars.
+    """
+    trust_bar = npc.trust
+    anger_bar = npc.anger
+
+    total_blocks = 10
+    trust_blocks = trust_bar.current // (trust_bar.max // total_blocks)
+    lost_trust_blocks = total_blocks - trust_blocks
+    trust_bar_str = (
+        f"trust: {'█' * trust_blocks}{'░' * lost_trust_blocks} ({trust_bar.current}/{trust_bar.max})"
+    )
+
+    anger_blocks = anger_bar.current // (anger_bar.max // total_blocks)
+    lost_anger_blocks = total_blocks - anger_blocks
+    anger_bar_str = (
+        f"anger: {'█' * anger_blocks}{'░' * lost_anger_blocks} ({anger_bar.current}/{anger_bar.max})"
+    )
+
+    return f"{trust_bar_str}\n{anger_bar_str}".replace('\n', '<br>')
+
+def matches_solve_pattern(cmd: str, patterns: list[str]) -> bool:
+
+    c = cmd.lower()
+    print(c)
+    print(patterns)
+    for pat in patterns:
+        if pat.lower() in cmd:
+            return True
+
+        if pat.startswith(".*") or pat.endswith(".*"):
+            if re.match(pat, c):
+                return True
+    return bool(difflib.get_close_matches(c, patterns, n=1, cutoff=0.8))
+
+

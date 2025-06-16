@@ -1,6 +1,14 @@
 from typing import Tuple, List, TYPE_CHECKING, Union
 
 
+class ItemNotFound(Exception):
+    pass
+
+
+class ItemNotMovable(Exception):
+    pass
+
+
 class Cell:
 
     def __init__(
@@ -29,28 +37,51 @@ class Cell:
         """
         return player_position == self.position
 
-    # from backend.model.item import Item
+    from backend.model.item import Item
 
-    # def add_items(self, items: List[Item]) -> None:
-    #     """
-    #     Add items to the corridor.
-    #     """
-    #     self._items.extend(items)
+    def add_items(self, items: List[Item]) -> None:
+        """
+        Add items to the corridor.
+        """
+        if items != []:
+            self._items.extend(items)
 
-    # def get_item_by_id(self, item_id: str) -> Union[Item, None]:
-    #     """
-    #     Get an item by its ID.
+    def remove_items(self, items: List[Item]) -> None:
+        """
+        Remove items from the corridor.
+        """
+        for item in items:
+            if item in self._items:
+                self._items.remove(item)
 
-    #     Args:
-    #         item_id (str): The ID of the object to search for.
+    def take_item(self, item_id: str) -> None:
+        """
+        Add items to the corridor.
+        """
+        item = self.get_item_by_id(item_id)
+        if item and item.movable:
+            self.remove_items([item])
+            return item
+        elif item.movable is False:
+            raise ItemNotMovable(f"Item {item.name} is not movable.")
+        else:
+            raise ItemNotFound(
+                f"Item not found.")
 
-    #     Returns:
-    #         Union['Item', None]: The item if found, otherwise None.
-    #     """
-    #     for item in self._items:
-    #         if item.id == item_id:
-    #             return item
-    #     return None
+    def get_item_by_id(self, item_id: str) -> Union[Item, None]:
+        """
+        Get an item by its ID.
+
+        Args:
+            item_id (str): The ID of the object to search for.
+
+        Returns:
+            Union['Item', None]: The item if found, otherwise None.
+        """
+        for item in self._items:
+            if item.id == item_id:
+                return item
+        return None
 
     from backend.model.npc import NPC
 

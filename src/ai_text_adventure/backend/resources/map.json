@@ -41,7 +41,7 @@
         {
           "id": "d5_1",
           "room_id": "r_43_1",
-          "locked": false,
+          "locked": true,
           "description": "A heavy wooden door with iron reinforcements, it creaks loudly when opened",
           "connects_to": "c_44_1"
         }
@@ -72,7 +72,17 @@
         {
           "id": "c_22_1",
           "description": "this is corridor c4",
-          "leads_to": ["c_11_1","d2_1", "d1_1", "c_12_1", "c_13_1", "c_31_1", "c_32_1", "c_33_1", "d4_1"]
+          "leads_to": [
+            "c_11_1",
+            "d2_1",
+            "d1_1",
+            "c_12_1",
+            "c_13_1",
+            "c_31_1",
+            "c_32_1",
+            "c_33_1",
+            "d4_1"
+          ]
         },
         {
           "id": "c_32_1",
@@ -92,7 +102,15 @@
         {
           "id": "c_33_1",
           "description": "this is corridor c8",
-          "leads_to": ["c_22_1", "c_32_1", "c_34_1", "c_44_1", "d4_1", "d5_1", "d3_1"]
+          "leads_to": [
+            "c_22_1",
+            "c_32_1",
+            "c_34_1",
+            "c_44_1",
+            "d4_1",
+            "d5_1",
+            "d3_1"
+          ]
         },
         {
           "id": "c_34_1",
@@ -155,7 +173,7 @@
         {
           "id": "c_12_2",
           "description": "this is corridor c1",
-          "leads_to": ["c_13_2", "c_32_2","d1_2", "d2_2", "e_21_2"]
+          "leads_to": ["c_13_2", "c_32_2", "d1_2", "d2_2", "e_21_2"]
         },
         {
           "id": "c_13_2",
@@ -165,7 +183,7 @@
         {
           "id": "c_32_2",
           "description": "this is corridor c3",
-          "leads_to": ["c_12_2","e_31_1","d4_2"]
+          "leads_to": ["c_12_2", "e_31_1", "d4_2"]
         }
       ],
       "side_npc_count": 0
@@ -210,7 +228,7 @@
         {
           "id": "c_12_3",
           "description": "this is corridor c1",
-          "leads_to": ["c_13_3", "c_32_3","d1_3","e_11_3"]
+          "leads_to": ["c_13_3", "c_32_3", "d1_3", "e_11_3"]
         },
         {
           "id": "c_13_3",
@@ -220,7 +238,7 @@
         {
           "id": "c_32_3",
           "description": "this is corridor c3",
-          "leads_to": ["c_12_3","c_33_3", "d3_3"]
+          "leads_to": ["c_12_3", "c_33_3", "d3_3"]
         },
         {
           "id": "c_33_3",

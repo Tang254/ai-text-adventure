@@ -1,0 +1,619 @@
+{
+  "floors": [
+    {
+      "level": 1,
+      "grid": [
+        ["c_11_1", "c_12_1", "c_13_1", "e_1_2"],
+        ["r_21_1", "c_22_1", "r_23_1", "r_24_1"],
+        ["c_31_1", "c_32_1", "c_33_1", "c_34_1"],
+        ["c_41_1", "r_42_1", "r_43_1", "c_44_1"]
+      ],
+      "description": "A cold, sterile atmosphere dominates this dimly lit floor. Fluorescent lights flicker overhead, casting uneven shadows on the cracked white tiles. The silence is oppressive, broken only by the low hum of unseen machinery. The walls are scuffed, and something in the air makes your skin prickle, as if unseen eyes linger nearby.",
+      "doors": [
+        {
+          "id": "d_21_1",
+          "room_id": "r_21_1",
+          "locked": false,
+          "description": "A rusted metal door, slightly ajar, its hinges creak as if it hasn't moved in years.",
+          "connects_to": "c_11_1"
+        },
+        {
+          "id": "d_23_1",
+          "room_id": "r_23_1",
+          "locked": false,
+          "description": "Paint chips away from this door\u2019s frame, revealing scorched marks beneath.",
+          "connects_to": "c_22_1"
+        },
+        {
+          "id": "d_24_1",
+          "room_id": "r_24_1",
+          "locked": false,
+          "description": "This door feels unusually cold to the touch, as if it leads somewhere forgotten.",
+          "connects_to": "c_34_1"
+        },
+        {
+          "id": "d_42_1",
+          "room_id": "r_42_1",
+          "locked": false,
+          "description": "A heavy, reinforced door stands here. You hear a faint mechanical click when near.",
+          "connects_to": "c_32_1"
+        },
+        {
+          "id": "d_43_1",
+          "room_id": "r_43_1",
+          "locked": false,
+          "description": "Faint scratches run along this door, as if someone\u2014or something\u2014tried to claw its way out.",
+          "connects_to": "c_44_1"
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r_21_1",
+          "description": "Faint red stains mark the floor tiles here. The air is thick with the scent of antiseptic and something metallic.",
+          "items": []
+        },
+        {
+          "id": "r_23_1",
+          "description": "A single overhead bulb buzzes loudly, casting warped shadows that seem to move on their own.",
+          "items": []
+        },
+        {
+          "id": "r_24_1",
+          "description": "This room is unnaturally quiet. The insulation seems to swallow all sound, leaving only your heartbeat.",
+          "items": []
+        },
+        {
+          "id": "r_42_1",
+          "description": "Medical equipment lies scattered, long since broken. A wheelchair rests in the corner, facing the wall.",
+          "items": []
+        },
+        {
+          "id": "r_43_1",
+          "description": "The walls are lined with padded material, though many panels have been torn open, revealing wires underneath.",
+          "items": ["doll_mimi"]
+        }
+      ],
+      "corridors": [
+        {
+          "id": "c_11_1",
+          "description": "This narrow corridor smells faintly of mold. The further you walk, the heavier the air becomes.",
+          "leads_to": ["d_23_1", "c_12_1", "c_22_1"],
+          "items": []
+        },
+        {
+          "id": "c_12_1",
+          "description": "A long corridor where the lights blink at irregular intervals. It\u2019s disorienting.",
+          "leads_to": ["c_11_1", "c_13_1", "d_23_1", "c_22_1"],
+          "items": []
+        },
+        {
+          "id": "c_13_1",
+          "description": "Broken tiles line the floor, and a soft breeze seems to flow against your skin, despite no visible vents.",
+          "leads_to": ["d_23_1", "c_12_1", "c_22_1"],
+          "items": []
+        },
+        {
+          "id": "c_22_1",
+          "description": "The walls here are streaked with dark residue. Every step echoes too loudly.",
+          "leads_to": [
+            "d_23_1",
+            "c_32_1",
+            "c_13_1",
+            "c_31_1",
+            "d_42_1",
+            "c_33_1",
+            "c_11_1",
+            "c_12_1"
+          ],
+          "items": []
+        },
+        {
+          "id": "c_31_1",
+          "description": "It\u2019s dim here, and you feel the urge to move quickly through this stretch.",
+          "leads_to": ["d_23_1", "c_32_1", "c_22_1", "d_42_1", "c_41_1"],
+          "items": []
+        },
+        {
+          "id": "c_32_1",
+          "description": "A faint hum emanates from the floor, accompanied by the occasional flicker of light.",
+          "leads_to": [
+            "d_23_1",
+            "d_42_1",
+            "c_31_1",
+            "c_22_1",
+            "c_33_1",
+            "c_41_1"
+          ],
+          "items": []
+        },
+        {
+          "id": "c_33_1",
+          "description": "You catch glimpses of your reflection in the polished tiles, but they don\u2019t always match your movements.",
+          "leads_to": [
+            "d_23_1",
+            "c_44_1",
+            "d_24_1",
+            "d_42_1",
+            "c_32_1",
+            "c_22_1",
+            "c_34_1",
+            "d_43_1"
+          ],
+          "items": []
+        },
+        {
+          "id": "c_34_1",
+          "description": "Dust dances in shafts of light, drifting lazily through the stale air.",
+          "leads_to": [
+            "d_23_1",
+            "c_44_1",
+            "d_24_1",
+            "d_42_1",
+            "c_33_1",
+            "d_43_1"
+          ],
+          "items": []
+        },
+        {
+          "id": "c_41_1",
+          "description": "There's a faint scent of smoke here, but no source in sight.",
+          "leads_to": ["c_32_1", "c_31_1", "d_23_1", "d_42_1"],
+          "items": []
+        },
+        {
+          "id": "c_44_1",
+          "description": "The corridor twists slightly, disrupting your sense of direction. You feel watched.",
+          "leads_to": [
+            "d_23_1",
+            "d_24_1",
+            "d_42_1",
+            "c_33_1",
+            "c_34_1",
+            "d_43_1"
+          ],
+          "items": []
+        }
+      ],
+      "side_npc_count": 0
+    },
+    {
+      "level": 2,
+      "grid": [
+        ["r_11_2", "c_12_2", "r_13_2", "e_2_2"],
+        ["c_21_2", "c_22_2", "c_23_2", "c_24_2"],
+        ["r_31_2", "c_32_2", "r_33_2", "r_34_2"],
+        ["e_2_3", "c_42_2", "c_43_2", "c_44_2"]
+      ],
+      "description": "The second floor exudes an eerie stillness, as though time here is stalled. The walls are covered in faded children\u2019s drawings\u2014some cheerful, others disturbingly abstract. Faint music plays from an indiscernible source, looping endlessly.",
+      "doors": [
+        {
+          "id": "d_11_2",
+          "room_id": "r_11_2",
+          "locked": false,
+          "description": "This wooden door looks out of place, its surface covered in stickers now peeling from age.",
+          "connects_to": "c_12_2"
+        },
+        {
+          "id": "d_13_2",
+          "room_id": "r_13_2",
+          "locked": false,
+          "description": "Tiny handprints mark this door's lower half, dried into the grime.",
+          "connects_to": "c_12_2"
+        },
+        {
+          "id": "d_31_2",
+          "room_id": "r_31_2",
+          "locked": false,
+          "description": "Deep scratches trace random patterns on this otherwise unremarkable door.",
+          "connects_to": "c_32_2"
+        },
+        {
+          "id": "d_33_2",
+          "room_id": "r_33_2",
+          "locked": false,
+          "description": "Painted symbols cover this door\u2014childlike, yet unsettling in their precision.",
+          "connects_to": "c_32_2"
+        },
+        {
+          "id": "d_34_2",
+          "room_id": "r_34_2",
+          "locked": false,
+          "description": "The doorknob is unusually warm. You hesitate before reaching for it.",
+          "connects_to": "c_44_2"
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r_11_2",
+          "description": "Tiny furniture is scattered about. Some toys lie in perfect condition, others broken beyond repair.",
+          "items": []
+        },
+        {
+          "id": "r_13_2",
+          "description": "A cracked mirror stands against the wall, reflecting a hallway that doesn\u2019t seem to exist.",
+          "items": []
+        },
+        {
+          "id": "r_31_2",
+          "description": "The floor is covered in scribbles, as if someone practiced writing over and over again.",
+          "items": []
+        },
+        {
+          "id": "r_33_2",
+          "description": "Strange, sweet smells fill the air, masking an undercurrent of rot.",
+          "items": []
+        },
+        {
+          "id": "r_34_2",
+          "description": "Every surface is spotless here. Too spotless. As if someone recently cleaned in a hurry.",
+          "items": []
+        }
+      ],
+      "corridors": [
+        {
+          "id": "c_12_2",
+          "description": "Colorful tiles lead down this hallway, many cracked or missing. A lullaby echoes faintly.",
+          "leads_to": ["c_21_2", "c_22_2", "c_23_2"],
+          "items": []
+        },
+        {
+          "id": "c_21_2",
+          "description": "This stretch feels longer than it should. No matter how far you walk, the exit seems equally distant.",
+          "leads_to": ["c_32_2", "d_31_2", "c_22_2", "d_33_2", "c_12_2"],
+          "items": []
+        },
+        {
+          "id": "c_22_2",
+          "description": "Drawings of eyes cover the walls, all seeming to follow your movement.",
+          "leads_to": [
+            "d_33_2",
+            "c_32_2",
+            "d_31_2",
+            "c_21_2",
+            "c_12_2",
+            "c_23_2"
+          ],
+          "items": []
+        },
+        {
+          "id": "c_23_2",
+          "description": "The floor here is sticky. Something coats it, dried and unidentifiable.",
+          "leads_to": [
+            "c_32_2",
+            "d_31_2",
+            "c_22_2",
+            "c_24_2",
+            "d_33_2",
+            "c_12_2"
+          ],
+          "items": []
+        },
+        {
+          "id": "c_24_2",
+          "description": "The temperature drops noticeably. You can see your breath for a brief moment.",
+          "leads_to": ["d_33_2", "c_23_2", "d_31_2"],
+          "items": []
+        },
+        {
+          "id": "c_32_2",
+          "description": "You hear faint whispering here, but when you pause, it stops.",
+          "leads_to": [
+            "d_31_2",
+            "c_22_2",
+            "c_43_2",
+            "c_23_2",
+            "c_42_2",
+            "d_33_2",
+            "c_21_2"
+          ],
+          "items": []
+        },
+        {
+          "id": "c_42_2",
+          "description": "Scattered crayon marks cover the floor, leading nowhere in particular.",
+          "leads_to": ["c_32_2", "d_33_2", "c_43_2", "d_31_2"],
+          "items": []
+        },
+        {
+          "id": "c_43_2",
+          "description": "This corridor is completely dark. Only your own light reveals the path.",
+          "leads_to": [
+            "c_32_2",
+            "d_31_2",
+            "d_34_2",
+            "c_44_2",
+            "c_42_2",
+            "d_33_2"
+          ],
+          "items": []
+        },
+        {
+          "id": "c_44_2",
+          "description": "A single mobile dangles from the ceiling, spinning slowly despite the still air.",
+          "leads_to": ["d_34_2", "c_43_2", "d_33_2", "d_31_2"],
+          "items": []
+        }
+      ],
+      "side_npc_count": 0
+    },
+    {
+      "level": 3,
+      "grid": [
+        ["c_11_3", "r_12_3", "r_13_3", "c_14_3"],
+        ["r_21_3", "c_22_3", "c_23_3", "r_24_3"],
+        ["r_31_3", "c_32_3", "c_33_3", "r_34_3"],
+        ["e_3_2", "c_42_3", "r_43_3", "c_44_3"]
+      ],
+      "description": "The air is stale and heavy with the scent of chemicals. Machinery whirs faintly behind the walls, but no source is visible. The lighting is clinical and harsh, casting everything in stark contrast. This place feels more like a laboratory than a facility.",
+      "doors": [
+        {
+          "id": "d_12_3",
+          "room_id": "r_12_3",
+          "locked": false,
+          "description": "A steel door with a biometric panel that\u2019s now cracked. The screen flickers dimly.",
+          "connects_to": "c_11_3"
+        },
+        {
+          "id": "d_13_3",
+          "room_id": "r_13_3",
+          "locked": false,
+          "description": "Several warning stickers cover this door, all faded. You can't read the original text.",
+          "connects_to": "c_14_3"
+        },
+        {
+          "id": "d_21_3",
+          "room_id": "r_21_3",
+          "locked": false,
+          "description": "Smears of something dark stain the lower part of this door.",
+          "connects_to": "c_22_3"
+        },
+        {
+          "id": "d_24_3",
+          "room_id": "r_24_3",
+          "locked": false,
+          "description": "This door is heavily reinforced. You can hear a low humming beyond it.",
+          "connects_to": "c_23_3"
+        },
+        {
+          "id": "d_31_3",
+          "room_id": "r_31_3",
+          "locked": false,
+          "description": "Dust clings to this door's every surface. It hasn't opened in a long time.",
+          "connects_to": "c_32_3"
+        },
+        {
+          "id": "d_34_3",
+          "room_id": "r_34_3",
+          "locked": false,
+          "description": "This door is missing its handle. Scrape marks surround the hole.",
+          "connects_to": "c_33_3"
+        },
+        {
+          "id": "d_43_3",
+          "room_id": "r_43_3",
+          "locked": false,
+          "description": "Thick wires run into the frame of this door, pulsating faintly.",
+          "connects_to": "c_44_3"
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r_12_3",
+          "description": "Beakers and lab instruments are scattered across metal tables. Some still contain unidentifiable liquids.",
+          "items": []
+        },
+        {
+          "id": "r_13_3",
+          "description": "A large observation window looks out into blackness. It reflects only your own anxious expression.",
+          "items": []
+        },
+        {
+          "id": "r_21_3",
+          "description": "Old filing cabinets line the walls. Many drawers hang open, documents strewn about.",
+          "items": []
+        },
+        {
+          "id": "r_24_3",
+          "description": "An operating table sits in the center, surrounded by covered equipment. Something recently moved here.",
+          "items": []
+        },
+        {
+          "id": "r_31_3",
+          "description": "The walls are lined with screens displaying static. Occasionally, shapes flash across them too quickly to understand.",
+          "items": []
+        },
+        {
+          "id": "r_34_3",
+          "description": "Charts and notes are pinned chaotically to the walls. Most are written in a language you don\u2019t recognize.",
+          "items": []
+        },
+        {
+          "id": "r_43_3",
+          "description": "This room hums with unseen energy. A thick conduit runs from floor to ceiling, blinking with green light.",
+          "items": []
+        }
+      ],
+      "corridors": [
+        {
+          "id": "c_11_3",
+          "description": "Sterile and cold, this corridor reflects the clinical nature of this level. You feel exposed here.",
+          "leads_to": ["d_21_3", "c_22_3", "d_12_3"],
+          "items": []
+        },
+        {
+          "id": "c_14_3",
+          "description": "A narrow passage with panels missing from the ceiling, revealing tangled wires above.",
+          "leads_to": ["d_13_3", "c_23_3", "d_24_3"],
+          "items": []
+        },
+        {
+          "id": "c_22_3",
+          "description": "You hear mechanical clicking under the floor. The pattern is almost rhythmic.",
+          "leads_to": [
+            "d_31_3",
+            "c_32_3",
+            "d_34_3",
+            "c_33_3",
+            "d_24_3",
+            "d_12_3",
+            "c_11_3",
+            "d_21_3",
+            "d_13_3",
+            "c_23_3",
+            "d_43_3"
+          ],
+          "items": []
+        },
+        {
+          "id": "c_23_3",
+          "description": "There\u2019s a strange pressure in your ears here, like a shift in air density.",
+          "leads_to": [
+            "c_22_3",
+            "d_31_3",
+            "c_32_3",
+            "c_33_3",
+            "d_24_3",
+            "d_12_3",
+            "d_43_3",
+            "d_34_3",
+            "c_14_3",
+            "d_13_3",
+            "d_21_3"
+          ],
+          "items": []
+        },
+        {
+          "id": "c_32_3",
+          "description": "Dim overhead lights blink out as you walk under them, then slowly return behind you.",
+          "leads_to": [
+            "c_42_3",
+            "c_22_3",
+            "d_31_3",
+            "c_33_3",
+            "d_24_3",
+            "d_12_3",
+            "d_34_3",
+            "d_21_3",
+            "d_13_3",
+            "c_23_3",
+            "d_43_3"
+          ],
+          "items": []
+        },
+        {
+          "id": "c_33_3",
+          "description": "Each footstep here seems unnaturally loud. Something about the acoustics is wrong.",
+          "leads_to": [
+            "c_42_3",
+            "c_22_3",
+            "d_31_3",
+            "c_32_3",
+            "d_24_3",
+            "d_12_3",
+            "d_43_3",
+            "d_34_3",
+            "d_21_3",
+            "d_13_3",
+            "c_23_3",
+            "c_44_3"
+          ],
+          "items": []
+        },
+        {
+          "id": "c_42_3",
+          "description": "This corridor reeks of ozone and melted plastic. A faint crackling can be heard in the walls.",
+          "leads_to": [
+            "d_31_3",
+            "c_32_3",
+            "c_33_3",
+            "d_24_3",
+            "d_12_3",
+            "d_34_3",
+            "d_21_3",
+            "d_13_3",
+            "d_43_3"
+          ],
+          "items": []
+        },
+        {
+          "id": "c_44_3",
+          "description": "The temperature here rises noticeably. Sweat beads on your forehead as you approach the final room.",
+          "leads_to": [
+            "d_31_3",
+            "c_33_3",
+            "d_24_3",
+            "d_12_3",
+            "d_34_3",
+            "d_21_3",
+            "d_13_3",
+            "d_43_3"
+          ],
+          "items": []
+        }
+      ],
+      "side_npc_count": 0
+    }
+  ],
+  "elevators": [
+    {
+      "id": "e_1_2",
+      "from_position": {
+        "coordinates": [0, 3],
+        "floor": "1"
+      },
+      "to_position": {
+        "coordinates": [0, 3],
+        "floor": "2"
+      },
+      "locked": false,
+      "description": "The elevator's interior is cold and sterile, lit by a single flickering light. You feel like you\u2019re being transportedy into something you won\u2019t understand."
+    },
+    {
+      "id": "e_2_2",
+      "from_position": {
+        "coordinates": [0, 3],
+        "floor": "2"
+      },
+      "to_position": {
+        "coordinates": [0, 3],
+        "floor": "2"
+      },
+      "locked": false,
+      "description": "Nostalgic cold and sterile, lit by a single flickering light. It feels you have been here before."
+    },
+    {
+      "id": "e_2_3",
+      "from_position": {
+        "coordinates": [3, 0],
+        "floor": "2"
+      },
+      "to_position": {
+        "coordinates": [3, 0],
+        "floor": "3"
+      },
+      "locked": false,
+      "description": "The air inside the elevator feels heavy. A low hum vibrates through the floor as it ascends, as if resisting the climb."
+    },
+    {
+      "id": "e_3_2",
+      "from_position": {
+        "coordinates": [3, 0],
+        "floor": "3"
+      },
+      "to_position": {
+        "coordinates": [3, 0],
+        "floor": "2"
+      },
+      "locked": false,
+      "description": "Dust swirls in the stale air as the elevator opens. Going back down feels like a retreat into something unfinished."
+    }
+  ],
+  "special_rooms": [
+    {
+      "type": "starting_room",
+      "id": "r_43_1",
+      "description": "You wake on a rigid cot, the metal frame groaning beneath even your smallest movement. The room is dim, lit by a pale, flickering panel overhead. The air is dry and smells faintly of rust and antiseptic. The walls are lined with etched scratches\u2014some in straight rows, others spiraling erratically like frantic thoughts made tangible. There's no window, only a heavy door with a seam that hums gently, as though alive. You don\u2019t remember how you got here, but a weight presses on your chest\u2014a vague awareness that you\u2019re being observed, studied, or worse. You\u2019re not alone, even if no one is visible. Your sanity hums just above silence.",
+      "locked": false
+    }
+  ]
+}

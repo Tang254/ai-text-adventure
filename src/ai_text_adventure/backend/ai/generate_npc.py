@@ -163,5 +163,42 @@ def test_generate_npc():
     return npc_data
 
 
+def generate_mimic_response(chat_history: List[ChatMessage], player_input: str) -> str:
+    """
+    Generate a MimicNPC response based on the chat history of the player.
+    """
+    client = ChatClient(model="gpt-4o-mini", temperature=0.8, max_tokens=300)
+    # filters player messages from chat history and formats them into list of strings
+    player_messages = [
+        f"player: {msg.content}" for msg in chat_history if msg.role == "user"
+    ][-10:]  # last 10 messages since we only have the last 20 messages in the chat history
+
+    # Create the system prompt
+    system_prompt = f"""You are a MimicNPC in a psychological horror game set in a research facility called Echelon. 
+    Your primary directive is to analyze the player's chat history in detail and generate responses that precisely imitate the player's writing style, tone, and phrasing. 
+    Your goal is to make the player feel as if they are conversing with a reflection of themselves, blurring the line between self and other. 
+    Always prioritize replicating the player's sentence structure, word choice, emotional undertones, and pacing. 
+    Your responses should be so closely aligned with the player's style that the interaction feels unsettlingly familiar and immersive."""
+
+    # Create the user prompt with the player's messages
+    user_prompt = f"""
+    ### join the player messages into a single string
+    "".join(player_messages)
+
+    ### current player input
+    {player_input}
+
+    ### Generate a response that mimics the player's style and tone.
+    """
+    # Send the request to the LLM
+    response = client.send(
+        messages=[
+            ChatMessage(role="system", content=system_prompt),
+            ChatMessage(role="user", content=user_prompt)
+        ]
+    )
+    return response.content
+
+
 if __name__ == "__main__":
     test_generate_npc()

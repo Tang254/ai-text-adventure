@@ -1,4 +1,4 @@
-from typing import List, Union, Tuple
+from typing import List, Union, Tuple, Literal, Dict
 
 
 class Player:
@@ -20,6 +20,8 @@ class Player:
         self.inventory = inventory
         self.position = position
         self.direction = [-1, 0]
+        self.status: Dict[Literal["POISONED",
+                                  "LOSING_SANITY", "INSANE"], int] = {"HEALTHY": 0}
 
     @classmethod
     def init_at_position(cls, position: Tuple[Union[Tuple[int], int]]) -> 'Player':
@@ -34,20 +36,78 @@ class Player:
         pos = position
         return cls(health_bar, sanity_bar, inventory, pos)
 
-    def update_bars(self, outcome: dict) -> None:
+    def apply_poisoned_status(self, poison_dot: int) -> None:
         """
-        Update player bars, e.g. {"health_bar": -2, "sanity_bar": +3}
+        Apply poison effect to the player.
         """
-        from backend.model.bar import Bar
-        for bar_name, amount in outcome.items():
-            bar = getattr(self, bar_name, None)
-            if isinstance(bar, Bar):
-                if amount >= 0:
-                    bar.increase(amount)
-                else:
-                    bar.decrease(-amount)
-            else:
-                raise ValueError(f"{bar_name} is not a valid Bar on Player.")
+        if self.status.get("POISONED", None):
+            return "Player is already poisoned."
+        self.status["POISONED"] = poison_dot
+        return "Player is now poisoned."
+
+    def remove_poisoned_status(self) -> None:
+        """
+        Remove poison effect from the player.
+        """
+        if self.status.get("POISONED", None):
+            del self.status["POISONED"]
+            return "Player is no longer poisoned."
+        return "Player is not poisoned."
+
+    def apply_losing_sanity_status(self, sanity_dot) -> None:
+        """
+        Apply losing sanity effect to the player.
+        """
+        if self.status.get("LOSING_SANITY", None):
+            return "Player is already losing sanity."
+        self.status["LOSING_SANITY"] = sanity_dot
+        return "Player is now losing sanity."
+
+    def remove_losing_sanity_status(self) -> None:
+        """
+        Remove losing sanity effect from the player.
+        """
+        if self.status.get("LOSING_SANITY", None):
+            del self.status["LOSING_SANITY"]
+            return "Player is no longer losing sanity."
+        return "Player is not losing sanity."
+
+    def update_status(self) -> None:
+        """
+        Check if player is healthy or insane.
+        """
+        if self.status == {}:
+            self.status["HEALTHY"] = 0
+        if self.status.get("LOSING_SANITY", None) and self.is_insane():
+            del self.status["LOSING_SANITY"]
+            self.status["INSANE"] = 0
+        if self.is_dead():
+            if self.status.get("POISONED", None):
+                del self.status["POISONED"]
+            self.status["DEAD"] = 0
+
+    def is_dead(self) -> bool:
+        """
+        Check if player is dead.
+        """
+        return self.health_bar.current <= 0
+
+    def is_insane(self) -> bool:
+        """
+        Check if player is insane.
+        """
+        return self.sanity_bar.current <= 0
+
+    def update_bars(self) -> None:
+        """
+        Update based on status effects.
+        """
+        for status, value in self.status.items():
+            if status == "POISONED":
+                self.health_bar.decrease(value)
+            elif status == "LOSING_SANITY":
+                self.sanity_bar.decrease(value)
+            self.update_status()
 
     def update_position(self, position: List[Union[List[int], int]]) -> None:
         """
@@ -56,4 +116,5 @@ class Player:
         self.position = position
 
     def __str__(self):
-        return f"[PLAYER] | HEALTH: {self.health_bar} | SANITY: {self.sanity_bar}"
+        status = " | ".join([f"{key}" for key, _ in self.status.items()])
+        return f"[PLAYER] \nHEALTH: {self.health_bar} \nSANITY: {self.sanity_bar} \nSTATUS: {status} "

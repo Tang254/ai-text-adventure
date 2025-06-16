@@ -22,12 +22,12 @@ engine = None
 def start_engine():
     global engine
     engine = GameEngine.initialize()
-    response, role_response = engine.process_input("Where am I")
-    return {"response": response, "role_response": "Narrator"}, 200
+    response, role_response, profiles = engine.process_input("")
+    return {"response": response.replace('\n', '<br>'), "profiles": profiles, "role_response": role_response}, 200
 
     # for testing
-    #response = engine.enter_dialogue("Idk what to put here?")
-    #return {"response": response, "role_response": "NPC"}, 200
+    # response = engine.enter_dialogue("Idk what to put here?")
+    # return {"response": response, "role_response": "NPC"}, 200
 
 
 @app.route("/api/interact/<prompt>", methods=["POST", "GET"])
@@ -35,8 +35,8 @@ def interact(prompt: str):
     """
     Interact with the game engine using a prompt.
     """
-    response, role_response = engine.process_input(prompt)
-    return {"response": response, "role_response": role_response}, 200
+    response, role_response, profiles = engine.process_input(prompt)
+    return {"response": response.replace('\n', '<br>'), "profiles": profiles, "role_response": role_response}, 200
 
 
 def main():
