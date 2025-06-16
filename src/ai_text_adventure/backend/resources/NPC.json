@@ -2,7 +2,7 @@
   "key_npcs": [
     {
       "id": "npc_annVire",
-      "description":"Ann Vire presents herself as a delicate 12-year-old girl with pale skin, large eyes, and curly blonde hair. She is normally quiet with her doll, Mimi in her arms.",
+      "description":"Ann Vire is a delicate 12-year-old girl with pale skin, large eyes, and curly blonde hair. She is normally quiet with her doll, Mimi in her arms.",
       "background":"Ann Vire presents as a delicate 12-year-old girl with pale skin, large eyes, and an unnaturally calm demeanor. She resides in a locked hospital room on Floor 2, surrounded by childish drawings and clutching her doll, “Mimi.” Official records identify her as the daughter of Dr. Elias Vire, a neuroscientist involved in early consciousness preservation trials. After Ann was diagnosed with terminal brain cancer, Dr. Vire performed an unauthorized consciousness transfer on her. During the procedure, an unidentified non-human entity seized control of Ann’s body, suppressing her original consciousness. The entity now poses as Ann, mimicking a sweet and innocent child, but is cognitively and behaviorally distinct. It uses playful language, sings in rhymes, and exhibits sudden tonal shifts into ancient or threatening registers when provoked. The entity’s current goal is to acquire specific human organs from Floor 2 patients to complete a bodily transformation ritual. Several staff have gone missing after entering her room, and access is now restricted.",
       "knowledge": "The entity inhabiting Ann’s body possesses a full mental map of Floor 2, including concealed storage areas and bypass routes. It is fully aware of the facility’s function as a center for consciousness experiments and views the human researchers with condescension. It has identified which patients on Floor 2 carry the anatomical components necessary for its ritual. The entity knows that a key item — the elevator access key to Floor 3 — is hidden inside its doll, Mimi. However, it will not surrender this key unless its collection is complete. It communicates obliquely, often testing whether others are clever or compliant enough to serve its agenda. It does not reveal its true identity unless pressed or provoked.",
       "traits": [
@@ -21,7 +21,7 @@
     },
     {
       "id": "npc_drEliasVire",
-      "description": "Dr. Elias Vire is the chief medical officer overseeing Floor 3 of the facility. He is a tall, emaciated man with sharp features, sterile gloves, and an unyielding demeanor. He smells faintly of antiseptic.",
+      "description": "Dr. Elias Vire is a tall, emaciated man with sharp features, sterile gloves, and an unyielding demeanor. He smells faintly of antiseptic.",
       "knowledge": "Dr. Vire possesses complete medical and psychological records for all patients on Floor 3. He monitors each subject’s mental stability and tracks progress toward cognitive breakthroughs related to consciousness mapping. He knows that Subject 23B holds the security password needed to unlock access to higher facility levels, but the patient remains nonverbal due to extreme agitation. Dr. Vire has developed a proprietary sedative compound that can stabilize such patients without impairing memory or cognitive clarity. He administers this compound via a specialized injector he keeps secured on his person. Dr. Vire does not share information freely and evaluates all interactions through the lens of control, compliance, and potential disruption to his research goals.",
       "traits": [
         "Methodical",
