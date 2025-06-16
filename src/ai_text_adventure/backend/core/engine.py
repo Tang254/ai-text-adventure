@@ -364,7 +364,7 @@ class GameEngine:
 
     def poison_player(self, npc_id: str) -> str:
         """
-        Heal the player via an NPC.
+        poison the player via an NPC.
         """
         if not self.in_dialogue["npc_id"]:
             return ""
