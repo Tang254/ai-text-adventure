@@ -35,7 +35,7 @@ class ChatClient:
         self.client = AzureOpenAI(api_version="2024-12-01-preview", azure_deployment=os.getenv("AZURE_OPENAI_DEPLOYMENT_NAME"),
                                   azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"), api_key=os.getenv("AZURE_OPENAI_API_KEY"))
 
-    def send(self, messages: List[ChatMessage], functions: Optional[List[Dict]] = None) -> ChatMessage:
+    def send(self, messages: List[ChatMessage], functions: Optional[List[Dict]] = None, response_format: Optional[Dict] = None) -> ChatMessage:
         """
         Send the chat history (and optional function definitions) to Azure OpenAI,
         returning the assistant's ChatMessage (with any function_call attached).
@@ -55,6 +55,8 @@ class ChatClient:
         }
         if functions:
             params["functions"] = functions
+        if response_format:
+            params["response_format"] = response_format
         # print(f"Sending request to openai: {params}")
         # Call the API
         response = self.client.chat.completions.create(**params)

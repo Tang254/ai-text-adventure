@@ -14,6 +14,7 @@ class NPC:
     def __init__(
         self,
         id: str,
+        description: str,
         background: str,
         knowledge: str,
         description: str,
@@ -24,6 +25,7 @@ class NPC:
         is_narrator=False
     ):
         self.id = id
+        self.description = description
         self.background = background
         self.knowledge = knowledge
         self.character_traits = character_traits
@@ -55,6 +57,7 @@ class NPC:
         # Create a string with NPC information to guide the LLM response
         npc_info = {
             "id": self.id,
+            "description": self.description,
             "background": self.background,
             "knowledge": self.knowledge,
             "description": self.description,
@@ -119,7 +122,7 @@ class NPC:
 
     # def use_ability(self, ability_name: str, state) -> None:
     #     """
-    #     Trigger one of this NPC’s special abilities.
+    #     Trigger one of this NPC's special abilities.
     #     """
     #     if ability is None:
     #         return
@@ -159,6 +162,7 @@ class NPC:
                          for a in npc_data.get("abilities", [])]
             npc = NPC(
                 id=npc_data["id"],
+                description=npc_data.get("description", ""),
                 background=npc_data.get("background", ""),
                 knowledge=npc_data.get("knowledge", ""),
                 description=npc_data.get("description", ""),
@@ -250,6 +254,7 @@ class NPC:
 
             npc = NPC(
                 id=npc_id,
+                description=npc_data.get("description", ""),
                 background=npc_data.get("background", ""),
                 knowledge=npc_data.get("knowledge", ""),
                 description=npc_data.get("description", ""),

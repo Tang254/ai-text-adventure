@@ -27,8 +27,8 @@ def generate_npc(template: Dict[str, Any], npc_id: str, floor: int) -> Dict[str,
         abilities_str += f"- {ability['name']}: {ability['description']}\n"
     
     inventory_str = ""
-    for item in template.get("possible_inventory", []):
-        inventory_str += f"- {item['id']}: {item['name']} - {item['description']}\n"
+    for item_id in template.get("possible_inventory", []):
+        inventory_str += f"- {item_id}\n"
 
     # handle knowledge templates for side NPCs
     if isinstance(template.get("knowledge_template", []), list):
