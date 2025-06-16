@@ -108,7 +108,7 @@ class GameEngine:
         """
         Describe the player's inventory.
         """
-        print("INVENTORY: ", self.state.player.inventory.items)
+        print("INVENTORY", self.state.player.inventory.items)
         if not self.state.player.inventory.items:
             return "You have nothing in your inventory."
         items = [
