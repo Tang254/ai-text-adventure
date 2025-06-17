@@ -44,7 +44,7 @@ class DialogueManager:
             'id': agent.persona.npc.id,
             'description': agent.persona.npc.description,
             'background': agent.persona.npc.background,
-            'traits': [trait.trait.name.lower() for trait in agent.persona.npc.character_traits],
+            'traits': [trait.name.lower() for trait in agent.persona.npc.character_traits],
             'trust_level': agent.persona.npc.trust.current,
             'anger_level': agent.persona.npc.anger.current
         }
@@ -55,6 +55,8 @@ class DialogueManager:
             player_input=player_input,
             npc_response=response.content
         )
+        print("eeee")
+        print(trust_change)
         
         # Apply changes to NPC
         if trust_change != 0:

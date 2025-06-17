@@ -17,7 +17,6 @@ class NPC:
         description: str,
         background: str,
         knowledge: str,
-        description: str,
         character_traits: List[CharacterTrait],
         abilities: List[Ability],
         is_key_npc: bool = False,
@@ -29,7 +28,6 @@ class NPC:
         self.background = background
         self.knowledge = knowledge
         self.character_traits = character_traits
-        self.description = description
         self.abilities = abilities
         self.inventory = Inventory()
         self.floor = floor  # assigned at runtime
@@ -165,7 +163,6 @@ class NPC:
                 description=npc_data.get("description", ""),
                 background=npc_data.get("background", ""),
                 knowledge=npc_data.get("knowledge", ""),
-                description=npc_data.get("description", ""),
                 character_traits=CharacterTrait.get_trait_by_names(
                     [trait.upper() for trait in npc_data.get("traits", [])]),
                 abilities=abilities,
@@ -257,7 +254,6 @@ class NPC:
                 description=npc_data.get("description", ""),
                 background=npc_data.get("background", ""),
                 knowledge=npc_data.get("knowledge", ""),
-                description=npc_data.get("description", ""),
                 character_traits=traits,
                 abilities=abilities,
                 is_key_npc=False,

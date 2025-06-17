@@ -40,8 +40,12 @@ def get_direction(target_direction, player_direction) -> Dict:
     ], dtype=int)
     for k, v in map_directions.items():
         map_directions[k] = (R @ v).tolist()
+    try:
+        ret_val = {str(v): k for k, v in map_directions.items()}[str(target_direction)]
+    except Exception as e:
+        ret_val = "forward-1"
 
-    return {str(v): k for k, v in map_directions.items()}[str(target_direction)]
+    return ret_val
 
 
 def get_direction_vector(source: Tuple[int, int], target: Tuple[int, int]) -> Tuple[int, int]:
