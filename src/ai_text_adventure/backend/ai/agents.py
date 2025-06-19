@@ -4,7 +4,7 @@ from backend.ai.function_handler import FunctionCallHandler
 from backend.ai.chat_client import ChatClient, ChatMessage
 from backend.ai.context import Context
 from backend.ai.persona import Persona
-from typing import List, Dict, Optional, TYPE_CHECKING
+from typing import List, Dict, Optional, TYPE_CHECKING, Tuple
 
 
 class Agent:
@@ -125,6 +125,205 @@ class Agent:
         return reply_msg
 
 
+class TrustEvaluator:
+    """
+    Evaluates conversations to determine trust/anger adjustments for NPCs.
+    Third LLM agent focused on relationship dynamics.
+    """
+    
+    def __init__(self, client: ChatClient = None):
+        self.client = client or ChatClient(model="gpt-4o-mini", temperature=0.3, max_tokens=256)
+        self.system_prompt = """You are a relationship evaluator for a horror game. Your job is to assess how conversations affect NPC trust and anger levels.
+
+Evaluate the conversation and return trust/anger adjustments. Consider:
+- The NPC's personality traits and background
+- The player's respectfulness and approach
+- The NPC's current trust and anger levels
+- The context and tone of the conversation
+
+Return a JSON response with trust_change and anger_change values between -20 and +20:
+- trust_change: How much the NPC's trust in the player changes
+- anger_change: How much the NPC's anger toward the player changes
+
+Guidelines for change values:
+- 0-5: Minor changes (polite conversation, small gestures)
+- 6-12: Moderate changes (meaningful interactions, clear respect/disrespect)
+- 13-20: Major changes (significant actions, strong emotional responses, betrayal)
+
+Example responses:
+- Minor interaction: {"trust_change": 3, "anger_change": -2}
+- Moderate interaction: {"trust_change": 10, "anger_change": 8}
+- Major interaction: {"trust_change": 18, "anger_change": -15}"""
+
+    def evaluate_conversation(
+        self,
+        npc_info: Dict,
+        player_input: str,
+        npc_response: str
+    ) -> Tuple[int, int]:
+        """
+        Evaluate a conversation exchange and return trust/anger adjustments.
+        
+        Args:
+            npc_info: Dictionary containing NPC's traits, background, and current trust/anger
+            player_input: The player's message
+            npc_response: The NPC's response
+            
+        Returns:
+            Tuple of (trust_change, anger_change) integers
+        """
+
+        evaluation_prompt = f"""NPC Information:
+ID: {npc_info['id']}
+Description: {npc_info['description']}
+Background: {npc_info['background']}
+Traits: {', '.join(npc_info['traits'])}
+Current Trust: {npc_info['trust_level']}/100
+Current Anger: {npc_info['anger_level']}/100
+
+Conversation:
+Player: {player_input}
+NPC: {npc_response}
+
+Evaluate the conversation and return trust/anger changes. Consider the intensity of the interaction and provide appropriate change values."""
+
+        messages = [
+            ChatMessage(role="system", content=self.system_prompt),
+            ChatMessage(role="user", content=evaluation_prompt)
+        ]
+        
+        response = self.client.send(messages)
+        
+        try:
+            import json
+            changes = json.loads(response.content)
+            
+            # Ensure values are within bounds (now ±20)
+            trust_change = max(min(changes.get('trust_change', 0), 20), -20)
+            anger_change = max(min(changes.get('anger_change', 0), 20), -20)
+            
+            return trust_change, anger_change
+            
+        except (json.JSONDecodeError, KeyError):
+            return 0, 0
+
+
+class SanityEvaluator:
+    """
+    Evaluates conversations and item interactions to determine sanity changes for the player.
+    Third LLM agent focused on psychological impact.
+    """
+    
+    def __init__(self, client: ChatClient = None):
+        self.client = client or ChatClient(model="gpt-4o-mini", temperature=0.3, max_tokens=256)
+        self.system_prompt = """You are a psychological evaluator for a horror game. Your job is to assess how conversations and interactions affect a player's mental state (sanity).
+
+Evaluate the psychological impact of conversations and item interactions on the player's sanity. Consider:
+- The disturbing nature of the conversation content
+- Psychological manipulation or gaslighting
+- Exposure to traumatic or unsettling information
+- The player's current mental state
+- The horror/thriller context of the game
+
+Return a JSON response with a single integer value for sanity_change between -15 and +10:
+- Negative values: Decrease sanity (disturbing content)
+- Positive values: Increase sanity (reassuring content)
+- 0: No change
+
+Example response: {"sanity_change": -5}"""
+
+    def evaluate_conversation(
+        self,
+        npc_info: Dict,
+        player_input: str,
+        npc_response: str,
+        current_sanity: int
+    ) -> int:
+        """
+        Evaluate a conversation exchange and return sanity adjustment.
+        
+        Args:
+            npc_info: Dictionary containing NPC's traits, background, and behavior
+            player_input: The player's message
+            npc_response: The NPC's response
+            current_sanity: Player's current sanity level (0-100)
+            
+        Returns:
+            Integer representing sanity change (-15 to +10)
+        """
+
+        evaluation_prompt = f"""NPC Information:
+ID: {npc_info['id']}
+Description: {npc_info['description']}
+Background: {npc_info['background']}
+Traits: {', '.join(npc_info['traits'])}
+
+Player's Current Sanity: {current_sanity}/100
+
+Conversation:
+Player: {player_input}
+NPC: {npc_response}
+
+Evaluate the psychological impact of this conversation on the player's sanity."""
+
+        messages = [
+            ChatMessage(role="system", content=self.system_prompt),
+            ChatMessage(role="user", content=evaluation_prompt)
+        ]
+        
+        response = self.client.send(messages)
+        
+        try:
+            import json
+            changes = json.loads(response.content)
+            sanity_change = max(min(changes.get('sanity_change', 0), 10), -15)
+            return sanity_change
+            
+        except (json.JSONDecodeError, KeyError):
+            return 0
+
+    def evaluate_item_interaction(
+        self,
+        item_info: Dict,
+        current_sanity: int
+    ) -> int:
+        """
+        Evaluate the psychological impact of picking up or interacting with an item.
+        
+        Args:
+            item_info: Dictionary containing item details
+            current_sanity: Player's current sanity level (0-100)
+            
+        Returns:
+            Integer representing sanity change (-15 to +10)
+        """
+
+        evaluation_prompt = f"""Item Information:
+ID: {item_info['id']}
+Name: {item_info['name']}
+Description: {item_info['description']}
+
+Player's Current Sanity: {current_sanity}/100
+
+Evaluate the psychological impact of this item on the player's sanity."""
+
+        messages = [
+            ChatMessage(role="system", content=self.system_prompt),
+            ChatMessage(role="user", content=evaluation_prompt)
+        ]
+        
+        response = self.client.send(messages)
+        
+        try:
+            import json
+            changes = json.loads(response.content)
+            sanity_change = max(min(changes.get('sanity_change', 0), 10), -15)
+            return sanity_change
+            
+        except (json.JSONDecodeError, KeyError):
+            return 0
+
+
 class NPCAgent(Agent):
     """
     A self‐contained chat agent for one NPC.
@@ -207,7 +406,7 @@ class NPCAgent(Agent):
                         },
                         "item_id": {
                             "type": "string",
-                            "description": "The ID of the item to give to the player"
+                            "description": "The ID of the item to give"
                         }
                     },
                     "required": ["npc_id", "item_id"]
@@ -215,7 +414,7 @@ class NPCAgent(Agent):
             },
             {
                 "name": "increase_trust",
-                "description": "Increase the level of trust of the NPC, call this whenever the Player aligns with the NPC or does something good for them",
+                "description": "Increase the NPC's trust in the player",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -225,7 +424,7 @@ class NPCAgent(Agent):
                         },
                         "amount": {
                             "type": "integer",
-                            "description": "The amount of trust to increase between 10 and 15"
+                            "description": "Amount to increase trust by (10-20)"
                         }
                     },
                     "required": ["npc_id", "amount"]
@@ -233,7 +432,7 @@ class NPCAgent(Agent):
             },
             {
                 "name": "decrease_trust",
-                "description": "Decrease the level of trust of the NPC, call this whenever the Player does something bad for the NPC or the NPC is hostile or the player disaligns with them",
+                "description": "Decrease the NPC's trust in the player",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -243,7 +442,7 @@ class NPCAgent(Agent):
                         },
                         "amount": {
                             "type": "integer",
-                            "description": "The amount of trust to increase between 10 and 15"
+                            "description": "Amount to decrease trust by (10-20)"
                         }
                     },
                     "required": ["npc_id", "amount"]
@@ -254,7 +453,7 @@ class NPCAgent(Agent):
 
 class EnvironmentAgent(Agent):
     """
-    An NPCAgent‐style interface, but for world/exploration.
+    The narrator agent that describes the environment and handles player actions.
     """
 
     def __init__(
@@ -262,24 +461,26 @@ class EnvironmentAgent(Agent):
         fn_handler: FunctionCallHandler,
         player: Player
     ):
+        persona = Narrator(player)
         client = ChatClient()
-        ctx = Context(long_term_summary="")
-        super().__init__(Narrator(player), client, ctx, fn_handler, self.define_functions())
+        context = Context()
+        super().__init__(persona, client, context, fn_handler, self.define_functions())
 
     def define_functions(self):
         return [
             {
                 "name": "move_to",
-                "description": "Move the player through a door or elevator",
+                "description": "Move the player to a specific location",
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "unlockable_id": {
+                        "direction": {
                             "type": "string",
-                            "description": "The ID of the door or elevator to use"
+                            "description": "Direction to move (north, south, east, west, forward, backward, left, right)",
+                            "enum": ["north", "south", "east", "west", "forward", "backward", "left", "right"]
                         }
                     },
-                    "required": ["unlockable_id"]
+                    "required": ["direction"]
                 }
             },
             {
@@ -292,7 +493,7 @@ class EnvironmentAgent(Agent):
             },
             {
                 "name": "enter_dialogue",
-                "description": "Begin a conversation with the given NPC",
+                "description": "Start a conversation with an NPC",
                 "parameters": {
                     "type": "object",
                     "properties": {

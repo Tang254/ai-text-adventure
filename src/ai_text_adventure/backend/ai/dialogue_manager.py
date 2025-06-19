@@ -5,20 +5,23 @@ from backend.ai.chat_client import ChatClient, ChatMessage
 from backend.ai.persona import Persona
 from backend.ai.context import Context
 from backend.ai.function_handler import FunctionCallHandler
-from backend.ai.agents import NPCAgent
-from backend.ai.trust_evaluator import TrustEvaluator
+from backend.ai.agents import NPCAgent, TrustEvaluator, SanityEvaluator
 
 
 class DialogueManager:
     """
-    Routes player inputs to the correct NPCAgent.
+    Manages dialogue between the player and NPCs, including trust/anger and sanity evaluation.
     """
 
-    def __init__(self, agents: Dict[str, NPCAgent], function_handler: FunctionCallHandler = None):
+    def __init__(self, agents: Dict[str, NPCAgent], fn_handler: FunctionCallHandler = None):
         # Build a lookup map: npc_id → agent
         self.agents: Dict[str, NPCAgent] = agents
-        self.fn_handler = function_handler
-        self.trust_evaluator = TrustEvaluator()
+        self.fn_handler = fn_handler
+        
+        # Create a shared ChatClient for all evaluators
+        shared_client = ChatClient(model="gpt-4o-mini", temperature=0.3, max_tokens=256)
+        self.trust_evaluator = TrustEvaluator(client=shared_client)
+        self.sanity_evaluator = SanityEvaluator(client=shared_client)
 
     def find_agent(self, npc_id: str) -> NPCAgent:
         """Lookup agent by its persona.npc_id."""
@@ -27,10 +30,10 @@ class DialogueManager:
                 return agent
         raise KeyError(f"No agent found with id={npc_id}")
 
-    def ask(self, npc_id: str, player_input: str) -> ChatMessage:
+    def ask(self, npc_id: str, player_input: str, player_sanity: int = 100) -> ChatMessage:
         """
         Send `player_input` to the NPCAgent with `npc_id` and return its reply.
-        Also evaluates the conversation for trust/anger changes.
+        Also evaluates the conversation for trust/anger and sanity changes.
         """
         agent = self.agents.get(npc_id)
         if not agent:
@@ -49,14 +52,20 @@ class DialogueManager:
             'anger_level': agent.persona.npc.anger.current
         }
         
-        # Evaluate conversation and get trust/anger changes
+        # Evaluate conversation for trust/anger changes
         trust_change, anger_change = self.trust_evaluator.evaluate_conversation(
             npc_info=npc_info,
             player_input=player_input,
             npc_response=response.content
         )
-        print("eeee")
-        print(trust_change)
+        
+        # Evaluate conversation for sanity changes
+        sanity_change = self.sanity_evaluator.evaluate_conversation(
+            npc_info=npc_info,
+            player_input=player_input,
+            npc_response=response.content,
+            current_sanity=player_sanity
+        )
         
         # Apply changes to NPC
         if trust_change != 0:
@@ -64,7 +73,7 @@ class DialogueManager:
         if anger_change != 0:
             agent.persona.npc.update_anger(anger_change)
             
-        return response
+        return response, sanity_change
 
     from backend.model.npc import NPC
 
