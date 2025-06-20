@@ -130,9 +130,10 @@ class TrustEvaluator:
     Evaluates conversations to determine trust/anger adjustments for NPCs.
     Third LLM agent focused on relationship dynamics.
     """
-    
+
     def __init__(self, client: ChatClient = None):
-        self.client = client or ChatClient(model="gpt-4o-mini", temperature=0.3, max_tokens=256)
+        self.client = client or ChatClient(
+            model="gpt-4o-mini", temperature=0.3, max_tokens=256)
         self.system_prompt = """You are a relationship evaluator for a horror game. Your job is to assess how conversations affect NPC trust and anger levels.
 
 Evaluate the conversation and return trust/anger adjustments. Consider:
@@ -163,12 +164,12 @@ Example responses:
     ) -> Tuple[int, int]:
         """
         Evaluate a conversation exchange and return trust/anger adjustments.
-        
+
         Args:
             npc_info: Dictionary containing NPC's traits, background, and current trust/anger
             player_input: The player's message
             npc_response: The NPC's response
-            
+
         Returns:
             Tuple of (trust_change, anger_change) integers
         """
@@ -191,19 +192,19 @@ Evaluate the conversation and return trust/anger changes. Consider the intensity
             ChatMessage(role="system", content=self.system_prompt),
             ChatMessage(role="user", content=evaluation_prompt)
         ]
-        
+
         response = self.client.send(messages)
-        
+
         try:
             import json
             changes = json.loads(response.content)
-            
+
             # Ensure values are within bounds (now ±20)
             trust_change = max(min(changes.get('trust_change', 0), 20), -20)
             anger_change = max(min(changes.get('anger_change', 0), 20), -20)
-            
+
             return trust_change, anger_change
-            
+
         except (json.JSONDecodeError, KeyError):
             return 0, 0
 
@@ -213,9 +214,10 @@ class SanityEvaluator:
     Evaluates conversations and item interactions to determine sanity changes for the player.
     Third LLM agent focused on psychological impact.
     """
-    
+
     def __init__(self, client: ChatClient = None):
-        self.client = client or ChatClient(model="gpt-4o-mini", temperature=0.3, max_tokens=256)
+        self.client = client or ChatClient(
+            model="gpt-4o-mini", temperature=0.3, max_tokens=256)
         self.system_prompt = """You are a psychological evaluator for a horror game. Your job is to assess how conversations and interactions affect a player's mental state (sanity).
 
 Evaluate the psychological impact of conversations and item interactions on the player's sanity. Consider:
@@ -241,13 +243,13 @@ Example response: {"sanity_change": -5}"""
     ) -> int:
         """
         Evaluate a conversation exchange and return sanity adjustment.
-        
+
         Args:
             npc_info: Dictionary containing NPC's traits, background, and behavior
             player_input: The player's message
             npc_response: The NPC's response
             current_sanity: Player's current sanity level (0-100)
-            
+
         Returns:
             Integer representing sanity change (-15 to +10)
         """
@@ -270,15 +272,15 @@ Evaluate the psychological impact of this conversation on the player's sanity.""
             ChatMessage(role="system", content=self.system_prompt),
             ChatMessage(role="user", content=evaluation_prompt)
         ]
-        
+
         response = self.client.send(messages)
-        
+
         try:
             import json
             changes = json.loads(response.content)
             sanity_change = max(min(changes.get('sanity_change', 0), 10), -15)
             return sanity_change
-            
+
         except (json.JSONDecodeError, KeyError):
             return 0
 
@@ -289,11 +291,11 @@ Evaluate the psychological impact of this conversation on the player's sanity.""
     ) -> int:
         """
         Evaluate the psychological impact of picking up or interacting with an item.
-        
+
         Args:
             item_info: Dictionary containing item details
             current_sanity: Player's current sanity level (0-100)
-            
+
         Returns:
             Integer representing sanity change (-15 to +10)
         """
@@ -311,15 +313,15 @@ Evaluate the psychological impact of this item on the player's sanity."""
             ChatMessage(role="system", content=self.system_prompt),
             ChatMessage(role="user", content=evaluation_prompt)
         ]
-        
+
         response = self.client.send(messages)
-        
+
         try:
             import json
             changes = json.loads(response.content)
             sanity_change = max(min(changes.get('sanity_change', 0), 10), -15)
             return sanity_change
-            
+
         except (json.JSONDecodeError, KeyError):
             return 0
 
@@ -470,17 +472,16 @@ class EnvironmentAgent(Agent):
         return [
             {
                 "name": "move_to",
-                "description": "Move the player to a specific location",
+                "description": "Move the player through a door or elevator",
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "direction": {
+                        "unlockable_id": {
                             "type": "string",
-                            "description": "Direction to move (north, south, east, west, forward, backward, left, right)",
-                            "enum": ["north", "south", "east", "west", "forward", "backward", "left", "right"]
+                            "description": "The ID of the door or elevator to use"
                         }
                     },
-                    "required": ["direction"]
+                    "required": ["unlockable_id"]
                 }
             },
             {
