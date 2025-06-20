@@ -5,11 +5,12 @@
 # Add the src folder to the Python path
 import sys
 import os
-from flask import Flask, request
+from flask import Flask, request, send_file
 from dotenv import load_dotenv
 from openai import AzureOpenAI
 from backend.core.engine import GameEngine
 
+import base64
 
 # for testubg
 load_dotenv()
@@ -18,12 +19,19 @@ app = Flask(__name__)
 engine = None
 
 
+def encode_b64(buffer):
+    buffer.seek(0)
+    img_bytes = buffer.read()
+    img_b64 = base64.b64encode(img_bytes).decode('utf-8')
+    return img_b64
+
+
 @app.route("/api/start_engine", methods=["POST", "GET"])
 def start_engine():
     global engine
     engine = GameEngine.initialize()
-    response, role_response, profiles = engine.process_input("")
-    return {"response": response.replace('\n', '<br>'), "profiles": profiles, "role_response": role_response}, 200
+    response, role_response, profiles, map = engine.process_input("")
+    return {"response": response, "profiles": profiles, "role_response": role_response, "map": encode_b64(map)}, 200
 
     # for testing
     # response = engine.enter_dialogue("Idk what to put here?")
@@ -35,8 +43,8 @@ def interact(prompt: str):
     """
     Interact with the game engine using a prompt.
     """
-    response, role_response, profiles = engine.process_input(prompt)
-    return {"response": response.replace('\n', '<br>'), "profiles": profiles, "role_response": role_response}, 200
+    response, role_response, profiles, map = engine.process_input(prompt)
+    return {"response": response, "profiles": profiles, "role_response": role_response, "map": encode_b64(map)}, 200
 
 
 def main():

@@ -9,7 +9,7 @@ from backend.model.unlockable import ElevatorLink
 from backend.model.room import Cell, ItemNotFound, ItemNotMovable
 from backend.model.room import Corridor
 from backend.model.unlockable import ElevatorLink, Door
-from backend.utils.random_utils import get_direction_vector, get_direction, visualize_player_bars, visualize_npc_bars, matches_solve_pattern
+from backend.utils.random_utils import get_direction_vector, get_direction, visualize_player_bars, visualize_npc_bars, matches_solve_pattern, visualize_map_blocks
 from backend.model.item import get_item
 from backend.model.npc import MimicNPC
 from backend.ai.generate_npc import generate_mimic_response
@@ -444,9 +444,9 @@ class GameEngine:
 
     def process_input(self, input_str: str):
         """
-        Handle a raw player input:  
+        Handle a raw player input:
         - Pass to DialogueManager if it is NPC dialogue
-        - Or interpret as a game command (move, inspect, use item, etc.)  
+        - Or interpret as a game command (move, inspect, use item, etc.)
         - After LLM replies come back, route any function calls via fn_handler
         """
 
@@ -454,8 +454,8 @@ class GameEngine:
         # Example
         profiles = {"Player": None, "NPC": None}
         try:
+            pre_game_step_resp = self.level_logic(input_str)
             if self.in_dialogue["npc_id"]:
-                pre_game_step_resp = self.pre_game_step(input_str)
 
                 resp = self.dialogue.ask(self.in_dialogue["npc_id"], input_str)
                 self.fn_handler.handle(resp)
@@ -463,7 +463,7 @@ class GameEngine:
                 if not self.in_dialogue["npc_id"]:
                     # convo ended
                     profiles["NPC"] = None
-                    return f"You step away from the NPC...\n{self.process_navigation_input(input_str)}", "Narrator", profiles
+                    return f"You step away from the NPC...\n{self.process_navigation_input(input_str)}", "Narrator", profiles, self.state.current_map_render
 
                 # npc vizualization
                 profiles["NPC"] = self.get_npc_viz()
@@ -475,10 +475,10 @@ class GameEngine:
                 if game_step_resp:
                     resp.content = f"{resp.content}\n{game_step_resp}"
 
-                return resp.content, self.in_dialogue["npc_id"], profiles
+                return resp.content, self.in_dialogue["npc_id"], profiles, self.state.current_map_render
                 # self.fn_handler.handle(chat_msg)
             else:
-                pre_game_step_resp = self.pre_game_step(input_str)
+
                 response = self.process_navigation_input(input_str)
                 print("ok")
                 profiles["Player"] = self.get_updated_player_viz()
@@ -493,7 +493,10 @@ class GameEngine:
                 if game_step_resp:
                     response = f"{response}\n{game_step_resp}"
 
-                return response, self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator", profiles
+                self.state.current_map_render = visualize_map_blocks(
+                    self.state.map, self.state.player.position, self.state.map.visited)
+
+                return response, self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator", profiles, self.state.current_map_render
 
         except Exception as e:
             error_message = f"CRITICAL. Exception in backend detected: {e}"
@@ -503,29 +506,16 @@ class GameEngine:
             profiles["Player"] = self.get_updated_player_viz()
             if curr_agent != "Narrator":
                 profiles["NPC"] = self.get_npc_viz()
-            return error_message, curr_agent, profiles
+            return error_message, curr_agent, profiles, self.state.current_map_render
 
     def process_navigation_input(self, text):
         # free form exploration
         env_resp = self.env_agent.reply(text)
         self.fn_handler.handle(env_resp)
+        self.state.map.update_visited(self.state.player.position)
         return env_resp.content
 
-    def pre_game_step(self, user_input):
-        # Runs before every game step
-
-        # Find the cell object where the player is
-        player_pos = self.state.player.position
-        cell = self.state.map.get_cell_at_position(player_pos)
-
-        # Core info
-        cell_id = cell.id
-        description = cell.description or self.state.map.map_dict[
-            "floors"][player_pos[1] - 1]["description"]
-        cell_items = list([{"id": item.id, "name": item.name}
-                          for item in getattr(cell, "_items", [])])
-
-        # Check for lever (Power Puzzle F1)
+    def lever_logic(self, user_input, cell_items):
         solve_patterns = [
             "flip lever",
             "pull lever",
@@ -550,6 +540,33 @@ class GameEngine:
                             elevator.unlock(self.state)
                             return_msg += " Power restored. The elevator is now unlocked."
                             return return_msg
+        return None
+
+    def level_logic(self, user_input):
+        # Runs before every game step
+
+        # Find the cell object where the player is
+        player_pos = self.state.player.position
+        cell = self.state.map.get_cell_at_position(player_pos)
+
+        # Core info
+        cell_id = cell.id
+        description = cell.description or self.state.map.map_dict[
+            "floors"][player_pos[1] - 1]["description"]
+        cell_items = list([{"id": item.id, "name": item.name}
+                           for item in getattr(cell, "_items", [])])
+
+        # F1 Floor Logic
+        if self.state.player.position[1] == 1:
+            # Check for lever (Power Puzzle F1)
+            return self.lever_logic(user_input, cell_items)
+
+        # F2 Floor Logic
+        if self.state.player.position[1] == 2:
+            pass
+
+        if self.state.player.position[1] == 3:
+            pass
 
         return None
 

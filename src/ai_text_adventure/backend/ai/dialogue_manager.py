@@ -35,33 +35,33 @@ class DialogueManager:
         agent = self.agents.get(npc_id)
         if not agent:
             raise KeyError(f"No NPC agent with id '{npc_id}'")
-            
+
         # Get NPC's response
         response = agent.reply(player_input)
-        
+
         # Get NPC info for evaluation
         npc_info = {
             'id': agent.persona.npc.id,
             'description': agent.persona.npc.description,
             'background': agent.persona.npc.background,
-            'traits': [trait.trait.name.lower() for trait in agent.persona.npc.character_traits],
+            'traits': [f"{trait.name.lower()}:{trait.description}" for trait in agent.persona.npc.character_traits],
             'trust_level': agent.persona.npc.trust.current,
             'anger_level': agent.persona.npc.anger.current
         }
-        
+
         # Evaluate conversation and get trust/anger changes
         trust_change, anger_change = self.trust_evaluator.evaluate_conversation(
             npc_info=npc_info,
             player_input=player_input,
             npc_response=response.content
         )
-        
+
         # Apply changes to NPC
         if trust_change != 0:
             agent.persona.npc.update_trust(trust_change)
         if anger_change != 0:
             agent.persona.npc.update_anger(anger_change)
-            
+
         return response
 
     from backend.model.npc import NPC

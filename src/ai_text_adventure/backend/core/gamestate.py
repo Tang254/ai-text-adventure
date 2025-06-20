@@ -2,19 +2,19 @@ from backend.model.item import load_items
 from typing import Dict
 from backend.model.puzzle import Puzzle
 
+
 class GameState:
     """
     Holds the full game state: player, map, and current floor.
     """
     from backend.model.player import Player
     from backend.model.map import GameMap
-    
 
     def __init__(self, player: Player, game_map: GameMap, current_floor: int = 0):
         self.player = player
         self.map = game_map
-        self.current_floor = current_floor
-        #[puzzleId, SubPuzzle], initially empty; enables access to puzzles by ID
+        self.current_map_render = None
+        # [puzzleId, SubPuzzle], initially empty; enables access to puzzles by ID
         self.puzzles: Dict[str, Puzzle] = {}
 
     @classmethod
@@ -54,13 +54,8 @@ class GameState:
         # Check if the sanity puzzle exists and assign the player to it
         if isinstance(sanity_puzzle, SanityPuzzle):
             sanity_puzzle.player = player
-        
-        return game_state
 
-    
-        
-    
-    
+        return game_state
 
     def load_from(self, data_dir: str) -> bool:
         """

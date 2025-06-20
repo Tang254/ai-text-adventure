@@ -1,6 +1,6 @@
 from typing import List, Union, Tuple, TYPE_CHECKING
 import random
-from backend.utils.random_utils import load_json, visualize_map
+from backend.utils.random_utils import load_json, visualize_map, visualize_map_blocks
 
 
 class FloorMap:
@@ -37,6 +37,7 @@ class GameMap:
         self.elevators = []
         self.npcs = []
         self.map_dict = self.load_map(map_file)
+        self.visited = []  # Set to track visited cells
 
     def load_map(self, map_file: str) -> dict:
         """
@@ -53,6 +54,16 @@ class GameMap:
                        for map_dict in file["floors"]]
 
         return file
+
+    def update_visited(self, player_position: Union[List[int], int]) -> None:
+        """
+        Update the visited set with the current player position.
+        """
+        if isinstance(player_position, list):
+            player_position = tuple(player_position)
+
+        if player_position not in self.visited and isinstance(player_position, tuple):
+            self.visited.append(player_position)
 
     from backend.model.room import Room, Corridor
     from backend.model.unlockable import ElevatorLink
@@ -77,7 +88,8 @@ class GameMap:
                 description = ""
                 if "c" in cell:
                     """# Hole Metadaten (Beschreibung + Verbindungen) für diesen Korridor
-                    corridor_meta = next((c for c in corridors if c["id"] == cell), None)
+                    corridor_meta = next(
+                        (c for c in corridors if c["id"] == cell), None)
 
                     assert corridor_meta, f"Corridor {cell} not defined."
                     new_cell = Corridor(
@@ -185,10 +197,12 @@ class GameMap:
                 self.get_rooms_at_floor(1, locked=False))
 
         if starting_room_dict.get("description", None):
-            locked_starting_cell.description = starting_room_dict.get("description")
+            locked_starting_cell.description = starting_room_dict.get(
+                "description")
 
         locked_starting_cell.init_player(locked_starting_cell.position)
         print(f"Pos: {locked_starting_cell.position}")
+        self.update_visited(locked_starting_cell.position)
         return locked_starting_cell.position
 
     def randomly_place_npcs(self, player_position: Tuple[Union[Tuple[int], int]] = None) -> None:
@@ -215,9 +229,9 @@ class GameMap:
                     floor_npcs), "Not enough cells to place NPCs."
 
                 for i, npc in enumerate(floor_npcs):
-                    """if npc.id == "npc_echo":
+                    if npc.id == "npc_echo":
                         self.get_cell_at_position(
-                            player_position).add_npcs([npc])"""
+                            player_position).add_npcs([npc])
                     sampled_cells[i].add_npcs([npc])
                     print(f"Placed NPC {npc.id} at {sampled_cells[i].id} ")
 
@@ -239,7 +253,7 @@ class GameMap:
                 locked=door.get("locked", False),
                 connects_to=door.get("connects_to")
             )
-            #print(door_obj.__dict__)
+            # print(door_obj.__dict__)
             output_doors.append(door_obj)
         return output_doors
 
@@ -252,7 +266,7 @@ class GameMap:
         from backend.model.item import Item
 
         pass
-    
+
     def get_by_id(self, id: str) -> Union[Room, Corridor, ElevatorLink, Door, None]:
         """
         Get a room, corridor, or elevator link by its ID.
@@ -278,13 +292,18 @@ class GameMap:
 
 
 if __name__ == "__main__":
-    map = GameMap("map.json")
-    map.randomly_place_npcs()
-    for floor in map.floors:
-        print(floor)
+    map = GameMap("map_og.json")
 
     pos = map.random_init_player()
-    # print(map.get_cell_at_position(pos).exit(pos))
+    pos[1] = 1
+    map.randomly_place_npcs(pos)
+
+    positions = []
+    import itertools
+    for item in list(itertools.product([0, 1, 2], repeat=2)):
+        positions.append((list(item), 1))
+
+    print(visualize_map_blocks(map, pos, visited=positions))
 
     # player_pos = [[0, 2], 1]
     # room = map.get_by_id("r1")

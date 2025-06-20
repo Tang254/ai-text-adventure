@@ -17,7 +17,6 @@ class NPC:
         description: str,
         background: str,
         knowledge: str,
-        description: str,
         character_traits: List[CharacterTrait],
         abilities: List[Ability],
         is_key_npc: bool = False,
@@ -29,7 +28,6 @@ class NPC:
         self.background = background
         self.knowledge = knowledge
         self.character_traits = character_traits
-        self.description = description
         self.abilities = abilities
         self.inventory = Inventory()
         self.floor = floor  # assigned at runtime
@@ -60,7 +58,6 @@ class NPC:
             "description": self.description,
             "background": self.background,
             "knowledge": self.knowledge,
-            "description": self.description,
             "traits": [trait.trait.name.lower() for trait in self.character_traits],
             "trust_level": self.trust.current,
             "anger_level": self.anger.current,
@@ -162,7 +159,6 @@ class NPC:
                          for a in npc_data.get("abilities", [])]
             npc = NPC(
                 id=npc_data["id"],
-                description=npc_data.get("description", ""),
                 background=npc_data.get("background", ""),
                 knowledge=npc_data.get("knowledge", ""),
                 description=npc_data.get("description", ""),
@@ -257,7 +253,6 @@ class NPC:
                 description=npc_data.get("description", ""),
                 background=npc_data.get("background", ""),
                 knowledge=npc_data.get("knowledge", ""),
-                description=npc_data.get("description", ""),
                 character_traits=traits,
                 abilities=abilities,
                 is_key_npc=False,
@@ -280,7 +275,7 @@ class MimicNPC(NPC):
     """
 
     def __init__(
-            self, 
+            self,
             context,
             **kwargs
     ):
@@ -288,7 +283,7 @@ class MimicNPC(NPC):
         self.context = context
         # flag: with if npc.is_mimic: different logic usable
         self.is_mimic = True
-    
+
     # generates response based on players current input and context
     def generate_response(self, player_input: str) -> str:
         from backend.ai.generate_npc import generate_mimic_response
@@ -298,19 +293,6 @@ class MimicNPC(NPC):
             # current player message that the NPC will respond to
             player_input=player_input
         )
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 # test

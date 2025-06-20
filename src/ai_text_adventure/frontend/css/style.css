@@ -23,28 +23,120 @@
         box-shadow: 0 0 10px #FF4500, 0 0 20px #FF6347, 0 0 30px #FF4500;
     }
 }
+
+@keyframes mysticalShift {
+  0%, 100% {
+    background-color: #3b0a45; /* dark purple */
+    color: #c9a0dc; /* light lavender */
+    text-shadow: 0 0 5px #6f42c1;
+    transform: translateX(0) translateY(0);
+  }
+  25% {
+    background-color: #4e1e7a;
+    color: #d4b0f2;
+    text-shadow: 1px 1px 3px #7f55d1;
+    transform: translateX(1px) translateY(-1px);
+  }
+  50% {
+    background-color: #5f2f9d;
+    color: #e0c3ff;
+    text-shadow: 0 0 7px #9b59b6;
+    transform: translateX(-1px) translateY(1px);
+  }
+  75% {
+    background-color: #4e1e7a;
+    color: #d4b0f2;
+    text-shadow: 1px 1px 3px #7f55d1;
+    transform: translateX(1px) translateY(-1px);
+  }
+}
+
+
+@keyframes vertical-wave-skew {
+  0%, 100% {
+    transform: translateY(0) skewX(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-2px) skewX(-5deg);
+    opacity: 0.85;
+  }
+  75% {
+    transform: translateY(0) skewX(0deg);
+    opacity: 1;
+  }
+}
+
+
 @font-face {
-    font-family: 'MedievalSharp';
+    font-family: 'Cardo-Bold';
     src: url(data:font/ttf;base64,{font_base64}) format('truetype');
 }
 
-body, p, h1, h2, h3, h4, h5, h6, ul, ol, li {
-    font-family: 'MedievalSharp';
-    font-size: 12px; /* Adjust as needed */
+.mystic-label {
+  font-size: 24px;
+  font-weight: 600;
+  color: #6f42c1;
+  text-align: center;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  user-select: none;
+  margin-bottom: px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-family: 'Cardo-Bold';
+  display: inline-block;
+  line-height: 0.5 !important;
+
+  animation: vertical-wave-skew 10s ease-in-out infinite;
+}
+
+.block-container {
+        padding-top: 1rem;
+    }
+body {
+    font-family: 'Cardo-Bold' !important;
+}
+.text-field {
+    font-size: 25px !important; /* Adjust as needed */
+    font-family: 'Cardo-Bold' !important;
     color: white; /* Adjust text color if needed */
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+h2 {
+    font-family: 'Cardo-Bold';
+    font-size: 30px !important; /* Adjust as needed */
+    color: white; /* Adjust text color if needed */
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+h3 {
+    font-family: 'Cardo-Bold';
+    font-size: 20px !important; /* Adjust as needed */
+    color: white; /* Adjust text color if needed */
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+
 }
 
 /* Title Styling */
 .title {
-    font-size: 25px !important;
+    font-size: 40px !important;
     color: #8B0000 !important; /* Blood Red */
-    animation: horror-flicker 3s infinite; /* Subtle flickering effect */
-    text-shadow: 2px 2px #480082; /* Deep Purple shadow for contrast */
+    animation: horror-flicker 10s infinite; /* Subtle flickering effect */
+    text-shadow: none; /* Deep Purple shadow for contrast */
+    margin-bottom: 10px;
+    line-height: 0.5 !important;
+
 }
+
 
 /* Subtitle Styling */
 .sub-title {
-    font-size: 18px !important;
+    font-size: 25px !important;
     color: #FF6347 !important; /* Lighter Fiery Orange */
     animation: horror-flicker 3s infinite; /* Subtle flickering effect */
     font-weight: bold;
@@ -53,21 +145,108 @@ body, p, h1, h2, h3, h4, h5, h6, ul, ol, li {
 }
 
 /* Button Styling */
-button[kind="primary"] {
-    font-family: 'MedievalSharp';
+div.stButton > button {
+    font-family: 'Cardo-Bold';
     background-color: #2F2F2F; /* Dark Gray */
     color: #F5F5F5; /* Pale White */
     padding: 10px 20px;
+    margin: 20px 5px 20px 5px;
     border: 2px solid #FF4500; /* Fiery Orange-Red border */
     border-radius: 5px;
     cursor: pointer;
-    font-size: 14px;
     animation: button-pulse 2s infinite; /* Pulsating glow effect */
 }
 
+div.stButton > button p {
+    font-family: 'Cardo-Bold';
+    font-size: 20px !important;
+}
+
 /* Button Hover Effect */
-button[kind="primary"]:hover {
+div.stButton > button:hover {
     background-color: #FF4500; /* Fiery Orange-Red on hover */
     color: #000000; /* Black text for contrast */
     box-shadow: 0 0 20px #FF6347, 0 0 30px #FF4500, 0 0 40px #FF6347; /* Intensified glow effect */
+}
+
+section[data-testid="stSidebar"] button {
+    font-family: 'Cardo-Bold';
+    background-color: transparent !important; /* no color */
+    color: #F5F5F5;
+    padding: 10px 20px;
+    border:  none;           /* No border */
+    border-radius: 0px;
+    cursor: pointer;
+    animation: mysticalShift 10s infinite !important;  /* Pulsating glow effect */
+
+    white-space: nowrap !important;
+}
+
+section[data-testid="stSidebar"] button p {
+    font-family: 'Cardo-Bold';
+    font-size: 18px !important;
+}
+
+section[data-testid="stSidebar"] button:hover {
+    animation: none !important; /* No animation for sidebar buttons */
+    color: #F5F5F5 !important; /* Pale White text for contrast */
+    box-shadow: 
+    0 0 15px #9b59b6,    /* soft purple glow */
+    0 0 25px #8e44ad,    /* deeper purple */
+    0 0 35px #6a0dad,    /* rich violet */
+    0 0 45px #7f00ff;    /* bright mystical purple */
+}
+button[data-testid="stBaseButton-headerNoPadding"] {
+        display: none !important; /* Hide the toggle button */
+    }
+
+section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+    align-items: center !important;
+}
+
+
+section[data-testid="stSidebar"] img {
+    display: block !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    max-width: 80% !important;   /* or 100%, adjust as needed */
+    height: auto !important;
+    padding: 10px 10px 10px 10px !important;
+    border: 1px solid rgb(63, 63, 63);
+    box-shadow: #6b6b6b;
+    text-align: center !important;
+}
+
+/* Also center the parent container of the image */
+section[data-testid="stSidebar"] [data-testid="stFullScreenFrame"] {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {
+    min-height: 10px !important;
+    height: 10px !important;
+    max-height: 10px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+}
+
+/*filling*/
+
+section[data-testid="stSidebar"][data-testid="stSidebarContent"] > div[data-testid="stSidebarUserContent"] {
+    flex: 1 1 0 !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+section[data-testid="stSidebar"][data-testid="stSidebarUserContent"] > div[data-testid="stVerticalBlock"] {
+    flex: 1 1 0 !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
 }

@@ -2,8 +2,8 @@
   "key_npcs": [
     {
       "id": "npc_annVire",
-      "description":"Ann Vire is a delicate 12-year-old girl with pale skin, large eyes, and curly blonde hair. She is normally quiet with her doll, Mimi in her arms.",
-      "background":"Ann Vire presents as a delicate 12-year-old girl with pale skin, large eyes, and an unnaturally calm demeanor. She resides in a locked hospital room on Floor 2, surrounded by childish drawings and clutching her doll, “Mimi.” Official records identify her as the daughter of Dr. Elias Vire, a neuroscientist involved in early consciousness preservation trials. After Ann was diagnosed with terminal brain cancer, Dr. Vire performed an unauthorized consciousness transfer on her. During the procedure, an unidentified non-human entity seized control of Ann’s body, suppressing her original consciousness. The entity now poses as Ann, mimicking a sweet and innocent child, but is cognitively and behaviorally distinct. It uses playful language, sings in rhymes, and exhibits sudden tonal shifts into ancient or threatening registers when provoked. The entity’s current goal is to acquire specific human organs from Floor 2 patients to complete a bodily transformation ritual. Several staff have gone missing after entering her room, and access is now restricted.",
+      "description": "Ann Vire is a delicate 12-year-old girl with pale skin, large eyes, and curly blonde hair. She is normally quiet with her doll, Mimi in her arms.",
+      "background": "Ann Vire presents as a delicate 12-year-old girl with pale skin, large eyes, and an unnaturally calm demeanor. She resides in a locked hospital room on Floor 2, surrounded by childish drawings and clutching her doll, “Mimi.” Official records identify her as the daughter of Dr. Elias Vire, a neuroscientist involved in early consciousness preservation trials. After Ann was diagnosed with terminal brain cancer, Dr. Vire performed an unauthorized consciousness transfer on her. During the procedure, an unidentified non-human entity seized control of Ann’s body, suppressing her original consciousness. The entity now poses as Ann, mimicking a sweet and innocent child, but is cognitively and behaviorally distinct. It uses playful language, sings in rhymes, and exhibits sudden tonal shifts into ancient or threatening registers when provoked. The entity’s current goal is to acquire specific human organs from Floor 2 patients to complete a bodily transformation ritual. Several staff have gone missing after entering her room, and access is now restricted.",
       "knowledge": "The entity inhabiting Ann’s body possesses a full mental map of Floor 2, including concealed storage areas and bypass routes. It is fully aware of the facility’s function as a center for consciousness experiments and views the human researchers with condescension. It has identified which patients on Floor 2 carry the anatomical components necessary for its ritual. The entity knows that a key item — the elevator access key to Floor 3 — is hidden inside its doll, Mimi. However, it will not surrender this key unless its collection is complete. It communicates obliquely, often testing whether others are clever or compliant enough to serve its agenda. It does not reveal its true identity unless pressed or provoked.",
       "traits": ["DeceptivelyInnocent", "Manipulative", "Ancient"],
       "floor": 2,
@@ -79,28 +79,38 @@
           "description": "Can heal the player when gained trust."
         }
       ],
-      "possible_inventory": ["keycard_fragment", "staff_schedule", "strange_tool"]
+      "possible_inventory": [
+        "keycard_fragment",
+        "staff_schedule",
+        "strange_tool"
+      ]
     },
     {
       "floor": 2,
-      "background_template": "A [RESEARCHER_TYPE] who has been on Floor 2 for [TIME_PERIOD]. Although most of times they act normal, they hesitate when Ann is mentioned and seem to be afraid of her.",
+      "background_template": "A [EXPERIMENT_SUBJECT] who has remained on Floor 2 for [TIME_PERIOD], long past what seems reasonable. They are either devoted to Ann with an unsettling fervor: fanatic collectors of organes, tormented souls haunted by her presence and mourning a loss: they keep organs of their loved ones as rememberance, or something else entirely—something no longer living: they keep their organs as momento for their humanity.",
+
       "knowledge_template": [
         "Knows about the player's failed attempt to escape.",
-        "knows the only way to escape is to find the key to the elevator on the third floor, and Ann has the key.",
-        "knows some researchers on the third floor are working on a new consciousness transfer program.",
-        "knows some researchers on the second floor have perserved organs.",
-        "Knows the player used to be a researcher with higher authority.",
-        "Knows the girl on second floor with the doll is Ann Vire."
+        "Knows the only way to escape is to find the key to the elevator on the third floor, and that Ann possesses it.",
+        "Knows certain researchers on the third floor are experimenting with transferring consciousness into preserved tissue.",
+        "Knows the second floor houses preserved organs—some stolen, some donated, some... sentimental.",
+        "Knows the player used to be a researcher with high clearance before 'the incident'.",
+        "Knows the girl on the second floor is Ann Vire—idolized, feared, or both.",
+        "Knows rumors that Ann is no longer entirely human."
       ],
-      "description_template": "A [BODY_TYPE] researcher with [FACIAL_DETAIL] and [CLOTHING_CONDITION]. Their posture is usually [POSTURE], but they tend to [TELLTALE_REACTION] whenever Ann is mentioned. There's a [AURA_QUALITY] to their presence, as if they're trying to appear calm while something coils beneath the surface.",
+
+      "description_template": "A [BODY_TYPE] figure with [FACIAL_DETAIL] and [CLOTHING_CONDITION]. Their stance is [POSTURE], but when Ann is mentioned, they [TELLTALE_REACTION]—either with reverence, fear, or something disturbingly blank. A [AURA_QUALITY] clings to them: the devotion of a fanatic, the sorrow of the grieving, or the stillness of the dead. You catch glimpses of something wrapped and preserved tucked inside their coat, like an offering—or a piece of themselves.",
+
       "possible_traits": [
-        "Analytical",
-        "Resigned",
-        "Perceptive",
-        "Manipulative",
-        "Fearful",
-        "Calculating",
-        "Protective"
+        "Fanatical",
+        "Haunted",
+        "Mournful",
+        "Detached",
+        "Obsessive",
+        "Euphoric",
+        "Dissociative",
+        "Disquieting",
+        "Melancholic"
       ],
       "possible_abilities": [
         {
@@ -112,7 +122,11 @@
           "description": "Can heal the player when gained trust."
         }
       ],
-      "possible_inventory": ["organ_container_eye", "organ_container_heart", "organ_container_brain"]
+      "possible_inventory": [
+        "organ_container_eye",
+        "organ_container_heart",
+        "organ_container_brain"
+      ]
     },
     {
       "floor": 3,
@@ -139,7 +153,11 @@
           "description": "Can heal the player when gained trust."
         }
       ],
-      "possible_inventory": ["exit_password_fragment1", "exit_password_fragment2", "exit_password_fragment3"]
+      "possible_inventory": [
+        "exit_password_fragment1",
+        "exit_password_fragment2",
+        "exit_password_fragment3"
+      ]
     }
   ]
 }
