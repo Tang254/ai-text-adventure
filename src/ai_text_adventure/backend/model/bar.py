@@ -20,7 +20,7 @@ class Bar:
         self.current = max(0, self.current - amount)
 
     def increase(self, amount: int) -> None:
-        self.current = min(self.max, self.current + amount)
+        self.current = max(min(self.max, self.current + amount), 0)
 
     def to_emoji(self) -> str:
         full = "🟥"

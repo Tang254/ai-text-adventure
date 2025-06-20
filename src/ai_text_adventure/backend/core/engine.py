@@ -2,7 +2,7 @@ from backend.core.gamestate import GameState
 from backend.ai.dialogue_manager import DialogueManager
 from backend.ai.function_handler import FunctionCallHandler
 from backend.ai.chat_client import ChatClient, ChatMessage
-from backend.ai.agents import NPCAgent, EnvironmentAgent
+from backend.ai.agents import NPCAgent, EnvironmentAgent, SanityEvaluator
 from backend.ai.context import Context
 from typing import Dict, Any, List
 from backend.model.unlockable import ElevatorLink
@@ -33,6 +33,7 @@ class GameEngine:
         fn_handler: FunctionCallHandler,
         env_agent: EnvironmentAgent,
         npc_fn_handler: FunctionCallHandler,
+        context: Context
     ):
         self.state = state
         self.dialogue = dialogue
@@ -43,6 +44,12 @@ class GameEngine:
         self.npc_fn_handler = npc_fn_handler
 
         self.context = Context()
+        
+        # Create a shared ChatClient for the sanity evaluator
+        shared_client = ChatClient(model="gpt-4o-mini", temperature=0.3, max_tokens=256)
+        self.sanity_evaluator = SanityEvaluator(client=shared_client)
+        # Track items that have already affected sanity to prevent duplicate effects
+        self.sanity_affected_items = set()
 
     ### Initialization ###
 
@@ -64,7 +71,7 @@ class GameEngine:
         # an environment‐focused agent
         env_agent = EnvironmentAgent(fn_handler, state.player)
 
-        engine = cls(state, dialogue, fn_handler, env_agent, npc_fn_handler)
+        engine = cls(state, dialogue, fn_handler, env_agent, npc_fn_handler, Context())
         engine.register_game_functions()
         engine.register_npc_functions()
 
@@ -131,6 +138,7 @@ class GameEngine:
     def pick_up_item(self, item_id: str) -> str:
         """
         Attempt to pick up an item from the room into inventory.
+        Also evaluates the psychological impact on player sanity.
         """
         current_cell = self.state.map.get_cell_at_position(
             self.state.player.position)
@@ -145,6 +153,29 @@ class GameEngine:
             return f"You don't see any such item here."
 
         self.state.player.inventory.add_item(item)
+        
+        # Evaluate sanity impact if this item hasn't been evaluated before
+        if item_id not in self.sanity_affected_items:
+            item_info = {
+                'id': item.id,
+                'name': item.name,
+                'description': item.description
+            }
+            
+            sanity_change = self.sanity_evaluator.evaluate_item_interaction(
+                item_info=item_info,
+                current_sanity=self.state.player.sanity_bar.current
+            )
+            
+            # Apply sanity change
+            if sanity_change != 0:
+                self.state.player.sanity_bar.decrease(abs(sanity_change)) if sanity_change < 0 else self.state.player.sanity_bar.increase(sanity_change)
+            
+            # Mark this item as evaluated
+            self.sanity_affected_items.add(item_id)
+            
+            return f"You took the {item.name}, and added it to your inventory. [Sanity changed by {sanity_change:+d}]"
+        
         return f"You took the {item.name}, and added it to your inventory."
 
     def vector_to_direction(self, target_vector: Tuple[int, int]) -> str:
@@ -152,7 +183,7 @@ class GameEngine:
 
     def get_player_fov(self) -> Dict[str, Any]:
         """
-        Return the current cell’s:
+        Return the current cell's:
 
           - description
           - items (by id)
@@ -321,10 +352,17 @@ class GameEngine:
             # Already in a dialogue
             return f"You are already talking to: {self.in_dialogue['npc_id']}"
 
-        chat_msg = self.dialogue.ask(npc_id, "")
+        response, sanity_change = self.dialogue.ask(npc_id, "", self.state.player.sanity_bar.current)
         self.in_dialogue["npc_id"] = npc_id
+        
+        # Apply sanity change from the conversation
+        if sanity_change != 0:
+            if sanity_change < 0:
+                self.state.player.sanity_bar.decrease(abs(sanity_change))
+            else:
+                self.state.player.sanity_bar.increase(sanity_change)
 
-        return chat_msg.content
+        return response.content
 
     ############################
     ### NPCS FUNCTIONS CALLS ###

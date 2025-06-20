@@ -9,7 +9,7 @@ from backend.ai.persona import Persona
 from backend.utils.random_utils import load_json
 from backend.ai.chat_client import ChatClient, ChatMessage
 from backend.model.item import load_items
-from backend.ai.trust_evaluator import TrustEvaluator
+from backend.ai.agents import TrustEvaluator, SanityEvaluator
 
 def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, output_file=None):
     """
@@ -214,11 +214,18 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
         print("\n=== Begin Conversation ===")
         print(f"\n{npc.id}: {opening_dialogues.get(selected_choice, 'Hello there.')}")
         print(f"\nYou are now talking to {npc.id}. Type 'exit' to end the conversation.")
-        print("Type 'stats' to see current trust/anger levels.")
+        print("Type 'stats' to see current trust/anger levels and sanity.")
         
         # Initialize chat client for NPC responses
         client = ChatClient()
-        trust_evaluator = TrustEvaluator()
+        
+        # Create shared client for evaluators
+        shared_client = ChatClient(model="gpt-4o-mini", temperature=0.3, max_tokens=256)
+        trust_evaluator = TrustEvaluator(client=shared_client)
+        sanity_evaluator = SanityEvaluator(client=shared_client)
+        
+        # Initialize player sanity (for testing purposes)
+        player_sanity = 100
         
         while True:
             # Get user input
@@ -233,6 +240,7 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
             if user_input.lower() == 'stats':
                 print(f"\nCurrent Trust: {npc.trust.current}/{npc.trust.max}")
                 print(f"Current Anger: {npc.anger.current}/{npc.anger.max}")
+                print(f"Current Sanity: {player_sanity}/100")
                 continue
             
             # Get NPC alignment (trust and anger levels)
@@ -274,6 +282,14 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
                 npc_response=response.content
             )
             
+            # Evaluate the conversation for sanity changes
+            sanity_change = sanity_evaluator.evaluate_conversation(
+                npc_info=npc_info,
+                player_input=user_input,
+                npc_response=response.content,
+                current_sanity=player_sanity
+            )
+            
             # Apply changes
             if trust_change != 0:
                 npc.update_trust(trust_change)
@@ -281,6 +297,9 @@ def test_persona_with_floor_npc(floor=None, use_key_npc=None, npc_index=None, ou
             if anger_change != 0:
                 npc.update_anger(anger_change)
                 print(f"[Anger changed by {anger_change:+d}]")
+            if sanity_change != 0:
+                player_sanity = max(0, min(100, player_sanity + sanity_change))
+                print(f"[Sanity changed by {sanity_change:+d}]")
     
     return npc, persona
 

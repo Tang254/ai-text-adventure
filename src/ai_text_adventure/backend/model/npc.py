@@ -161,7 +161,6 @@ class NPC:
                 id=npc_data["id"],
                 background=npc_data.get("background", ""),
                 knowledge=npc_data.get("knowledge", ""),
-                description=npc_data.get("description", ""),
                 character_traits=CharacterTrait.get_trait_by_names(
                     [trait.upper() for trait in npc_data.get("traits", [])]),
                 abilities=abilities,
