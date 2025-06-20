@@ -30,8 +30,9 @@ def encode_b64(buffer):
 def start_engine():
     global engine
     engine = GameEngine.initialize()
-    response, role_response, profiles, map = engine.process_input("")
-    return {"response": response, "profiles": profiles, "role_response": role_response, "map": encode_b64(map)}, 200
+    response, role_response, profiles, map_file = engine.process_input("")
+    map_file = encode_b64(map_file) if map_file else None
+    return {"response": response, "profiles": profiles, "role_response": role_response, "map": map_file}, 200
 
     # for testing
     # response = engine.enter_dialogue("Idk what to put here?")
@@ -43,8 +44,9 @@ def interact(prompt: str):
     """
     Interact with the game engine using a prompt.
     """
-    response, role_response, profiles, map = engine.process_input(prompt)
-    return {"response": response, "profiles": profiles, "role_response": role_response, "map": encode_b64(map)}, 200
+    response, role_response, profiles, map_file = engine.process_input(prompt)
+    map_file = encode_b64(map_file) if map_file else None
+    return {"response": response, "profiles": profiles, "role_response": role_response, "map": map_file}, 200
 
 
 def main():

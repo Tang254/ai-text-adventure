@@ -133,7 +133,7 @@ else:
 for speaker, _, text in chat_to_render:
     st.markdown(
         f"<h2 class='sub-title'>{speaker}:</h2>"
-        + f"<p class='text-field'>{text}</p>",
+        + f"<div class='text-field'><p>{text}</p></div>",
         unsafe_allow_html=True
     )
     # add_space()

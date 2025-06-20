@@ -68,13 +68,11 @@ class DialogueManager:
             current_sanity=player_sanity
         )
 
-        # Apply changes to NPC
-        if trust_change != 0:
-            agent.persona.npc.update_trust(trust_change)
-        if anger_change != 0:
-            agent.persona.npc.update_anger(anger_change)
-
-        return response, sanity_change
+        return response, {
+            "trust": trust_change,
+            "anger": anger_change,
+            "sanity": sanity_change
+        }
 
     from backend.model.npc import NPC
 

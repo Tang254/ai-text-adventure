@@ -159,6 +159,7 @@ class NPC:
                          for a in npc_data.get("abilities", [])]
             npc = NPC(
                 id=npc_data["id"],
+                description=npc_data.get("description", ""),
                 background=npc_data.get("background", ""),
                 knowledge=npc_data.get("knowledge", ""),
                 character_traits=CharacterTrait.get_trait_by_names(

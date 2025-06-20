@@ -44,9 +44,10 @@ class GameEngine:
         self.npc_fn_handler = npc_fn_handler
 
         self.context = Context()
-        
+
         # Create a shared ChatClient for the sanity evaluator
-        shared_client = ChatClient(model="gpt-4o-mini", temperature=0.3, max_tokens=256)
+        shared_client = ChatClient(
+            model="gpt-4o-mini", temperature=0.3, max_tokens=256)
         self.sanity_evaluator = SanityEvaluator(client=shared_client)
         # Track items that have already affected sanity to prevent duplicate effects
         self.sanity_affected_items = set()
@@ -71,7 +72,8 @@ class GameEngine:
         # an environment‐focused agent
         env_agent = EnvironmentAgent(fn_handler, state.player)
 
-        engine = cls(state, dialogue, fn_handler, env_agent, npc_fn_handler, Context())
+        engine = cls(state, dialogue, fn_handler,
+                     env_agent, npc_fn_handler, Context())
         engine.register_game_functions()
         engine.register_npc_functions()
 
@@ -153,7 +155,7 @@ class GameEngine:
             return f"You don't see any such item here."
 
         self.state.player.inventory.add_item(item)
-        
+
         # Evaluate sanity impact if this item hasn't been evaluated before
         if item_id not in self.sanity_affected_items:
             item_info = {
@@ -161,21 +163,22 @@ class GameEngine:
                 'name': item.name,
                 'description': item.description
             }
-            
+
             sanity_change = self.sanity_evaluator.evaluate_item_interaction(
                 item_info=item_info,
                 current_sanity=self.state.player.sanity_bar.current
             )
-            
+
             # Apply sanity change
             if sanity_change != 0:
-                self.state.player.sanity_bar.decrease(abs(sanity_change)) if sanity_change < 0 else self.state.player.sanity_bar.increase(sanity_change)
-            
+                self.state.player.sanity_bar.decrease(abs(
+                    sanity_change)) if sanity_change < 0 else self.state.player.sanity_bar.increase(sanity_change)
+
             # Mark this item as evaluated
             self.sanity_affected_items.add(item_id)
-            
+
             return f"You took the {item.name}, and added it to your inventory. [Sanity changed by {sanity_change:+d}]"
-        
+
         return f"You took the {item.name}, and added it to your inventory."
 
     def vector_to_direction(self, target_vector: Tuple[int, int]) -> str:
@@ -352,15 +355,15 @@ class GameEngine:
             # Already in a dialogue
             return f"You are already talking to: {self.in_dialogue['npc_id']}"
 
-        response, sanity_change = self.dialogue.ask(npc_id, "", self.state.player.sanity_bar.current)
-        self.in_dialogue["npc_id"] = npc_id
-        
-        # Apply sanity change from the conversation
+        response, meter_changes = self.dialogue.ask(
+            npc_id, "", self.state.player.sanity_bar.current)
+
+        sanity_change = meter_changes.get("sanity_change", 0)
         if sanity_change != 0:
-            if sanity_change < 0:
-                self.state.player.sanity_bar.decrease(abs(sanity_change))
-            else:
-                self.state.player.sanity_bar.increase(sanity_change)
+            # Update player's sanity based on the NPC's response
+            self.update_sanity(sanity_change)
+
+        self.in_dialogue["npc_id"] = npc_id
 
         return response.content
 
@@ -372,7 +375,6 @@ class GameEngine:
         """
         Enter dialogue with a specific NPC.
         """
-        print(npc_id)
         if not self.in_dialogue["npc_id"]:
             return ""
 
@@ -462,6 +464,13 @@ class GameEngine:
         npc.trust.decrease(clipped_amount)
         return f"NPC trusts you less."
 
+    def update_sanity(self, sanity_change: int) -> None:
+        if sanity_change != 0:
+            if sanity_change < 0:
+                self.state.player.sanity_bar.decrease(abs(sanity_change))
+            else:
+                self.state.player.sanity_bar.increase(sanity_change)
+
     ########################
     ### INPUT PROCESSING ###
     ########################
@@ -492,49 +501,51 @@ class GameEngine:
         # Example
         profiles = {"Player": None, "NPC": None}
         try:
-            pre_game_step_resp = self.level_logic(input_str)
             if self.in_dialogue["npc_id"]:
 
-                resp = self.dialogue.ask(self.in_dialogue["npc_id"], input_str)
-                self.fn_handler.handle(resp)
-                profiles["Player"] = self.get_updated_player_viz()
+                response, meter_changes = self.dialogue.ask(
+                    self.in_dialogue["npc_id"], input_str)
+
+                trust_change, anger_change, sanity_change = meter_changes.get(
+                    "trust_change", 0), meter_changes.get("anger_change", 0), meter_changes.get("sanity_change", 0)
+                print(
+                    f"Trust change: {trust_change}, Anger change: {anger_change}, Sanity change: {sanity_change}")
+                if anger_change != 0 or trust_change != 0:
+                    npc = self.dialogue.find_agent(
+                        self.in_dialogue["npc_id"]).persona.npc
+                    npc.update_anger(anger_change)
+                    npc.update_trust(trust_change)
+
+                if sanity_change != 0:
+                    self.update_sanity(sanity_change)
+
+                self.fn_handler.handle(response)
+                response = response.content
+
                 if not self.in_dialogue["npc_id"]:
                     # convo ended
                     profiles["NPC"] = None
+                    profiles["Player"] = self.get_updated_player_viz()
                     return f"You step away from the NPC...\n{self.process_navigation_input(input_str)}", "Narrator", profiles, self.state.current_map_render
 
-                # npc vizualization
-                profiles["NPC"] = self.get_npc_viz()
-
-                if pre_game_step_resp:
-                    resp.content = f"{resp.content}\n{pre_game_step_resp}"
-
-                game_step_resp = self.game_step(input_str)
-                if game_step_resp:
-                    resp.content = f"{resp.content}\n{game_step_resp}"
-
-                return resp.content, self.in_dialogue["npc_id"], profiles, self.state.current_map_render
-                # self.fn_handler.handle(chat_msg)
             else:
 
-                response = self.process_navigation_input(input_str)
-                print("ok")
-                profiles["Player"] = self.get_updated_player_viz()
-                print("ok")
-                if self.in_dialogue["npc_id"]:
-                    profiles["NPC"] = self.get_npc_viz()
-
-                if pre_game_step_resp:
-                    response = f"{response}\n{pre_game_step_resp}"
-
-                game_step_resp = self.game_step(input_str)
-                if game_step_resp:
-                    response = f"{response}\n{game_step_resp}"
-
+                response = self.process_navigation_input(
+                    input_str)
                 self.state.current_map_render = visualize_map_blocks(
                     self.state.map, self.state.player.position, self.state.map.visited)
 
-                return response, self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator", profiles, self.state.current_map_render
+            profiles["Player"] = self.get_updated_player_viz()
+
+            if self.in_dialogue["npc_id"]:
+                profiles["NPC"] = self.get_npc_viz()
+
+            step_result = self.game_step(input_str)
+
+            if step_result:
+                response = f"{response}\n{step_result}"
+            print(self.state.current_map_render)
+            return response, self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator", profiles, self.state.current_map_render
 
         except Exception as e:
             error_message = f"CRITICAL. Exception in backend detected: {e}"
@@ -580,7 +591,20 @@ class GameEngine:
                             return return_msg
         return None
 
-    def level_logic(self, user_input):
+    def game_step(self, user_input):
+        step_result = ""
+
+        level_output = self.level_step(user_input)
+        if level_output:
+            step_result += f"\n{level_output}"
+
+        post_turn_output = self.post_turn_status_step(user_input)
+        if post_turn_output:
+            step_result += f"\n{post_turn_output}"
+
+        return step_result
+
+    def level_step(self, user_input):
         # Runs before every game step
 
         # Find the cell object where the player is
@@ -608,7 +632,7 @@ class GameEngine:
 
         return None
 
-    def game_step(self, user_input) -> str:
+    def post_turn_status_step(self, user_input) -> str:
         # TODO: Implement a check for the Sanity Puzzle (player.sanity < 30...) and also implement the Sanity Puzzle Mimic NPC (that acts like the player himself)
         # Also here we can implement poison effect (if player.poisoned: health -= 5...)
         # This method is called after each interaction (i.e. prompt) of the player (at the end), the output is appended to the llm response. So make the return value game output worthy.

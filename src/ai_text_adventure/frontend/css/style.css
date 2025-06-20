@@ -99,7 +99,7 @@
 body {
     font-family: 'Cardo-Bold' !important;
 }
-.text-field {
+.text-field *{
     font-size: 25px !important; /* Adjust as needed */
     font-family: 'Cardo-Bold' !important;
     color: white; /* Adjust text color if needed */
