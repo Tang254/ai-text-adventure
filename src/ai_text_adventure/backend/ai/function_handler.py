@@ -24,6 +24,7 @@ class FunctionCallHandler:
         if message.function_call:
             fn_name = message.function_call.name
             args = message.function_call.arguments
+            print("FUNCTION CALL DETECTED", fn_name, args)
             if not args:
                 args = {}
             else:

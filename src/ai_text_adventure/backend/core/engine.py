@@ -74,8 +74,12 @@ class GameEngine:
 
         engine = cls(state, dialogue, fn_handler,
                      env_agent, npc_fn_handler, Context())
+
         engine.register_game_functions()
         engine.register_npc_functions()
+
+        # for testing purposes
+        engine.place_player(([0, 0], 2))
 
         return engine
 
@@ -91,12 +95,11 @@ class GameEngine:
 
         # entering / exiting dialogue
         self.fn_handler.register("enter_dialogue", self.enter_dialogue)
-        self.fn_handler.register("exit_dialogue", self.exit_dialogue)
 
         # item interactions
         self.fn_handler.register("inspect_item", self.inspect_item)
         self.fn_handler.register("pick_up_item", self.pick_up_item)
-
+        self.fn_handler.register("give_items_to_npc", self.give_items_to_npc)
         # inventory
         self.fn_handler.register("describe_inventory", self.describe_inventory)
 
@@ -105,7 +108,8 @@ class GameEngine:
         self.npc_fn_handler.register("end_conversation", self.exit_dialogue)
         self.npc_fn_handler.register("heal_player", self.heal_player)
         self.npc_fn_handler.register("poison_player", self.poison_player)
-        self.npc_fn_handler.register("give_item", self.give_item)
+        self.npc_fn_handler.register(
+            "give_item_to_player", self.give_item_to_player)
         self.npc_fn_handler.register("increase_trust", self.increase_trust)
         self.npc_fn_handler.register("decrease_trust", self.decrease_trust)
 
@@ -211,6 +215,7 @@ class GameEngine:
         print("2")
         # 3) Door on this cell?
         door = getattr(cell, "door", None)
+
         if door:
             connected_cell_pos = self.state.map.get_by_id(
                 door.connects_to).position
@@ -219,7 +224,7 @@ class GameEngine:
                 "locked": door.locked,
                 "description": door.description,
                 "type": "door",
-                "position": self.vector_to_direction(get_direction_vector(player_pos[0], connected_cell_pos[0]))
+                "position": self.vector_to_direction(get_direction_vector(connected_cell_pos[0], player_pos[0]))
             })
         print("3")
         # 4) Elevator on this cell?
@@ -249,6 +254,12 @@ class GameEngine:
                 # Calculate the direction vector from player to target
                 target_direction = self.vector_to_direction(
                     get_direction_vector(player_pos[0], target_pos[0]))
+
+                print("DIRECTION VECTOR", get_direction_vector(
+                    player_pos[0], target_pos[0]))
+                print("DIRECTION", self.vector_to_direction(
+                    get_direction_vector(player_pos[0], target_pos[0])))
+
                 print("6")
                 if isinstance(target, Corridor):
                     fov["continuations"].append({
@@ -367,6 +378,31 @@ class GameEngine:
 
         return response.content
 
+    def give_items_to_npc(self, npc_id: str, item_ids: List[str]) -> str:
+        """
+        Give items to npc.
+        """
+        if not self.in_dialogue["npc_id"]:
+            return ""
+        npc = self.dialogue.find_agent(npc_id).persona.npc
+
+        item_exchange_puzzle = self.puzzles["item_exchange"]
+        output = ""
+        if npc.id == item_exchange_puzzle.npc_id:
+            for item in item_ids:
+                if item_exchange_puzzle.check_correct_item(item) and self.state.player.inventory.has_item(item):
+                    npc.inventory.add_item(item)
+                    self.state.player.inventory.remove_item(item)
+                    npc.update_trust(item_exchange_puzzle.trust_increase)
+                    output += f"You gave {item.name} to {npc.name}. {npc.name} reacted positively.\n"
+
+                elif not self.state.player.inventory.has_item(item):
+                    output += f"You don't have the item: {item} in your inventory."
+
+                elif not item_exchange_puzzle.check_correct_item(item):
+                    output += f"You offered {item.name} to {npc_id}, but it clearly struck a nerve. {npc_id} responded with irritation.\n"
+        return output
+
     ############################
     ### NPCS FUNCTIONS CALLS ###
     ############################
@@ -421,7 +457,7 @@ class GameEngine:
                 return f"NPC is not angry enough."
         return f"This character can't heal the player."
 
-    def give_item(self, npc_id: str, item_id: str) -> str:
+    def give_item_to_player(self, npc_id: str, item_id: str) -> str:
         """
         Give an item to the player via an NPC.
         """
@@ -429,14 +465,11 @@ class GameEngine:
             return ""
         npc = self.dialogue.find_agent(npc_id).persona.npc
 
-        for item in npc.inventory:
-            if item.id == item_id:
-                # Give the item to the player
-                self.state.player.inventory.add_item(item)
-                npc.inventory.remove_item(item)
-                return f"You received {item.name}."
-
-        return f"This character doesn't have the item."
+        item = npc.give_item(item_id, self.state.player.inventory)
+        if item:
+            return f"You received {item.name}."
+        else:
+            return f"This character doesn't have the item."
 
     def increase_trust(self, npc_id: str, amount: int) -> str:
         if not self.in_dialogue["npc_id"]:
@@ -472,13 +505,25 @@ class GameEngine:
                 self.state.player.sanity_bar.increase(sanity_change)
 
     ########################
+    ### TEST FUNCTIONS   ###
+    ########################
+    def place_player(self, position: Tuple[int, int]) -> str:
+        """
+        Place the player at a specific position on the map.
+        """
+        if not self.state.map.is_valid_position(position):
+            print("Invalid position on the map.")
+        else:
+            self.state.player.position = position
+            print(f"Player placed at {position}.")
+
+    ########################
     ### INPUT PROCESSING ###
     ########################
 
     def get_npc_viz(self) -> str:
         npc_id = self.in_dialogue["npc_id"]
         agent = self.dialogue.find_agent(npc_id)
-        print(agent)
         npc = agent.persona.npc
         return visualize_npc_bars(npc)
 
@@ -544,7 +589,6 @@ class GameEngine:
 
             if step_result:
                 response = f"{response}\n{step_result}"
-            print(self.state.current_map_render)
             return response, self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator", profiles, self.state.current_map_render
 
         except Exception as e:

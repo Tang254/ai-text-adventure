@@ -69,9 +69,9 @@ class DialogueManager:
         )
 
         return response, {
-            "trust": trust_change,
-            "anger": anger_change,
-            "sanity": sanity_change
+            "trust_change": trust_change,
+            "anger_change": anger_change,
+            "sanity_change": sanity_change
         }
 
     from backend.model.npc import NPC

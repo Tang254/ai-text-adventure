@@ -65,6 +65,23 @@ class GameMap:
         if player_position not in self.visited and isinstance(player_position, tuple):
             self.visited.append(player_position)
 
+    def is_valid_position(self, position: Union[List[int], int]) -> bool:
+        """
+        Check if the position is valid (within bounds of the map).
+        """
+        if isinstance(position, list):
+            position = tuple(position)
+
+        if not isinstance(position, tuple) or len(position) != 2 or len(position[0]) != 2 or not isinstance(position[1], int):
+            return False
+
+        floor_number = position[1] - 1
+        if floor_number < 0 or floor_number >= len(self.floors):
+            return False
+
+        row, col = position[0]
+        return 0 <= row < len(self.floors[floor_number].floor_grid) and 0 <= col < len(self.floors[floor_number].floor_grid[row])
+
     from backend.model.room import Room, Corridor
     from backend.model.unlockable import ElevatorLink
 

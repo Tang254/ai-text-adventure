@@ -32,12 +32,21 @@
         }
       ],
       "rooms": [
-        { "id": "r_22_1", "description": "The walls are lined with padded material, though many panels have been torn open, revealing wires underneath.",
-          "items": ["doll_mimi"]},
-        { "id": "r_23_1", "description": "A single overhead bulb buzzes loudly, casting warped shadows that seem to move on their own.",
-          "items": ["power_box"]},
-        { "id": "r_13_1", "description": "Medical equipment lies scattered, long since broken. A wheelchair rests in the corner, facing the wall.",
-          "items": ["lever"]}
+        {
+          "id": "r_22_1",
+          "description": "A room with walls lined with padded material, though many panels have been torn open, revealing wires underneath.",
+          "items": ["doll_mimi"]
+        },
+        {
+          "id": "r_23_1",
+          "description": "A room with a single overhead bulb buzzing loudly, casting warped shadows that seem to move on their own.",
+          "items": ["power_box"]
+        },
+        {
+          "id": "r_13_1",
+          "description": "A room with scattered medical equipment, long since broken. A wheelchair rests in the corner, facing the wall.",
+          "items": ["lever"]
+        }
       ],
       "corridors": [
         {
@@ -54,20 +63,20 @@
         },
         {
           "id": "c_21_1",
-          "description": "Broken tiles line the floor, and a soft breeze seems to flow against your skin, despite no visible vents.",
-          "leads_to": ["c_11_1", "c_32_1","d_22_1", "e_31_1"],
+          "description": "A corridor with broken tiles line the floor, and a soft breeze seems to flow against your skin, despite no visible vents.",
+          "leads_to": ["c_11_1", "c_32_1", "d_22_1", "e_31_1"],
           "items": []
         },
         {
           "id": "c_32_1",
-          "description": "The walls here are streaked with dark residue. Every step echoes too loudly.",
-          "leads_to": ["c_21_1","c_33_1"],
+          "description": "A corridor with walls streaked with dark residue. Every step echoes too loudly.",
+          "leads_to": ["c_21_1", "c_33_1"],
           "items": []
         },
         {
           "id": "c_33_1",
-          "description": "It\u2019s dim here, and you feel the urge to move quickly through this stretch.",
-          "leads_to": ["c_32_1","d_23_1"],
+          "description": "A dim corridor, and you feel the urge to move quickly through this stretch.",
+          "leads_to": ["c_32_1", "d_23_1"],
           "items": []
         }
       ],
@@ -112,32 +121,44 @@
         }
       ],
       "rooms": [
-        { "id": "r_11_2", "description": "Tiny furniture is scattered about. Some toys lie in perfect condition, others broken beyond repair.",
-          "items": []},
-        { "id": "r_22_2", "description": "A cracked mirror stands against the wall, reflecting a hallway that doesn\u2019t seem to exist.",
-          "items": []},
-        { "id": "r_23_2", "description": "The floor is covered in scribbles, as if someone practiced writing over and over again.",
-          "items": []},
-        { "id": "r_33_2", "description": "Strange, sweet smells fill the air, masking an undercurrent of rot.",
-          "items": [] }
+        {
+          "id": "r_11_2",
+          "description": "Room with scattered furniture. Some toys lie in perfect condition, others broken beyond repair.",
+          "items": []
+        },
+        {
+          "id": "r_22_2",
+          "description": "Room with a cracked mirror standing against the wall, reflecting a hallway that doesn\u2019t seem to exist.",
+          "items": []
+        },
+        {
+          "id": "r_23_2",
+          "description": "The floor of this room is covered in scribbles, as if someone practiced writing over and over again.",
+          "items": []
+        },
+        {
+          "id": "r_33_2",
+          "description": "Within this room a strange, sweet smells fills the air, masking an undercurrent of rot.",
+          "items": []
+        }
       ],
       "corridors": [
         {
           "id": "c_12_2",
           "description": "Colorful tiles lead down this hallway, many cracked or missing. A lullaby echoes faintly.",
-          "leads_to": ["c_13_2", "c_32_2","d_11_2", "d_22_2", "e_21_2"],
+          "leads_to": ["c_13_2", "c_32_2", "d_11_2", "d_22_2", "e_21_2"],
           "items": []
         },
         {
           "id": "c_13_2",
-          "description": "This stretch feels longer than it should. No matter how far you walk, the exit seems equally distant.",
+          "description": "This stretch of this corridor feels longer than it should. No matter how far you walk, the exit seems equally distant.",
           "leads_to": ["c_12_2", "d_23_2"],
           "items": []
         },
         {
           "id": "c_32_2",
-          "description": "Drawings of eyes cover the walls, all seeming to follow your movement.",
-          "leads_to": ["c_12_2","e_31_1","d_33_2"],
+          "description": "A dark passage leading to a red light with drawings of eyes, all seeming to follow your movement.",
+          "leads_to": ["c_12_2", "e_31_1", "d_33_2"],
           "items": []
         }
       ],
@@ -175,18 +196,27 @@
         }
       ],
       "rooms": [
-        { "id": "r_22_3", "description": "Beakers and lab instruments are scattered across metal tables. Some still contain unidentifiable liquids.",
-          "items": [] },
-        { "id": "r_23_3", "description": "A large observation window looks out into blackness. It reflects only your own anxious expression.",
-          "items": [] },
-        { "id": "r_31_3", "description": "Old filing cabinets line the walls. Many drawers hang open, documents strewn about.",
-          "items": []}
+        {
+          "id": "r_22_3",
+          "description": "In this room beakers and lab instruments are scattered across metal tables. Some still contain unidentifiable liquids.",
+          "items": []
+        },
+        {
+          "id": "r_23_3",
+          "description": "This room has a large observation window that looks out into blackness. It reflects only your own anxious expression.",
+          "items": []
+        },
+        {
+          "id": "r_31_3",
+          "description": "A room with old filing cabinets lining the walls. Many drawers hang open, documents strewn about.",
+          "items": []
+        }
       ],
       "corridors": [
         {
           "id": "c_12_3",
           "description": "Sterile and cold, this corridor reflects the clinical nature of this level. You feel exposed here.",
-          "leads_to": ["c_13_3", "c_32_3","d_22_3","e_11_3"],
+          "leads_to": ["c_13_3", "c_32_3", "d_22_3", "e_11_3"],
           "items": []
         },
         {
@@ -197,13 +227,13 @@
         },
         {
           "id": "c_32_3",
-          "description": "You hear mechanical clicking under the floor. The pattern is almost rhythmic.",
-          "leads_to": ["c_12_3","c_33_3", "d_31_3"],
+          "description": "This corridor is loud with mechanical clicking under the floor. The pattern is almost rhythmic.",
+          "leads_to": ["c_12_3", "c_33_3", "d_31_3"],
           "items": []
         },
         {
           "id": "c_33_3",
-          "description": "There\u2019s a strange pressure in your ears here, like a shift in air density.",
+          "description": "This corridor seems to have a strange pressure affecting in your ears, like a shift in air density.",
           "leads_to": ["c_32_3", "d_23_3"],
           "items": []
         }
@@ -243,4 +273,3 @@
     }
   ]
 }
-

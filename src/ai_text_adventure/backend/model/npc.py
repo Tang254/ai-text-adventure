@@ -1,9 +1,9 @@
-from typing import List, Union, Tuple
+from typing import List, Union, Tuple, Optional
 from backend.model.traits import CharacterTrait
 from backend.model.bar import Bar, BarName
 from backend.model.inventory import Inventory
 from backend.model.ability import Ability
-from backend.ai.context import Context
+from backend.model.item import Item
 
 
 class NPC:
@@ -104,7 +104,7 @@ class NPC:
     #     else:
     #         bar.decrease(abs(change))
 
-    def give_item(self, item_id: str, receiver_inventory: Inventory) -> None:
+    def give_item(self, item_id: str, receiver_inventory: Inventory) -> Optional[Item]:
         """
         Transfer an item from NPC to player (or vice versa).
         """
@@ -113,9 +113,8 @@ class NPC:
             if item.id == item_id:
                 self.inventory.remove_item(item)
                 receiver_inventory.add_item(item)
-                return
-        raise ValueError(
-            f"{self.id} does not have item 'item_id' in inventory.")
+                return item
+        return None
 
     # def use_ability(self, ability_name: str, state) -> None:
     #     """
