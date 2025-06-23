@@ -44,7 +44,7 @@ class ElevatorLink(Unlockable):
         self.from_pos = from_position
         self.to_pos = to_position
 
-    def get_desstination(self, player_position: Tuple[Union[Tuple[int], int]]) -> Tuple[Union[Tuple[Union[Tuple[int], int]], str]]:
+    def get_destination(self, player_position: Tuple[Union[Tuple[int], int]]) -> Tuple[Union[Tuple[Union[Tuple[int], int]], str]]:
         assert player_position == self.from_pos or player_position == self.to_pos, "Elevator not reachable."
         return self.to_pos, "UP" if player_position == self.from_pos else self.to_pos, "DOWN"
 

@@ -299,13 +299,19 @@ class GameEngine:
             (e for e in self.state.map.elevators if e.id == unlockable_id), None)
         if elev:
             # if elev.check_if_unlockable(self.state):
+            # Check if elevator is locked
+            if elev.locked:
+                return "The elevator is locked."
+            
+            # Unlock the elevator if it was locked
             elev.unlock(self.state)
             # update position
             coords, floor = elev.to_pos
-            coordinates = []
-            for coord in coords:
-                coordinates.append(coord-1)
-            self.state.player.position = (coordinates, floor)
+            #coordinates = []
+            #for coord in coords:
+                #coordinates.append(coord-1)
+            #self.state.player.position = (coordinates, floor)
+            self.state.player.position = (coords, floor)
             print(f"You step into the elevator and arrive at floor {floor}.")
             return f"You step into the elevator and arrive at floor {floor}."
             # else:
@@ -342,12 +348,20 @@ class GameEngine:
                 return f"You move into corridor {dest.id}."
             elif isinstance(dest, ElevatorLink):
                 print("g")
-                # TODO: IMPLEMENT THIS ELEVATOR LINK PART
+                # Check if elevator is locked
+                if dest.locked:
+                    return "The elevator is locked."
+                
+                # Unlock the elevator if it was locked
                 dest.unlock(self.state)
-                coords, floor = dest.to_position
+                coords, floor = dest.to_pos
                 self.state.player.position = (coords, floor)
                 return f"You step into the elevator and arrive at floor {floor}."
             elif isinstance(dest, Door):
+                # Check if door is locked
+                if dest.locked:
+                    return "The door is locked."
+                
                 dest.unlock(self.state)
                 room_id = dest.room_id
                 room_obj = self.state.map.get_by_id(room_id)

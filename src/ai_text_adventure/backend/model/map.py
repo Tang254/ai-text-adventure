@@ -46,8 +46,8 @@ class GameMap:
         from backend.model.unlockable import ElevatorLink
 
         file = load_json(map_file, write=False)
-        self.elevators = [ElevatorLink(elevator_dict["id"], (elevator_dict["from_position"]["coordinates"], elevator_dict["from_position"]["floor"]),
-                                       (elevator_dict["to_position"]["coordinates"], elevator_dict["to_position"]["floor"]), elevator_dict["description"], elevator_dict["locked"])
+        self.elevators = [ElevatorLink(elevator_dict["id"], (elevator_dict["from_position"]["coordinates"], int(elevator_dict["from_position"]["floor"])),
+                                       (elevator_dict["to_position"]["coordinates"], int(elevator_dict["to_position"]["floor"])), elevator_dict["description"], elevator_dict["locked"])
                           for elevator_dict in file["elevators"]]
 
         self.floors = [FloorMap(map_dict["level"], self.parse_grid(map_dict), map_dict["description"], map_dict["side_npc_count"])
