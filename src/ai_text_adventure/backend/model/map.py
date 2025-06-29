@@ -246,6 +246,12 @@ class GameMap:
                     floor_npcs), "Not enough cells to place NPCs."
 
                 for i, npc in enumerate(floor_npcs):
+                    # testing
+                    if npc.id == "npc_annVire":
+                        self.get_cell_at_position(
+                            ([0, 0], 2)).add_npcs([npc])
+
+                    # testing
                     if npc.id == "npc_echo":
                         self.get_cell_at_position(
                             player_position).add_npcs([npc])
@@ -294,7 +300,11 @@ class GameMap:
                     if cell.id == id:
                         return cell
 
-        return self.get_door(id)
+                    door = getattr(cell, "door", None)
+                    if door and getattr(door, "id", None) == id:
+                        return door
+
+        return None
 
     def get_door(self, door_id: str) -> Door:
         from backend.model.room import Room

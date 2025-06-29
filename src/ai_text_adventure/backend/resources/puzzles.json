@@ -1,90 +1,71 @@
 [
-    {
-        "id": "power_puzzle",
-        "type": "lever",
-        "description": "A rusty lever somewhere on this floor is connected to the main power box. It looks like pulling it could restore the facility’s power.",
-        "target_item_id": "power_box",
-        "solve_patterns": [
-            "flip lever",
-            "pull lever",
-            "use lever",
-            "flick lever",
-            "activate lever",
-            ".*lever.*"
-        ]
-    },
-    {
-        "id": "girl_puzzle_1",
-        "description": "When the world grows cold and even the warmest gaze turns to frost, I seek the chill that lingers in a stare untouched by flame. Bring me what sees without warmth, and perhaps I shall trust you.",
-        "type": "item_exchange",
-        "requirements": ["eyes_cold"],
-        "npc": "npc_annVire",
-        "reward": "trust",
-        "previous_puzzle": null,
-        "trust_reward": 25,
-        "anger_penalty": 30
-    },
-    {
-        "id": "girl_puzzle_2",
-        "description": "A silent rhythm echoes within, unseen yet fierce—a secret dance beneath fragile ribs. If you can offer me the proof of a heart that beats with restless thunder, my faith in you will grow.",
-        "type": "item_exchange",
-        "requirements": ["heart_pulsing"],
-        "npc": "npc_annVire",
-        "reward": "trust",
-        "previous_puzzle": "girl_puzzle_1",
-        "trust_reward": 25,
-        "anger_penalty": 20
-    },
-    {
-        "id": "girl_puzzle_3",
-        "description": "Beneath the surface, where words cannot reach, some souls wear their truths in patterns and ink. If you carry a mark that whispers of hidden journeys, reveal it to me—only then will the locked doors yield",
-        "type": "item_exchange",
-        "requirements": ["skin_tattooed"],
-        "npc": "npc_annVire",
-        "reward": "key_card",
-        "previous_puzzle": "girl_puzzle_2",
-        "trust_reward": 50,
-        "anger_penalty": 10
-    },
-    {
-        "id": "doctor",
-        "description": "Convince the doctor to help you...",
-        "type": "trust",
-        "requirements": [],
-        "npc": "npc_drEliasVire",
-        "reward": "needle",
-        "required_trust": 80
-    },
-    {
-        "id": "password",
-        "description": "Enter the password to unlock the gate.",	
-        "type": "password",
-        "requirements": [],
-        "password": "1234ubuntu",
-        "max_time": 600
-    },
-    {
-        "id": "sanity_limit",
-        "description": "Don't lose your mind...",
-        "type": "sanity",
-        "requirements": [],
-        "min_sanity": 30
-    },
-    {
-        "id": "timer_escape",
-        "description": "Leave the cell in time!",
-        "type": "timer",
-        "duration": 600
-    },
-    {
-        "id": "timer_LLM",
-        "description": "Convince the LLM to let you leave the cell!",
-        "type": "trust",
-        "requirements": [],
-        "npc": "npc_echo",
-        "reward": {"100": "open_exit"},
-        "solves_puzzles": ["timer_escape"]
-    }
-    
-
+  {
+    "id": "power_puzzle",
+    "type": "lever",
+    "description": "A rusty lever somewhere on this floor is connected to the main power box. It looks like pulling it could restore the facility’s power.",
+    "target_item_id": "power_box",
+    "solve_patterns": [
+      "flip lever",
+      "pull lever",
+      "use lever",
+      "flick lever",
+      "activate lever",
+      ".*lever.*"
+    ]
+  },
+  {
+    "id": "girl_puzzle",
+    "description": "When the world grows cold and even the warmest gaze turns to frost, I seek the chill that lingers in a stare untouched by flame. Bring me what sees without warmth, and perhaps I shall trust you.",
+    "type": "item_exchange",
+    "requirements": [
+      "doll_mimi",
+      "organ_container_eye",
+      "organ_container_heart",
+      "organ_container_brain"
+    ],
+    "npc": "npc_annVire",
+    "reward": "trust",
+    "previous_puzzle": null,
+    "trust_reward": 25,
+    "anger_penalty": 30
+  },
+  {
+    "id": "doctor",
+    "description": "Convince the doctor to help you...",
+    "type": "trust",
+    "requirements": [],
+    "npc": "npc_drEliasVire",
+    "reward": "needle",
+    "required_trust": 80
+  },
+  {
+    "id": "password",
+    "description": "Enter the password to unlock the gate.",
+    "type": "password",
+    "requirements": [],
+    "password": "1234ubuntu",
+    "max_time": 600
+  },
+  {
+    "id": "sanity_limit",
+    "description": "Don't lose your mind...",
+    "type": "sanity",
+    "requirements": [],
+    "min_sanity": 30
+  },
+  {
+    "id": "timer_escape",
+    "description": "Leave the cell in time!",
+    "type": "timer",
+    "duration": 600
+  },
+  {
+    "id": "timer_LLM",
+    "description": "Convince the LLM to let you leave the cell!",
+    "type": "trust",
+    "requirements": [],
+    "npc": "npc_echo",
+    "reward": { "100": "open_exit" },
+    "solves_puzzles": ["timer_escape"]
+  }
 ]

@@ -23,7 +23,7 @@ As the in-universe narrator, respond with **one immersive paragraph** that fulfi
 - Highlight every such element in the paragraph using this format: `<strong><em>element</em></strong>`.
 - For directional cues use directions specified in environment_information.
 
-**You MUST mention each and every object listed in the environment information, Corridor, door, item, hazard, or NPC from the environment input — no exceptions.**
+**You MUST explicitly mention each and every object listed in the environment information, Corridor, door, item, hazard, or NPC from the environment input — no exceptions.**
 
 ### ✅ 2. Narrate the Player's Action
 

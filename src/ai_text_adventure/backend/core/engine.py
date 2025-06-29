@@ -105,7 +105,7 @@ class GameEngine:
 
     def register_npc_functions(self):
         self.npc_fn_handler.register("describe_fov", self.get_player_fov)
-        self.npc_fn_handler.register("end_conversation", self.exit_dialogue)
+        self.npc_fn_handler.register("exit_dialogue", self.exit_dialogue)
         self.npc_fn_handler.register("heal_player", self.heal_player)
         self.npc_fn_handler.register("poison_player", self.poison_player)
         self.npc_fn_handler.register(
@@ -302,15 +302,15 @@ class GameEngine:
             # Check if elevator is locked
             if elev.locked:
                 return "The elevator is locked."
-            
+
             # Unlock the elevator if it was locked
             elev.unlock(self.state)
             # update position
             coords, floor = elev.to_pos
-            #coordinates = []
-            #for coord in coords:
-                #coordinates.append(coord-1)
-            #self.state.player.position = (coordinates, floor)
+            # coordinates = []
+            # for coord in coords:
+            # coordinates.append(coord-1)
+            # self.state.player.position = (coordinates, floor)
             self.state.player.position = (coords, floor)
             print(f"You step into the elevator and arrive at floor {floor}.")
             return f"You step into the elevator and arrive at floor {floor}."
@@ -351,7 +351,7 @@ class GameEngine:
                 # Check if elevator is locked
                 if dest.locked:
                     return "The elevator is locked."
-                
+
                 # Unlock the elevator if it was locked
                 dest.unlock(self.state)
                 coords, floor = dest.to_pos
@@ -361,7 +361,7 @@ class GameEngine:
                 # Check if door is locked
                 if dest.locked:
                     return "The door is locked."
-                
+
                 dest.unlock(self.state)
                 room_id = dest.room_id
                 room_obj = self.state.map.get_by_id(room_id)
@@ -380,8 +380,14 @@ class GameEngine:
             # Already in a dialogue
             return f"You are already talking to: {self.in_dialogue['npc_id']}"
 
+        # check if you have the doll to Ann Vire
+        if npc_id == "npc_annVire":
+            npc = self.dialogue.find_agent(npc_id).persona.npc
+            if not npc.inventory.has_item("doll_mimi"):
+                return "She looks at you with a blank stare, and asks: 'Have you seen mimi?'"
+
         response, meter_changes = self.dialogue.ask(
-            npc_id, "", self.state.player.sanity_bar.current)
+            npc_id, "Hi", self.state.player.sanity_bar.current)
 
         sanity_change = meter_changes.get("sanity_change", 0)
         if sanity_change != 0:
@@ -396,25 +402,30 @@ class GameEngine:
         """
         Give items to npc.
         """
-        if not self.in_dialogue["npc_id"]:
-            return ""
         npc = self.dialogue.find_agent(npc_id).persona.npc
 
-        item_exchange_puzzle = self.puzzles["item_exchange"]
+        item_exchange_puzzle = self.state.puzzles["girl_puzzle"]
         output = ""
-        if npc.id == item_exchange_puzzle.npc_id:
+        if npc.id == item_exchange_puzzle.npc.id:
             for item in item_ids:
                 if item_exchange_puzzle.check_correct_item(item) and self.state.player.inventory.has_item(item):
-                    npc.inventory.add_item(item)
-                    self.state.player.inventory.remove_item(item)
-                    npc.update_trust(item_exchange_puzzle.trust_increase)
-                    output += f"You gave {item.name} to {npc.name}. {npc.name} reacted positively.\n"
+
+                    item_obj = self.state.player.inventory.select_by_id(item)
+                    npc.inventory.add_item(item_obj)
+                    self.state.player.inventory.remove_item(item_obj)
+                    npc.update_trust(item_exchange_puzzle.trust_reward)
+                    output += f"You gave {item_obj.name} to {npc_id}. {npc_id} reacted positively.\n"
+
+                elif not item_exchange_puzzle.check_correct_item(item) and self.state.player.inventory.has_item(item):
+
+                    item_obj = self.state.player.inventory.select_by_id(item)
+                    output += f"You offered {item_obj.name} to {npc_id}, but it clearly struck a nerve. {npc_id} responded with irritation.\n"
+                    npc.update_anger(item_exchange_puzzle.anger_penalty)
 
                 elif not self.state.player.inventory.has_item(item):
                     output += f"You don't have the item: {item} in your inventory."
 
-                elif not item_exchange_puzzle.check_correct_item(item):
-                    output += f"You offered {item.name} to {npc_id}, but it clearly struck a nerve. {npc_id} responded with irritation.\n"
+        print("OUTPUT", output)
         return output
 
     ############################
@@ -683,7 +694,53 @@ class GameEngine:
 
         # F2 Floor Logic
         if self.state.player.position[1] == 2:
-            pass
+            ann_puzzle = self.state.puzzles.get("girl_puzzle", None)
+            assert ann_puzzle is not None, "Ann's puzzle is not defined in the game state."
+            mimi_door = self.state.map.get_door("d_23_2")
+            mimi_room = self.state.map.get_by_id(mimi_door.room_id)
+
+            # check if puzzle is solved, unlock mimi's door
+            ann_puzzle.validate()
+            if ann_puzzle.is_solved:
+                if mimi_door.locked:
+                    # Event of mimi coming to life
+                    EVENT_STRING = """
+                    Ann lets out a soft, unsettling laugh, her eye shimmering with mischief.
+                    “It’s time,” she whispers.
+                    She draws a familiar doll from her pocket and places it on the floor. It's the same doll you gave her, "mimi". 
+                    “She’s waited long enough.” says ann, while kneeling. She begins a quiet chant. The air grows heavier. The doll’s eyes flicker with a strange, pulsing light.
+                    “Mimi, my dear,” she whispers, “you’re free now.”
+                    The doll’s eyes snap open. It scans the room, then locks onto you.
+                    “You’re it,” it says softly—then vanishes.
+                    A door creaks open somewhere nearby.
+                    Ann giggles. “Mimi’s awake now. You should go find her.”
+                    """
+
+                    # unlock the door to mimi's room
+                    mimi_door.unlock(self.state)
+
+                    # return event string
+                    return EVENT_STRING
+
+            # trigger key event if player accessed mimi's room
+            if self.state.player.position == mimi_room.position:
+                EVENT_STRING = """
+                The doll sits motionless in the center of the cluttered room. Toys lie slumped in unnatural angles, their glass eyes glinting dimly in the weak light.
+                Mimi’s head jerks upright. Her mouth—sewn shut for years—splits open with a soft, tearing sound.
+                “Thank you,” she whispers, in a voice not meant for a child’s toy. It echoes faintly. “I am awake now… and so will you be.. soon”
+                She raises a small, trembling hand. Nestled in her palm, rusted and stained, is a delicate iron key. Her fingers uncurl slowly, as though peeling away something rotten.
+                “You may take it,” she says, tilting her head in an unnatural, creaking motion. “But the doors it opens remember blood. They always do.”
+                Her porcelain eyelids flutter—though they shouldn't—and her gaze fixes somewhere far beyond the room.
+                “They said I wasn’t a girl anymore,” she murmurs, head tilting sharply to the side. “They sewed me back into Mimi. To see if memory could haunt porcelain...”
+                “They called this a facility. It is not. It is a mausoleum of borrowed bodies and stolen names.”
+                Mimi’s mouth closes again, thread winding itself back without touch.
+                The key drops from her hand. "You may take it now".
+                And all the other toys smile.
+                And from every toy in the room… a faint whisper rises: "Remember me."
+                """
+
+                # return event string
+                return EVENT_STRING
 
         if self.state.player.position[1] == 3:
             pass

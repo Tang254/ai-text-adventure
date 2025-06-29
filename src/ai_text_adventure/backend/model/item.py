@@ -42,7 +42,7 @@ class Item:
         position: tuple = None,
         # Whether the item is currently activated (e.g., a power box)
         activated: bool = None,
-        args:dict = None
+        args: dict = None
     ):
         self.id = id
         self.name = name
@@ -54,8 +54,13 @@ class Item:
         # The NPC or room currently holding the item
         self.holder = None
 
-
+    def __str__(self):
+        """
+        Returns a string representation of the item.
+        """
+        return f"Item(id={self.id}, name={self.name}, description={self.description}, movable={self.movable}, position={self.position}, activated={self.activated})"
     # Converts the item into a dictionary, useful for saving or transmitting
+
     def to_dict(self) -> dict:
         """
         Converts the item into a dictionary, useful for saving or transmitting.
@@ -95,7 +100,7 @@ class Item:
         return getattr(unlockable, 'key_id', None) == self.id
 
     def use_lever(self, state):
-        ## Only for lever
+        # Only for lever
         if not "lever" in str(self.id):
             return "This is not a lever!"
 
@@ -107,6 +112,7 @@ class Item:
                 return "You pull the lever. You hear a distant click as the power box hums to life."
             elif box and getattr(box, "activated", False):
                 return "The power box is already activated."
+
 
 def get_item(id: str) -> Item:
     return items.get(id, None)

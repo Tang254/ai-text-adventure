@@ -49,7 +49,7 @@ class GameState:
             # Example: If a puzzle in puzzles.json specifies "npc": "doctor", the game can quickly find the NPC object for "doctor"
             npc_registry={npc.id: npc for npc in game_map.npcs}
         )
-
+        print(game_state.puzzles)
         sanity_puzzle = game_state.puzzles.get("sanity_limit")
         # Check if the sanity puzzle exists and assign the player to it
         if isinstance(sanity_puzzle, SanityPuzzle):

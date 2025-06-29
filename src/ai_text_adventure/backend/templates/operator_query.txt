@@ -25,7 +25,9 @@ Player Command:
 
 - If the player refers to their **inventory**, backpack, or carried items, always call `describe_inventory()`.
 
-- Never invent or guess IDs. If something is not present in environment_information, do **not** call any function. Instead, respond in-character with confusion or describe an inability to act.
+- If the player attempts to give, hand over, offer, or present items to an NPC, match the named items to player_inventory and the NPC to environment_information, then call: give_items_to_npc(npc_id=..., item_ids=[...])
+
+- Never invent IDs.
 
 - Do **not** call any function with placeholder values like `'unknown'`, `null`, or fabricated text.
 

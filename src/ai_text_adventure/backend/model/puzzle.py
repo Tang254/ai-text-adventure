@@ -99,6 +99,7 @@ class ItemExchangePuzzle(Puzzle):
         self.previous_puzzle = previous_puzzle
         self.trust_reward = trust_reward
         self.anger_penalty = anger_penalty
+        self.is_solved = False
 
     def get_reward(self) -> str:
         """

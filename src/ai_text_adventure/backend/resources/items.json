@@ -21,13 +21,6 @@
     "args": {}
   },
   {
-    "id": "skin_tattooed",
-    "name": "Tattooed Skin",
-    "description": "A patch of pale skin, inked with a cryptic symbol. The tattoo seems to shift and change as you look at it, almost as if it has a life of its own.",
-    "movable": true,
-    "args": {}
-  },
-  {
     "id": "key_2f_to_3f",
     "name": "Elevator Key (2F-3F)",
     "description": "A brass key labeled for the elevator connecting Floor 2 to Floor 3. Slightly warm to the touch.",
@@ -116,13 +109,13 @@
     "name": "Rusty Lever",
     "description": "A rusty lever protruding from the wall—pulling it might restore the power.",
     "movable": false,
-    "args": {"target_item_id": "power_box"}
+    "args": { "target_item_id": "power_box" }
   },
   {
     "id": "power_box",
     "name": "Power Box",
     "description": "A power box that controls the elevator system. It is currently inactive and needs you to restore power.",
     "movable": false,
-    "args": {"activated": false}
+    "args": { "activated": false }
   }
 ]
