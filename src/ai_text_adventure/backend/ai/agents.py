@@ -68,7 +68,8 @@ class Agent:
             operator_messages.append(operator_msg)
 
             # d) extend context of operator
-            self.operator_context.add_message(operator_msg)
+            self.operator_context.add_message(ChatMessage(
+                role="user", content="player_input:\n" + player_input))
 
             # e) send operator query
             operator_reply = self.client.send(
@@ -105,15 +106,15 @@ class Agent:
                 role="user", content=self.persona.query_prompt.format(player_command=player_input, command_outcome=function_response, player_status=self.get_player_status(), environment_information=self.get_fov(), player_inventory=str(self.persona.player.inventory)))
             messages.append(narrator_msg)
 
-            # d) extend context of narrator
-            self.context.add_message(narrator_msg)
-
             # e) send narrator query
             narrator_reply = self.client.send(
                 messages)
 
-            # Save context
+            # d) extend context of narrator
+            self.context.add_message(ChatMessage(
+                role="user", content=f" player_input:\n {player_input}\n command_outcome:\n {function_response}"))
 
+            self.context.add_message(narrator_reply)
             return narrator_reply
 
         else:
@@ -135,7 +136,8 @@ class Agent:
             messages.append(user_msg)
 
             # d) extend context of NPC
-            self.context.add_message(user_msg)
+            self.context.add_message(ChatMessage(
+                role="user", content="player_input:\n" + player_input))
 
             # e) Call AzureOpenAI
             reply_msg = self.client.send(
@@ -433,7 +435,7 @@ class NPCAgent(Agent):
                 }
             },
             {
-                "name": "end_conversation",
+                "name": "exit_dialogue",
                 "description": "End the conversation with the current NPC, call this whenever the Player wants to move away, do something else or not talk to you anymore",
                 "parameters": {
                     "type": "object",
