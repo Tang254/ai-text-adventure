@@ -74,6 +74,9 @@ class NPC:
         Parameters:
             amount (int): Amount to change trust by (can be positive or negative)
         """
+        if getattr(self, 'trust_blocked', False) and amount > 0:
+            print(f"You cannot increase trust with {self.id}. You might need something to clear the mind of {self.id}.")
+            return
         self.trust.increase(amount)
 
     def update_anger(self, amount: int) -> None:
@@ -257,6 +260,10 @@ class NPC:
                 is_key_npc=False,
                 floor=floor
             )
+
+            if floor == 3:
+                npc.anger.current = 100  # Set anger to max for floor 3
+                npc.trust_block = True  # Block trust updates on floor 3
 
             if "inventory" in npc_data:
                 for item in npc_data["inventory"]:

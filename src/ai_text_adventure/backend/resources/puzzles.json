@@ -52,7 +52,7 @@
         "type": "trust",
         "requirements": [],
         "npc": "npc_drEliasVire",
-        "reward": "needle",
+        "reward": "vaccine",
         "required_trust": 80
     },
     {
