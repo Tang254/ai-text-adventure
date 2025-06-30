@@ -376,14 +376,19 @@ class GameEngine:
         """
         Enter dialogue with a specific NPC.
         """
+        print(f"DEBUG: enter_dialogue called with npc_id: {npc_id}")
+        print(f"DEBUG: Current in_dialogue state: {self.in_dialogue}")
+        
         if self.in_dialogue["npc_id"]:
             # Already in a dialogue
+            print(f"DEBUG: Already in dialogue with {self.in_dialogue['npc_id']}")
             return f"You are already talking to: {self.in_dialogue['npc_id']}"
 
         # check if you have the doll to Ann Vire
         if npc_id == "npc_annVire":
             npc = self.dialogue.find_agent(npc_id).persona.npc
             if not npc.inventory.has_item("doll_mimi"):
+                print(f"DEBUG: Ann Vire doesn't have doll_mimi, returning special message")
                 return "She looks at you with a blank stare, and asks: 'Have you seen mimi?'"
 
         response, meter_changes = self.dialogue.ask(
@@ -395,6 +400,7 @@ class GameEngine:
             self.update_sanity(sanity_change)
 
         self.in_dialogue["npc_id"] = npc_id
+        print(f"DEBUG: Set in_dialogue to: {self.in_dialogue}")
 
         return response.content
 
@@ -436,11 +442,16 @@ class GameEngine:
         """
         Enter dialogue with a specific NPC.
         """
+        print(f"DEBUG: exit_dialogue called with npc_id: {npc_id}")
+        print(f"DEBUG: Current in_dialogue state: {self.in_dialogue}")
+        
         if not self.in_dialogue["npc_id"]:
+            print(f"DEBUG: Not in dialogue, nothing to exit")
             return ""
 
         # chat_msg = self.dialogue.ask(npc_id, "Bye for now.")
         self.in_dialogue["npc_id"] = None
+        print(f"DEBUG: Reset in_dialogue to: {self.in_dialogue}")
 
         # return chat_msg.content
 
@@ -571,7 +582,11 @@ class GameEngine:
         # Example
         profiles = {"Player": None, "NPC": None}
         try:
+            print(f"DEBUG: process_input called with: '{input_str}'")
+            print(f"DEBUG: Current in_dialogue state: {self.in_dialogue}")
+            
             if self.in_dialogue["npc_id"]:
+                print(f"DEBUG: Routing input to NPC: {self.in_dialogue['npc_id']}")
 
                 response, meter_changes = self.dialogue.ask(
                     self.in_dialogue["npc_id"], input_str)
@@ -580,25 +595,35 @@ class GameEngine:
                     "trust_change", 0), meter_changes.get("anger_change", 0), meter_changes.get("sanity_change", 0)
                 print(
                     f"Trust change: {trust_change}, Anger change: {anger_change}, Sanity change: {sanity_change}")
-                if anger_change != 0 or trust_change != 0:
+               #if anger_change != 0 or trust_change != 0:
+                   #npc = self.dialogue.find_agent(
+                       #self.in_dialogue["npc_id"]).persona.npc
+                   #npc.update_anger(anger_change)
+                   #npc.update_trust(trust_change)
+
+                if sanity_change != 0:
+                    self.update_sanity(sanity_change)
+
+                #self.fn_handler.handle(response)
+                self.npc_fn_handler.handle(response)
+                response = response.content
+
+                # Only update NPC trust/anger if we're still in dialogue (function call didn't end it)
+                if self.in_dialogue["npc_id"] and (anger_change != 0 or trust_change != 0):
                     npc = self.dialogue.find_agent(
                         self.in_dialogue["npc_id"]).persona.npc
                     npc.update_anger(anger_change)
                     npc.update_trust(trust_change)
 
-                if sanity_change != 0:
-                    self.update_sanity(sanity_change)
-
-                self.fn_handler.handle(response)
-                response = response.content
-
                 if not self.in_dialogue["npc_id"]:
                     # convo ended
+                    print(f"DEBUG: Conversation ended, in_dialogue reset to: {self.in_dialogue}")
                     profiles["NPC"] = None
                     profiles["Player"] = self.get_updated_player_viz()
                     return f"You step away from the NPC...\n{self.process_navigation_input(input_str)}", "Narrator", profiles, self.state.current_map_render
 
             else:
+                print(f"DEBUG: Routing input to Narrator (EnvironmentAgent)")
 
                 response = self.process_navigation_input(
                     input_str)
@@ -614,7 +639,10 @@ class GameEngine:
 
             if step_result:
                 response = f"{response}\n{step_result}"
-            return response, self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator", profiles, self.state.current_map_render
+            
+            current_agent = self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator"
+            print(f"DEBUG: Returning response from agent: {current_agent}")
+            return response, current_agent, profiles, self.state.current_map_render
 
         except Exception as e:
             error_message = f"CRITICAL. Exception in backend detected: {e}"

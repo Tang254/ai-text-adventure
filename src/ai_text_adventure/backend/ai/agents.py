@@ -140,8 +140,12 @@ class Agent:
                 role="user", content="player_input:\n" + player_input))
 
             # e) Call AzureOpenAI
+            print(f"DEBUG: Sending functions to LLM: {self.function_defs}")
             reply_msg = self.client.send(
                 messages, functions=self.function_defs)
+
+            print(f"DEBUG: NPC response content: {reply_msg.content}")
+            print(f"DEBUG: NPC function call: {reply_msg.function_call}")
 
             messages.append(reply_msg)
 
@@ -419,7 +423,7 @@ class NPCAgent(Agent):
         fn_handler: FunctionCallHandler,
         function_defs: Optional[List[Dict]] = None,
     ):
-        super().__init__(persona, client, context, fn_handler, self.define_functions())
+        super().__init__(persona, client, context, fn_handler, function_defs=self.define_functions())
 
     def reply(self, player_input: str):
         return super().reply(player_input, is_narrator=False)

@@ -34,5 +34,6 @@ You are to simulate the Non-Player Character (NPC) described below. For each sec
   - Made-up IDs
   - Placeholder values (e.g., `"unknown"`, `null`, `"???"`)
 - If a required value is missing, describe the player's hesitation or the system's failure to act — but **do not** perform an action.
-- If the player's input is a farewell or exit phrase (e.g. “goodbye”, “I must go”, “I leave the conversation”, “thanks, see you later”, or "Go to xyz"), immediately call the function `exit_dialogue` with the NPC's ID.
+- **CRITICAL: When calling functions, use the function calling mechanism provided by the system. Do NOT write function calls as text in your response.**
+- **CRITICAL: If the player's input contains ANY farewell or exit phrase (e.g. "goodbye", "bye", "I must go", "I leave the conversation", "thanks, see you later", "farewell", "good night", "I'm done", "that's all", or "Go to xyz"), you MUST immediately call the function `exit_dialogue` with the NPC's ID using the function calling mechanism. Do NOT write "exit_dialogue(npc_id)" as text.**
 
