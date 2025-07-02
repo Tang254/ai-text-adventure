@@ -25,9 +25,11 @@ As the in-universe narrator, respond with **one immersive paragraph** that fulfi
 
 **You MUST explicitly mention each and every object listed in the environment information, Corridor, door, item, hazard, or NPC from the environment input — no exceptions.**
 
-### ✅ 2. Narrate the Player's Action
+### ✅ 2. Narrate the Player's Action or Event
 
-- Integrate the outcome of the player command into the scene. If there's no major result, narrate how the world reacts to the attempt.
+- If the outcome contains a block marked with `[EVENT]`, focus on **immersively detailing the event** as described, keeping the mysterious and eerie atmosphere alive.  
+- Minimize direct mention of the player’s command or its specifics, letting the event itself take center stage.  
+- If there is no `[EVENT]` marker, integrate the outcome of the player command into the scene naturally, showing how the world reacts to the attempt.
 
 ### ✅ 3. Handle NPC Reactions
 

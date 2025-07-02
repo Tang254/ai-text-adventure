@@ -68,7 +68,7 @@ class DialogueManager:
             current_sanity=player_sanity
         )
 
-        return response, {
+        return response.content, {
             "trust_change": trust_change,
             "anger_change": anger_change,
             "sanity_change": sanity_change

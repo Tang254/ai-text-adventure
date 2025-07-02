@@ -36,7 +36,15 @@ class Agent:
 
     def get_fov(self) -> str:
         return self.fn_handler.registry["describe_fov"]()
+    
+    def describe(self, player_input: str, outcome: Optional[str]) -> str:
+        narrator_msg = ChatMessage(
+                role="user", content=self.persona.query_prompt.format(player_command=player_input, command_outcome=outcome, player_status=self.get_player_status(), environment_information=self.get_fov(), player_inventory=str(self.persona.player.inventory)))
 
+        return self.client.send(
+                [narrator_msg]).content
+
+    
     def reply(self, player_input: str, is_narrator=False) -> ChatMessage:
         """
         - Add the player's message to history.
@@ -151,6 +159,9 @@ class Agent:
             # f) If model requested a function call, dispatch it
             if reply_msg.function_call:
                 print("Function call detected:", reply_msg.function_call.name)
+
+                print(self.function_defs)
+                print(self.fn_handler.registry)
                 function_response = self.fn_handler.handle(reply_msg)
 
                 function_response_msg = ChatMessage(
@@ -419,7 +430,7 @@ class NPCAgent(Agent):
         fn_handler: FunctionCallHandler,
         function_defs: Optional[List[Dict]] = None,
     ):
-        super().__init__(persona, client, context, fn_handler, self.define_functions())
+        super().__init__(persona, client, context, fn_handler, None, self.define_functions())
 
     def reply(self, player_input: str):
         return super().reply(player_input, is_narrator=False)
@@ -436,18 +447,19 @@ class NPCAgent(Agent):
             },
             {
                 "name": "exit_dialogue",
-                "description": "End the conversation with the current NPC, call this whenever the Player wants to move away, do something else or not talk to you anymore",
+                "description": "Immediately call this function when the player says goodbye, bye, farewell, 'I must go', 'I leave the conversation', 'thanks, see you later', 'good night', 'I'm done', 'that's all', or any phrase that indicates the player wants to stop talking or end the interaction. This function ends the conversation with the specified NPC.",
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "npc_id": {
-                            "type": "string",
-                            "description": "The ID of the NPC to stop talking to"
-                        }
+                    "npc_id": {
+                        "type": "string",
+                        "description": "The unique identifier of the NPC the player is currently speaking with."
+                    }
                     },
                     "required": ["npc_id"]
                 }
-            },
+                }
+                ,
             {
                 "name": "heal_player",
                 "description": "Heal the player using the current NPC, call this whenever the Player asks for healing or the NPC offers healing",

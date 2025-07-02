@@ -124,7 +124,7 @@
         {
           "id": "r_11_2",
           "description": "Room with scattered furniture. Some toys lie in perfect condition, others broken beyond repair.",
-          "items": ["doll_mimi"]
+          "items": ["doll_mimi", "organ_container_eye", "organ_container_heart", "organ_container_brain"]
         },
         {
           "id": "r_22_2",

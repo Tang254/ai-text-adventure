@@ -238,7 +238,6 @@ class MapVisualizer:
         invis_edges = set()
         vis_ids = [item[0] for item in vis_nodes[0]]
         invis_ids = [item[0] for item in invis_nodes[0]]
-        print(vis_nodes)
         for link in self.links:
             if link[0] in vis_ids and link[1] in vis_ids:
                 vis_edges.add((link[0], link[1]))
@@ -370,8 +369,7 @@ def visualize_npc_bars(npc):
 def matches_solve_pattern(cmd: str, patterns: list[str]) -> bool:
 
     c = cmd.lower()
-    print(c)
-    print(patterns)
+   
     for pat in patterns:
         if pat.lower() in cmd:
             return True

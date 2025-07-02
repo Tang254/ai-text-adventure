@@ -255,10 +255,10 @@ class GameEngine:
                 target_direction = self.vector_to_direction(
                     get_direction_vector(player_pos[0], target_pos[0]))
 
-                print("DIRECTION VECTOR", get_direction_vector(
-                    player_pos[0], target_pos[0]))
-                print("DIRECTION", self.vector_to_direction(
-                    get_direction_vector(player_pos[0], target_pos[0])))
+                # print("DIRECTION VECTOR", get_direction_vector(
+                #     player_pos[0], target_pos[0]))
+                # print("DIRECTION", self.vector_to_direction(
+                #     get_direction_vector(player_pos[0], target_pos[0])))
 
                 print("6")
                 if isinstance(target, Corridor):
@@ -285,7 +285,7 @@ class GameEngine:
                         "position": target_direction
                     })
 
-        print(f"Current FOV: {fov}")
+        # print(f"Current FOV: {fov}")
         return fov
 
     def move_to(self, unlockable_id: str) -> str:
@@ -396,7 +396,7 @@ class GameEngine:
 
         self.in_dialogue["npc_id"] = npc_id
 
-        return response.content
+        return response
 
     def give_items_to_npc(self, npc_id: str, item_ids: List[str]) -> str:
         """
@@ -425,7 +425,6 @@ class GameEngine:
                 elif not self.state.player.inventory.has_item(item):
                     output += f"You don't have the item: {item} in your inventory."
 
-        print("OUTPUT", output)
         return output
 
     ############################
@@ -442,7 +441,7 @@ class GameEngine:
         # chat_msg = self.dialogue.ask(npc_id, "Bye for now.")
         self.in_dialogue["npc_id"] = None
 
-        # return chat_msg.content
+        return f"You step back and end the conversation with {npc_id}."
 
     def heal_player(self, npc_id: str) -> str:
         """
@@ -486,7 +485,7 @@ class GameEngine:
         """
         Give an item to the player via an NPC.
         """
-        if not self.in_dialogue["npc_id"]:
+        if self.in_dialogue["npc_id"]:
             return ""
         npc = self.dialogue.find_agent(npc_id).persona.npc
 
@@ -572,7 +571,7 @@ class GameEngine:
         profiles = {"Player": None, "NPC": None}
         try:
             if self.in_dialogue["npc_id"]:
-
+                print("IN DIALOGUE", self.in_dialogue["npc_id"])
                 response, meter_changes = self.dialogue.ask(
                     self.in_dialogue["npc_id"], input_str)
 
@@ -589,17 +588,17 @@ class GameEngine:
                 if sanity_change != 0:
                     self.update_sanity(sanity_change)
 
-                self.fn_handler.handle(response)
-                response = response.content
+                # self.fn_handler.handle(response)
+                # response = response.content
 
-                if not self.in_dialogue["npc_id"]:
-                    # convo ended
-                    profiles["NPC"] = None
-                    profiles["Player"] = self.get_updated_player_viz()
-                    return f"You step away from the NPC...\n{self.process_navigation_input(input_str)}", "Narrator", profiles, self.state.current_map_render
+                # if not self.in_dialogue["npc_id"]:
+                #     # convo ended
+                #     profiles["NPC"] = None
+                #     profiles["Player"] = self.get_updated_player_viz()
+                #     return response, "Narrator", profiles, self.state.current_map_render
 
             else:
-
+                print("NOT IN DIALOGUE", self.in_dialogue["npc_id"])
                 response = self.process_navigation_input(
                     input_str)
                 self.state.current_map_render = visualize_map_blocks(
@@ -608,12 +607,14 @@ class GameEngine:
             profiles["Player"] = self.get_updated_player_viz()
 
             if self.in_dialogue["npc_id"]:
+                print("IN DIALOGUE", self.in_dialogue["npc_id"])
                 profiles["NPC"] = self.get_npc_viz()
 
             step_result = self.game_step(input_str)
 
             if step_result:
-                response = f"{response}\n{step_result}"
+                response = self.env_agent.describe(response, step_result)
+
             return response, self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator", profiles, self.state.current_map_render
 
         except Exception as e:
@@ -626,10 +627,10 @@ class GameEngine:
                 profiles["NPC"] = self.get_npc_viz()
             return error_message, curr_agent, profiles, self.state.current_map_render
 
+
     def process_navigation_input(self, text):
         # free form exploration
         env_resp = self.env_agent.reply(text)
-        self.fn_handler.handle(env_resp)
         self.state.map.update_visited(self.state.player.position)
         return env_resp.content
 
@@ -671,6 +672,7 @@ class GameEngine:
         if post_turn_output:
             step_result += f"\n{post_turn_output}"
 
+
         return step_result
 
     def level_step(self, user_input):
@@ -701,10 +703,12 @@ class GameEngine:
 
             # check if puzzle is solved, unlock mimi's door
             ann_puzzle.validate()
+            print("ANN PUZZLE", ann_puzzle.is_solved)
             if ann_puzzle.is_solved:
                 if mimi_door.locked:
                     # Event of mimi coming to life
                     EVENT_STRING = """
+                    [EVENT]
                     Ann lets out a soft, unsettling laugh, her eye shimmering with mischief.
                     “It’s time,” she whispers.
                     She draws a familiar doll from her pocket and places it on the floor. It's the same doll you gave her, "mimi". 
@@ -725,6 +729,7 @@ class GameEngine:
             # trigger key event if player accessed mimi's room
             if self.state.player.position == mimi_room.position:
                 EVENT_STRING = """
+                [EVENT]
                 The doll sits motionless in the center of the cluttered room. Toys lie slumped in unnatural angles, their glass eyes glinting dimly in the weak light.
                 Mimi’s head jerks upright. Her mouth—sewn shut for years—splits open with a soft, tearing sound.
                 “Thank you,” she whispers, in a voice not meant for a child’s toy. It echoes faintly. “I am awake now… and so will you be.. soon”

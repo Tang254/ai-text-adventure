@@ -252,11 +252,13 @@ class GameMap:
                             ([0, 0], 2)).add_npcs([npc])
 
                     # testing
-                    if npc.id == "npc_echo":
+                    elif npc.id == "npc_echo":
                         self.get_cell_at_position(
                             player_position).add_npcs([npc])
-                    sampled_cells[i].add_npcs([npc])
-                    print(f"Placed NPC {npc.id} at {sampled_cells[i].id} ")
+                    
+                    else:
+                        sampled_cells[i].add_npcs([npc])
+                        print(f"Placed NPC {npc.id} at {sampled_cells[i].id} ")
 
                 self.npcs.extend(floor_npcs)
 
