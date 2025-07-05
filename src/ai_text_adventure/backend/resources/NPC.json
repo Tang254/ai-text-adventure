@@ -35,7 +35,7 @@
           "description": "If he believes someone has gone mad or poses a threat to his research, he can activate facility protocols to have them imprisoned as a new 'patient', which leads to the 'patient' being imprisoned, game over"
         }
       ],
-      "inventory": ["special_needle", "patient_records"]
+      "inventory": ["special_needle", "patient_records", "vaccine_floor3"]
     },
     {
       "id": "npc_echo",

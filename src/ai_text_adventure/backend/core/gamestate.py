@@ -16,6 +16,7 @@ class GameState:
         self.current_map_render = None
         # [puzzleId, SubPuzzle], initially empty; enables access to puzzles by ID
         self.puzzles: Dict[str, Puzzle] = {}
+        self.max_floor_reached = 1
 
     @classmethod
     def new(cls) -> 'GameState':

@@ -84,6 +84,23 @@
         "npc": "npc_echo",
         "reward": {"100": "open_exit"},
         "solves_puzzles": ["timer_escape"]
+    },
+    {
+      "id": "doctor_trust",
+      "description": "Earn Dr. Vire’s confidence so he gives you the vaccine.",
+      "type": "trust",
+      "npc": "npc_drEliasVire",
+      "reward": { "80": "vaccine_floor3" },
+      "required_trust": 80
+    },
+    {
+      "id": "patient_password",
+      "description": "After curing the patient, gain their trust and receive the elevator password.",
+      "type": "trust",
+      "npc": "patient_23B",
+      "reward": { "60": "elev_password_f3" },
+      "required_trust": 60,
+      "unlock_exit": "e_11_3"
     }
     
 
