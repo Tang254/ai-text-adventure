@@ -2,7 +2,7 @@ from backend.core.gamestate import GameState
 from backend.ai.dialogue_manager import DialogueManager
 from backend.ai.function_handler import FunctionCallHandler
 from backend.ai.chat_client import ChatClient, ChatMessage
-from backend.ai.agents import NPCAgent, EnvironmentAgent, SanityEvaluator
+from backend.ai.agents import NPCAgent, EnvironmentAgent, SanityEvaluator, EndingAgent
 from backend.ai.context import Context
 from typing import Dict, Any, List
 from backend.model.unlockable import ElevatorLink
@@ -16,6 +16,7 @@ from backend.ai.generate_npc import generate_mimic_response
 from backend.ai.context import Context
 from backend.model.puzzle import SanityPuzzle
 import traceback
+import os
 
 from typing import List, Dict, Any, Tuple, Union, Optional
 import numpy as np
@@ -51,6 +52,19 @@ class GameEngine:
         self.sanity_evaluator = SanityEvaluator(client=shared_client)
         # Track items that have already affected sanity to prevent duplicate effects
         self.sanity_affected_items = set()
+
+        self.endings = self._load_endings()
+
+        # Instantiate EndingAgent with shared client and default system prompt
+        self.ending_agent = EndingAgent(shared_client)
+
+    def _load_endings(self):
+        """Load endings from JSON file and return as a dict keyed by trigger."""
+        import json
+        endings_path = os.path.join(os.path.dirname(__file__), '../resources/endings.json')
+        with open(endings_path, 'r', encoding='utf-8') as f:
+            endings_data = json.load(f)
+        return {e['trigger']: e for e in endings_data}
 
     ### Initialization ###
 
@@ -312,6 +326,12 @@ class GameEngine:
             # coordinates.append(coord-1)
             # self.state.player.position = (coordinates, floor)
             self.state.player.position = (coords, floor)
+            # Escape ending: using e_11_3 to reach floor 100
+            if elev.id == "e_11_3" and floor == 100:
+                ending = self.endings.get("escaped")
+                if ending:
+                    return self.ending_agent.generate_epilogue(ending)
+                return "You have escaped!"
             print(f"You step into the elevator and arrive at floor {floor}.")
             return f"You step into the elevator and arrive at floor {floor}."
             # else:
@@ -790,9 +810,25 @@ class GameEngine:
 
         # check death/ insanity states
         if player.is_dead():
+            ending = self.endings.get("health_zero")
+            if ending:
+                return self.ending_agent.generate_epilogue(ending)
             return ("Your health has dropped to 0. You have died.\n")
+        
         if player.is_insane():
+            ending = self.endings.get("sanity_low")
+            if ending:
+                return self.ending_agent.generate_epilogue(ending)
             return ("Your sanity has dropped to 0.\n")
+
+        # Doctor anger ending (only on floor 3)
+        if self.state.player.position[1] == 3:
+            doctor = next((npc for npc in self.state.map.npcs if npc.id == "npc_drEliasVire"), None)
+            if doctor and getattr(doctor, 'anger', None) and doctor.anger.current == 100:
+                ending = self.endings.get("doctor_anger_100")
+                if ending:
+                    return self.ending_agent.generate_epilogue(ending)
+                return "Dr. Vire's anger has reached its peak. You are imprisoned as his patient."
 
         # --- Sanity Puzzle ---
         sanity_puzzle = self.state.puzzles.get("sanity_limit")
@@ -818,3 +854,27 @@ class GameEngine:
 
 if __name__ == "__main__":
     engine = GameEngine.initialize()
+    #test death
+    # engine.state.player.health_bar.current = 0
+    # response = engine.process_input("test")
+    # print(response)
+
+    #test escape
+    # engine = GameEngine.initialize()
+    # engine.state.player.position = ([1, 1], 3) 
+    # response = engine.move_to("e_11_3")
+    # print(response)
+    
+    #test doctor anger
+    # engine = GameEngine.initialize()
+    # doctor = next(npc for npc in engine.state.map.npcs if npc.id == "npc_drEliasVire")
+    # doctor.anger.current = 100
+    # engine.state.player.position = ([1, 1], 3)  # Any valid position on floor 3
+    # response = engine.process_input("test")
+    # print(response)
+    
+    #test sanity ending
+    engine = GameEngine.initialize()
+    engine.state.player.sanity_bar.current = 0
+    response = engine.process_input("test")
+    print(response)
