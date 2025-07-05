@@ -874,7 +874,7 @@ if __name__ == "__main__":
     # print(response)
     
     #test sanity ending
-    engine = GameEngine.initialize()
-    engine.state.player.sanity_bar.current = 0
-    response = engine.process_input("test")
-    print(response)
+    # engine = GameEngine.initialize()
+    # engine.state.player.sanity_bar.current = 0
+    # response = engine.process_input("test")
+    # print(response)
