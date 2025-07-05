@@ -105,7 +105,7 @@ class ItemExchangePuzzle(Puzzle):
         """
         Returns the reward for this puzzle.
         """
-        if self.validate():
+        if self.is_solved():
             return self.reward
         else:
             return None
@@ -128,13 +128,16 @@ class ItemExchangePuzzle(Puzzle):
         else:
             return False
 
+    def apply_trust_reward(self):
+        self.npc.update_trust(self.trust_reward)
+
+    def apply_anger_penalty(self):
+        self.npc.update_anger(self.anger_penalty)
+
     def check_correct_item(self, item_id: str):
         """
         Handle the case when the correct item is given.
-        Increases trust and rewards the player.
         """
-        # Increases the NPC's trust by the value trust_reward
-        self.npc.trust.increase(self.trust_reward)
 
         if item_id in self.requirements:
             return True

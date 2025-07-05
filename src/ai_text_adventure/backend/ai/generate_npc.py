@@ -197,7 +197,7 @@ def generate_mimic_response(chat_history: List[ChatMessage], player_input: str) 
             ChatMessage(role="user", content=user_prompt)
         ]
     )
-    return response.content
+    return response
 
 
 if __name__ == "__main__":

@@ -16,6 +16,9 @@ Your Task:
 ## NPC_ID
 {npc_id}
 
+## NPC INVENTORY
+{npc_inventory}
+
 
 ## NPC Alignment
 {npc_alignment}

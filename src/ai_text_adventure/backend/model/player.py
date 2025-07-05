@@ -31,7 +31,7 @@ class Player:
         from backend.model.inventory import Inventory
         from backend.model.bar import Bar
         health_bar = Bar(name="Health", max_value=100, current=100)
-        sanity_bar = Bar(name="Sanity", max_value=100, current=100)
+        sanity_bar = Bar(name="Sanity", max_value=100, current=20)
         inventory = Inventory()
         pos = position
         return cls(health_bar, sanity_bar, inventory, pos)
@@ -72,16 +72,17 @@ class Player:
             return "Player is no longer losing sanity."
         return "Player is not losing sanity."
 
+    def apply_insane_status(self) -> None:
+        self.status["INSANE"] = 0
+
     def update_status(self) -> None:
         """
         Check if player is healthy or insane.
         """
         if self.status == {}:
             self.status["HEALTHY"] = 0
-        if self.status.get("LOSING_SANITY", None) and self.is_insane():
-            del self.status["LOSING_SANITY"]
-            self.status["INSANE"] = 0
-        if self.is_dead():
+            
+        if self.health_bar.current <= 0:
             if self.status.get("POISONED", None):
                 del self.status["POISONED"]
             self.status["DEAD"] = 0
@@ -90,13 +91,13 @@ class Player:
         """
         Check if player is dead.
         """
-        return self.health_bar.current <= 0
+        return "DEAD" in self.status
 
     def is_insane(self) -> bool:
         """
         Check if player is insane.
         """
-        return self.sanity_bar.current <= 0
+        return "INSANE" in self.status
 
     def update_bars(self) -> None:
         """
@@ -107,6 +108,7 @@ class Player:
                 self.health_bar.decrease(value)
             elif status == "LOSING_SANITY":
                 self.sanity_bar.decrease(value)
+                print(f"Player sanity decreased by {value}. Current sanity: {self.sanity_bar.current}")
             self.update_status()
 
     def update_position(self, position: List[Union[List[int], int]]) -> None:

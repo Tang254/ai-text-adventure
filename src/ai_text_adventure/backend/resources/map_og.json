@@ -254,6 +254,7 @@
       "from_position": { "coordinates": [2, 1], "floor": 2 },
       "to_position": { "coordinates": [1, 3], "floor": 3 },
       "locked": true,
+      "key_id": "key_2f_to_3f",
       "description": "Nostalgic cold and sterile, lit by a single flickering light. It feels you have been here before."
     },
     {

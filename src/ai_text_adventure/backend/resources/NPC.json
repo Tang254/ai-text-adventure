@@ -13,7 +13,7 @@
           "description": "Though weak, Ann can lash out unexpectedly if frightened or cornered."
         }
       ],
-      "inventory": []
+      "inventory": ["mimi_dairies_p3"]
     },
     {
       "id": "npc_drEliasVire",

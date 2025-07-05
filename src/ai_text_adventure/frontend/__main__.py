@@ -206,21 +206,21 @@ if st.button(st.session_state["query_button_label"], key="hidden-button", type="
         st.session_state.chat.append(("You", {}, text))
 
         # 3b) API
-        try:
-            api_url = "http://127.0.0.1:5000/api/interact/"
-            resp = requests.get(f"{api_url}{text}")
-            resp.raise_for_status()
-            data = resp.json()
-            map_data = data["map"]
-            role = data["role_response"].strip()
-            response = data["response"].strip()
+        # try:
+        api_url = "http://127.0.0.1:5000/api/interact/"
+        resp = requests.get(f"{api_url}{text}")
+        resp.raise_for_status()
+        data = resp.json()
+        map_data = data["map"]
+        role = data["role_response"].strip()
+        response = data["response"].strip()
 
-            st.session_state.latest_map = data["map"]
-            st.session_state.chat.append(
-                (data["role_response"], data["profiles"], data["response"]))
-        except Exception:
-            st.session_state.chat.append(
-                ("Narrator", {}, "The engine remained silent 🕯️🪞."))
+        st.session_state.latest_map = data["map"]
+        st.session_state.chat.append(
+            (data["role_response"], data["profiles"], data["response"]))
+        # except Exception:
+        #     st.session_state.chat.append(
+        #         ("Narrator", {}, "The engine remained silent 🕯️🪞."))
 
     else:
         # 3c) Leere Eingabe

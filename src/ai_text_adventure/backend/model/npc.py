@@ -287,11 +287,13 @@ class MimicNPC(NPC):
     def generate_response(self, player_input: str) -> str:
         from backend.ai.generate_npc import generate_mimic_response
 
-        return generate_mimic_response(
+        response = generate_mimic_response(
             chat_history=self.context.get_recent(),
             # current player message that the NPC will respond to
             player_input=player_input
         )
+        self.context.add_message(response)
+        return response.content
 
 
 # test

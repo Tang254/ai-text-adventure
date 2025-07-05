@@ -117,5 +117,11 @@
     "description": "A power box that controls the elevator system. It is currently inactive and needs you to restore power.",
     "movable": false,
     "args": { "activated": false }
+  },
+  {
+    "id":"mimi_dairies_p3",
+    "name": "Mimi's Diary - Page 3",
+    "movable": true,
+    "description": "''They said it would just be a game.'' Ann was crying again, so I agreed. They said I was special. That I could help. They put wires on my head and asked me to remember my favorite story.The one where the girl never grows old.I thought it was pretend.Then came the humming noise. And the lights. And the cold.When I woke up, I couldn't move my fingers.I couldn't breathe.But I could see Ann's face.She said: ''You're safe now. You're Mimi forever.''I tried to smile. I think I did.But my mouth won't move."
   }
 ]

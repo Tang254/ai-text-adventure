@@ -37,10 +37,15 @@ class Agent:
     def get_fov(self) -> str:
         return self.fn_handler.registry["describe_fov"]()
     
-    def describe(self, player_input: str, outcome: Optional[str]) -> str:
-        narrator_msg = ChatMessage(
+    def describe(self, player_input: str, outcome: Optional[str], player_sane = True) -> str:
+        if player_sane:
+            narrator_msg = ChatMessage(
                 role="user", content=self.persona.query_prompt.format(player_command=player_input, command_outcome=outcome, player_status=self.get_player_status(), environment_information=self.get_fov(), player_inventory=str(self.persona.player.inventory)))
-
+        else:
+            narrator_msg = ChatMessage(
+                role="user", content=self.persona.query_prompt.format(player_command="You can't focus on anything.", command_outcome=outcome, player_status=self.get_player_status(), environment_information="You are surrounded by your thoughts and you see absolutely nothing else.", player_inventory=""))
+            print("T", player_input)
+            print("D", outcome)
         return self.client.send(
                 [narrator_msg]).content
 
@@ -140,7 +145,7 @@ class Agent:
 
             # c) the new user message
             user_msg = ChatMessage(
-                role="user", content=self.persona.query_prompt.format(input=player_input, npc_alignment=self.get_npc_alignment(), npc_id=self.persona.npc_id))
+                role="user", content=self.persona.query_prompt.format(input=player_input, npc_alignment=self.get_npc_alignment(), npc_id=self.persona.npc_id, npc_inventory=str(self.persona.npc.inventory)))
             messages.append(user_msg)
 
             # d) extend context of NPC

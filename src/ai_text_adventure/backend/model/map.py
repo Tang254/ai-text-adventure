@@ -47,7 +47,7 @@ class GameMap:
 
         file = load_json(map_file, write=False)
         self.elevators = [ElevatorLink(elevator_dict["id"], (elevator_dict["from_position"]["coordinates"], int(elevator_dict["from_position"]["floor"])),
-                                       (elevator_dict["to_position"]["coordinates"], int(elevator_dict["to_position"]["floor"])), elevator_dict["description"], elevator_dict["locked"])
+                                       (elevator_dict["to_position"]["coordinates"], int(elevator_dict["to_position"]["floor"])), elevator_dict["description"], elevator_dict["locked"], elevator_dict.get("key_id", None))
                           for elevator_dict in file["elevators"]]
 
         self.floors = [FloorMap(map_dict["level"], self.parse_grid(map_dict), map_dict["description"], map_dict["side_npc_count"])
@@ -276,7 +276,8 @@ class GameMap:
                 room_id=door["room_id"],
                 description=door["description"],
                 locked=door.get("locked", False),
-                connects_to=door.get("connects_to")
+                connects_to=door.get("connects_to"),
+                key_id=door.get("key_id", None)
             )
             # print(door_obj.__dict__)
             output_doors.append(door_obj)
@@ -284,13 +285,6 @@ class GameMap:
 
     from backend.model.item import Item
 
-    def parse_items(self, items: List[dict]) -> List[Item]:
-        """
-        Convert the list of item dictionaries into Item objects.
-        """
-        from backend.model.item import Item
-
-        pass
 
     def get_by_id(self, id: str) -> Union[Room, Corridor, ElevatorLink, Door, None]:
         """

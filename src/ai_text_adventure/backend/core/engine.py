@@ -12,6 +12,7 @@ from backend.model.unlockable import ElevatorLink, Door
 from backend.utils.random_utils import get_direction_vector, get_direction, visualize_player_bars, visualize_npc_bars, matches_solve_pattern, visualize_map_blocks
 from backend.model.item import get_item
 from backend.model.npc import MimicNPC
+from backend.model.events import Event
 from backend.ai.generate_npc import generate_mimic_response
 from backend.ai.context import Context
 from backend.model.puzzle import SanityPuzzle
@@ -110,6 +111,7 @@ class GameEngine:
         self.npc_fn_handler.register("poison_player", self.poison_player)
         self.npc_fn_handler.register(
             "give_item_to_player", self.give_item_to_player)
+        self.npc_fn_handler.register("give_item_to_player", self.give_item_to_player)
         self.npc_fn_handler.register("increase_trust", self.increase_trust)
         self.npc_fn_handler.register("decrease_trust", self.decrease_trust)
 
@@ -372,6 +374,21 @@ class GameEngine:
 
         return f"No exit with id `{unlockable_id}` here."
 
+
+    def unlock_elevator(self, elevator_id: str) -> str:
+        """
+        Unlock an elevator by its ID.
+        """
+        elevator = self.state.map.get_by_id(elevator_id)
+        if elevator:
+            if elevator.locked:
+                elevator.unlock(self.state)
+                return f"The elevator {elevator_id} is now unlocked."
+            else:
+                return f"The elevator {elevator_id} is already unlocked."
+        else:
+            return f"No elevator found with ID: {elevator_id}"
+        
     def enter_dialogue(self, npc_id: str):
         """
         Enter dialogue with a specific NPC.
@@ -413,15 +430,15 @@ class GameEngine:
                     item_obj = self.state.player.inventory.select_by_id(item)
                     npc.inventory.add_item(item_obj)
                     self.state.player.inventory.remove_item(item_obj)
-                    npc.update_trust(item_exchange_puzzle.trust_reward)
+                    item_exchange_puzzle.apply_trust_reward()
                     output += f"You gave {item_obj.name} to {npc_id}. {npc_id} reacted positively.\n"
 
                 elif not item_exchange_puzzle.check_correct_item(item) and self.state.player.inventory.has_item(item):
 
                     item_obj = self.state.player.inventory.select_by_id(item)
+                    item_exchange_puzzle.apply_anger_penalty()
                     output += f"You offered {item_obj.name} to {npc_id}, but it clearly struck a nerve. {npc_id} responded with irritation.\n"
-                    npc.update_anger(item_exchange_puzzle.anger_penalty)
-
+                    
                 elif not self.state.player.inventory.has_item(item):
                     output += f"You don't have the item: {item} in your inventory."
 
@@ -485,15 +502,20 @@ class GameEngine:
         """
         Give an item to the player via an NPC.
         """
-        if self.in_dialogue["npc_id"]:
-            return ""
+        if not self.in_dialogue["npc_id"]:
+            raise ValueError("Not in dialogue with any NPC.")
+        
         npc = self.dialogue.find_agent(npc_id).persona.npc
 
-        item = npc.give_item(item_id, self.state.player.inventory)
-        if item:
-            return f"You received {item.name}."
+        if npc.trust.current > 90:
+            item = npc.give_item(item_id, self.state.player.inventory)
+
+            if item:
+                return f"You received {item.name}."
+            else:
+                return f"This character doesn't have the item."
         else:
-            return f"This character doesn't have the item."
+            return f"NPC doesn't trust you enough to give the item ."
 
     def increase_trust(self, npc_id: str, amount: int) -> str:
         if not self.in_dialogue["npc_id"]:
@@ -555,9 +577,13 @@ class GameEngine:
         """
         Get the updated player visualization.
         """
-        self.state.player.update_bars()
         return visualize_player_bars(self.state.player)
 
+    def get_event(self, event_name: str) -> Event:
+        assert event_name in self.state.events, f"{event_name} event is not defined in the game state."
+        event = self.state.events.get(event_name, None)
+        return event
+    
     def process_input(self, input_str: str):
         """
         Handle a raw player input:
@@ -570,15 +596,16 @@ class GameEngine:
         # Example
         profiles = {"Player": None, "NPC": None}
         try:
-            if self.in_dialogue["npc_id"]:
+            if self.in_dialogue["npc_id"] and not self.get_event("descend_into_insanity").triggered:
                 print("IN DIALOGUE", self.in_dialogue["npc_id"])
                 response, meter_changes = self.dialogue.ask(
                     self.in_dialogue["npc_id"], input_str)
-
+                
                 trust_change, anger_change, sanity_change = meter_changes.get(
                     "trust_change", 0), meter_changes.get("anger_change", 0), meter_changes.get("sanity_change", 0)
                 print(
                     f"Trust change: {trust_change}, Anger change: {anger_change}, Sanity change: {sanity_change}")
+              
                 if anger_change != 0 or trust_change != 0:
                     npc = self.dialogue.find_agent(
                         self.in_dialogue["npc_id"]).persona.npc
@@ -596,26 +623,38 @@ class GameEngine:
                 #     profiles["NPC"] = None
                 #     profiles["Player"] = self.get_updated_player_viz()
                 #     return response, "Narrator", profiles, self.state.current_map_render
+            elif self.state.player.is_dead():
+                response = "There's nothing left of you now. Just silence. The game ends here."
+                profiles["Player"] = self.get_updated_player_viz()
+                profiles["NPC"] = None
+                return response, "Narrator", profiles, self.state.current_map_render
+            
+            elif self.state.player.sanity_bar.current <= 0:
+                response = "Your mind broke long before your body did. What remains wanders without aim, lost in a loop of shadow and silence"
+                profiles["Player"] = self.get_updated_player_viz()
+                profiles["NPC"] = None
+                return response, "Narrator", profiles, self.state.current_map_render
 
-            else:
+            elif not self.get_event("descend_into_insanity").triggered:
                 print("NOT IN DIALOGUE", self.in_dialogue["npc_id"])
                 response = self.process_navigation_input(
                     input_str)
                 self.state.current_map_render = visualize_map_blocks(
                     self.state.map, self.state.player.position, self.state.map.visited)
+            else:
+                response = self.get_event("descend_into_insanity").description
 
-            profiles["Player"] = self.get_updated_player_viz()
-
-            if self.in_dialogue["npc_id"]:
+            if self.in_dialogue["npc_id"] and not self.get_event("descend_into_insanity").triggered:
                 print("IN DIALOGUE", self.in_dialogue["npc_id"])
                 profiles["NPC"] = self.get_npc_viz()
 
             step_result = self.game_step(input_str)
+            if step_result != None:
+                response = self.env_agent.describe(input_str, response+"\n"+step_result) if not self.get_event("descend_into_insanity").triggered else self.env_agent.describe(response, step_result, False)
+           
+            profiles["Player"] = self.get_updated_player_viz()
 
-            if step_result:
-                response = self.env_agent.describe(response, step_result)
-
-            return response, self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator", profiles, self.state.current_map_render
+            return response, "Narrator" if not self.in_dialogue["npc_id"] else self.in_dialogue["npc_id"], profiles, self.state.current_map_render
 
         except Exception as e:
             error_message = f"CRITICAL. Exception in backend detected: {e}"
@@ -704,48 +743,44 @@ class GameEngine:
             # check if puzzle is solved, unlock mimi's door
             ann_puzzle.validate()
             print("ANN PUZZLE", ann_puzzle.is_solved)
+
             if ann_puzzle.is_solved:
-                if mimi_door.locked:
+                event = self.get_event("mimi_revived")
+                if not event.triggered:
                     # Event of mimi coming to life
-                    EVENT_STRING = """
-                    [EVENT]
-                    Ann lets out a soft, unsettling laugh, her eye shimmering with mischief.
-                    “It’s time,” she whispers.
-                    She draws a familiar doll from her pocket and places it on the floor. It's the same doll you gave her, "mimi". 
-                    “She’s waited long enough.” says ann, while kneeling. She begins a quiet chant. The air grows heavier. The doll’s eyes flicker with a strange, pulsing light.
-                    “Mimi, my dear,” she whispers, “you’re free now.”
-                    The doll’s eyes snap open. It scans the room, then locks onto you.
-                    “You’re it,” it says softly—then vanishes.
-                    A door creaks open somewhere nearby.
-                    Ann giggles. “Mimi’s awake now. You should go find her.”
-                    """
+                    EVENT_STRING = event.description
+                    event.triggered = True
 
                     # unlock the door to mimi's room
                     mimi_door.unlock(self.state)
 
                     # return event string
                     return EVENT_STRING
-
+                
             # trigger key event if player accessed mimi's room
-            if self.state.player.position == mimi_room.position:
-                EVENT_STRING = """
-                [EVENT]
-                The doll sits motionless in the center of the cluttered room. Toys lie slumped in unnatural angles, their glass eyes glinting dimly in the weak light.
-                Mimi’s head jerks upright. Her mouth—sewn shut for years—splits open with a soft, tearing sound.
-                “Thank you,” she whispers, in a voice not meant for a child’s toy. It echoes faintly. “I am awake now… and so will you be.. soon”
-                She raises a small, trembling hand. Nestled in her palm, rusted and stained, is a delicate iron key. Her fingers uncurl slowly, as though peeling away something rotten.
-                “You may take it,” she says, tilting her head in an unnatural, creaking motion. “But the doors it opens remember blood. They always do.”
-                Her porcelain eyelids flutter—though they shouldn't—and her gaze fixes somewhere far beyond the room.
-                “They said I wasn’t a girl anymore,” she murmurs, head tilting sharply to the side. “They sewed me back into Mimi. To see if memory could haunt porcelain...”
-                “They called this a facility. It is not. It is a mausoleum of borrowed bodies and stolen names.”
-                Mimi’s mouth closes again, thread winding itself back without touch.
-                The key drops from her hand. "You may take it now".
-                And all the other toys smile.
-                And from every toy in the room… a faint whisper rises: "Remember me."
-                """
-
+            event = self.get_event("mimi_found")
+            if self.state.player.position == mimi_room.position and not event.triggered:
+                
+                EVENT_STRING = event.description
+                event.triggered = True
                 # return event string
                 return EVENT_STRING
+            
+
+            # Manage Mimic NPC if player triggereed insanity puzzle
+            if self.state.player.is_insane() and not self.in_dialogue["npc_id"]:
+                mimic = MimicNPC(
+                        context=Context(),
+                        id="mimic_npc",
+                        description="A strange, unsettling presence that seems to mimic your every move and word.",
+                        background = "Subconscious manifestation of your own twisted psyche, reflecting your fears and doubts.",
+                        knowledge="Everything you know, but twisted and distorted.",
+                        character_traits=[],
+                        abilities=[],
+                        is_key_npc=True
+                    )
+                # call generate_response with user_input as argument; the method uses the context from the chat history for the LLM to generate text
+                return "You hear someone says this, it feels the words are coming from insane but still audible: " + mimic.generate_response(user_input)
 
         if self.state.player.position[1] == 3:
             pass
@@ -767,31 +802,23 @@ class GameEngine:
 
         # check death/ insanity states
         if player.is_dead():
-            return ("Your health has dropped to 0. You have died.\n")
-        if player.is_insane():
-            return ("Your sanity has dropped to 0.\n")
+            return "Your health has dropped to 0. You have died.\n"
 
-        # --- Sanity Puzzle ---
+        # Sanity puzzle -> player is insane if not already insane
         sanity_puzzle = self.state.puzzles.get("sanity_limit")
-        if isinstance(sanity_puzzle, SanityPuzzle) and sanity_puzzle.validate({}):
-            mimic = MimicNPC(
-                context=self.context,
-                id="mimic_npc",
-                description="A strange, unsettling presence that seems to mimic your every move and word.",
-                character_traits=[],
-                abilities=[],
-                is_key_npc=True
-            )
-            # call generate_response with user_input as argument; the method uses the context from the chat history for the LLM to generate text
-            mimic_response = mimic.generate_response(
-                self.context.short_term_history, user_input)
-            # response of MimicNPC saved to context
-            self.context.add_message(ChatMessage(
-                role="npc", content=mimic_response))
-            return ("You have succumbed to insanity.\n"
-                    f"{mimic_response}"
-                    )
+        if isinstance(sanity_puzzle, SanityPuzzle) and sanity_puzzle.validate({}) and not player.is_insane():
+            player.apply_insane_status()
+            player.apply_losing_sanity_status(5)
+            event = self.get_event("descend_into_insanity")
+            event.triggered = True
 
+            # If player is insane, we leave conversation with NPCs
+            if self.in_dialogue["npc_id"]:
+                self.in_dialogue["npc_id"] = None
+                return "You try to focus on their face. The mouth moves, but you can't tell what's being said. Their features swirl—eyes where they shouldn't be, skin pulsing like wax near flame. For a moment, they look like someone else. Then like you. You started to lose your grip on reality. You take a step back and stop talking."
+
+            elif not self.in_dialogue["npc_id"]:
+                return "Everything starts to warp, you heard a whisper in your ear calling your name. You begin to lose your connection to reality. You need to get out of here."
 
 if __name__ == "__main__":
     engine = GameEngine.initialize()
