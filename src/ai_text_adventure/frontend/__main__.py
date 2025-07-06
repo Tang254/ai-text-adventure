@@ -84,7 +84,14 @@ if "engine_online" not in st.session_state:
 if "selected_save_file" not in st.session_state:
     st.session_state.selected_save_file = None
 
+if "show_load_menu" not in st.session_state:
+    st.session_state.show_load_menu = False
 
+
+
+
+if not st.session_state.engine_started:
+    status = st.sidebar.empty()
 
  # 🧱 Centered title & buttons
 if not st.session_state.game_started and not st.session_state.game_loaded:
@@ -101,7 +108,6 @@ if not st.session_state.game_started and not st.session_state.game_loaded:
         </style>
     """, unsafe_allow_html=True)
 
-    status = st.sidebar.empty()
 
     # Create an empty container and assign it the class to center children
     if is_api_reachable("http://127.0.0.1:5000/api/ping"):
@@ -164,7 +170,7 @@ if not st.session_state.engine_started and st.session_state.game_started:
             st.rerun()
     except Exception as e:
         st.session_state.chat.append((
-            "npc_echo",
+            "Echo",
             {},
             """Engine startup sequence incomplete. System status: inactive."""
         ))
@@ -189,7 +195,7 @@ elif not st.session_state.engine_started and st.session_state.game_loaded:
             for msg in chat_history["chat"][:-1]:
 
                 st.session_state.chat.append(
-                    (msg.get("role_response", None), None, msg.get("response", None))
+                    (msg.get("role", None), None, msg.get("response", None))
                 )
             # Add the last message with profiles
             st.session_state.chat.append(
@@ -202,7 +208,7 @@ elif not st.session_state.engine_started and st.session_state.game_loaded:
 
     except Exception as e:
         st.session_state.chat.append((
-            "npc_echo",
+            "Echo",
             {},
             """Engine startup sequence incomplete. System status: inactive."""
         ))
@@ -256,21 +262,24 @@ with col2:
             resp = requests.get(api_url)
             resp.raise_for_status()
             data = resp.json()
+            last_profiles = st.session_state.chat[-1][1] if st.session_state.chat and st.session_state.chat[-1][1] else {}
+
             if data["message"]:
+
                 st.session_state.chat.append(
-                    ("npc_echo", st.session_state.chat[-1][1], """Memory checkpoint successfully created. Sector integrity verified..""")
+                    ("Echo", last_profiles, """Memory checkpoint successfully created. Sector integrity verified..""")
                 )
                 st.rerun()
             else:
                 st.session_state.chat.append(
-                    ("npc_echo", st.session_state.chat[-1][1], """Archive integrity compromised. Subject memory could not be serialized..""")
+                    ("Echo", last_profiles, """Archive integrity compromised. Subject memory could not be serialized..""")
                 )
                 st.rerun()
 
         except Exception:
             st.session_state.chat.append((
-                "npc_echo",
-                st.session_state.chat[-1][1],
+                "Echo",
+                last_profiles,
                 """
                 Connection to external interface: FAILED. Unable to establish communication protocol. 
                 """
@@ -278,10 +287,33 @@ with col2:
         
 with col3:
     if st.button("📖 Load", key="load-btn"):
-        st.session_state.chat.append(
-            ("System", st.session_state.chat[-1][1], """Memory checkpoint successfully created. Sector integrity verified..""")
-        )
+        st.session_state.show_load_menu = not st.session_state.show_load_menu
         st.rerun()
+
+    if st.session_state.get("show_load_menu", False):
+        # Fetch options (save files) from your API
+        api_url = "http://127.0.0.1:5000/api/list_saved_games"
+        try:
+            resp = requests.get(api_url)
+            resp.raise_for_status()
+            options = resp.json().get("response", [])
+        except Exception as e:
+            options = []
+            st.sidebar.warning("Could not fetch save files.")
+
+        with st.sidebar:
+            st.markdown("<h3>Choose a save file to load:</h3>", unsafe_allow_html=True)
+            selected = st.selectbox("Select save", options, key="sidebar_load_selectbox")
+            if st.button("Confirm Load", key="sidebar_confirm_load_btn"):
+                st.session_state.selected_save_file = selected
+                st.session_state.show_load_menu = False
+                st.session_state.game_loaded = True
+                st.session_state.engine_started = False
+                st.session_state.chat = []  # Clear chat history
+                st.session_state.latest_map = None
+                st.rerun()
+        
+
 
 # Render conversation history
 if st.session_state["show_history"]:
@@ -300,6 +332,9 @@ for speaker, _, text in chat_to_render:
     )
     # add_space()
 
+if st.session_state.show_load_menu:
+    st.stop()
+
 last_speaker = st.session_state.chat[-1][0] if st.session_state.chat else ""
 last_profiles = st.session_state.chat[-1][1] if st.session_state.chat else ""
 
@@ -310,7 +345,7 @@ npc_html = f"<p>{last_profiles.get('NPC')}</p>" if last_profiles and last_profil
     "NPC") else ""
 
 
-if last_speaker == "Narrator":
+if last_speaker == "Narrator" or last_speaker == "Echo":
     st.markdown("<h2 class='sub-title'>What to do next?</h2>",
                 unsafe_allow_html=True)
 
@@ -341,15 +376,11 @@ else:
         col1, col2, col3 = st.sidebar.columns([1, 200, 1])
     
         with col2:
-            inner_html = "<h3 class='mystic-label'>P L A Y E R</h3>"+player_html
-            st.sidebar.markdown(
-                """
-            <div style='height:200px; background-color: none; border:none;'>
-            {inner_html}
-            </div>
-            """.format(inner_html=inner_html),
+            st.markdown(
+                "<h3 class='mystic-label'>P L A Y E R</h3>"+player_html,
                 unsafe_allow_html=True
             )
+            add_space(True)
 
             add_space(True)
 
@@ -397,7 +428,7 @@ if st.button(st.session_state["query_button_label"], key="hidden-button", type="
     else:
         # 3c) Leere Eingabe
         st.session_state.chat.append((
-                "npc_echo",
+                "Echo",
                 st.session_state.chat[-1][1],
                 """
                 Connection to external interface: FAILED. Unable to establish communication protocol. 
