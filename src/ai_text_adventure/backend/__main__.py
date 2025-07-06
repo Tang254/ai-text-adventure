@@ -9,6 +9,7 @@ from flask import Flask, request, send_file
 from dotenv import load_dotenv
 from openai import AzureOpenAI
 from backend.core.engine import GameEngine
+from datetime import datetime
 
 import base64
 
@@ -19,20 +20,45 @@ app = Flask(__name__)
 engine = None
 
 
+
 def encode_b64(buffer):
     buffer.seek(0)
     img_bytes = buffer.read()
     img_b64 = base64.b64encode(img_bytes).decode('utf-8')
     return img_b64
 
+@app.route("/api/list_saved_games", methods=["POST", "GET"])
+def list_saved_games():
+    global engine
+    saved_games = GameEngine.list_saved_games()
+    return {"response": saved_games}, 200
+
+@app.route("/api/ping", methods=["GET"])
+def ping():
+    """
+    Simple test route to check if the API is reachable.
+    """
+    return {"message": "pong"}, 200
+
+
 
 @app.route("/api/start_engine", methods=["POST", "GET"])
 def start_engine():
     global engine
-    engine = GameEngine.initialize()
-    response, role_response, profiles, map_file = engine.process_input("")
-    map_file = encode_b64(map_file) if map_file else None
-    return {"response": response, "profiles": profiles, "role_response": role_response, "map": map_file}, 200
+    save_file = request.args.get("save_file", None)
+    if not save_file:
+        engine = GameEngine.initialize() 
+        response, role_response, profiles, map_file = engine.process_input("")
+        map_file = encode_b64(map_file) if map_file else None
+        return {"response": response, "profiles": profiles, "role_response": role_response, "map": map_file}, 200
+    else:
+        engine = GameEngine.initialize(save_file=save_file)
+        dialogue_history = engine.dialogue_history
+        if dialogue_history.get("map", None):
+            dialogue_history["map"] = encode_b64(dialogue_history["map"])
+
+        return {"response": dialogue_history}, 200
+    
 
     # for testing
     # response = engine.enter_dialogue("Idk what to put here?")
@@ -48,6 +74,14 @@ def interact(prompt: str):
     map_file = encode_b64(map_file) if map_file else None
     return {"response": response, "profiles": profiles, "role_response": role_response, "map": map_file}, 200
 
+
+@app.route("/api/save_game", methods=["POST", "GET"])
+def save_game():
+    # Get current time
+    now = datetime.now()
+    safe_checkpoint = now.strftime("checkpoint_%Y-%m-%d_%H-%M-%S")
+    res = engine.save_to(save_file=f"{safe_checkpoint}.pkl")
+    return {"message": res}, 200
 
 def main():
 

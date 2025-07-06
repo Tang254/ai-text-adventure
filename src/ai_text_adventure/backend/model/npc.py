@@ -292,6 +292,7 @@ class MimicNPC(NPC):
             # current player message that the NPC will respond to
             player_input=player_input
         )
+        self.context.add_message(player_input)
         self.context.add_message(response)
         return response.content
 

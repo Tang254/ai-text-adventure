@@ -1,4 +1,5 @@
 import json
+import threading
 from typing import List, Dict, Optional, TYPE_CHECKING
 
 from backend.ai.chat_client import ChatClient, ChatMessage
@@ -23,6 +24,17 @@ class DialogueManager:
             model="gpt-4o-mini", temperature=0.3, max_tokens=256)
         self.trust_evaluator = TrustEvaluator(client=shared_client)
         self.sanity_evaluator = SanityEvaluator(client=shared_client)
+
+
+    def __getstate__(self):
+        state = self.__dict__.copy()
+        state.pop('lock', None)  # safely remove lock
+        return state
+
+
+    def __setstate__(self, state):
+        self.__dict__.update(state)
+        self.lock = threading.RLock()  # recreate after loading
 
     def find_agent(self, npc_id: str) -> NPCAgent:
         """Lookup agent by its persona.npc_id."""

@@ -20,6 +20,8 @@ import traceback
 
 from typing import List, Dict, Any, Tuple, Union, Optional
 import numpy as np
+import os
+import pickle
 
 
 class GameEngine:
@@ -44,7 +46,7 @@ class GameEngine:
 
         self.npc_fn_handler = npc_fn_handler
 
-        self.context = Context()
+        self.dialogue_history = {"chat": [], "map": None, "profiles": None}
 
         # Create a shared ChatClient for the sanity evaluator
         shared_client = ChatClient(
@@ -53,39 +55,112 @@ class GameEngine:
         # Track items that have already affected sanity to prevent duplicate effects
         self.sanity_affected_items = set()
 
+
     ### Initialization ###
 
     @classmethod
-    def initialize(cls) -> 'GameEngine':
+    def initialize(cls, save_file: Optional[str] = None) -> 'GameEngine':
         """
         Load the game state and initialize the game engine.
         """
         from backend.ai.persona import Persona
-        # part of loading
-        # self.state = GameState.load_from_file("path/to/savefile")
-        # else
-        state = GameState.new()
-        fn_handler = FunctionCallHandler()
-        npc_fn_handler = FunctionCallHandler()
+        if save_file:
+            # Load the game state from a file
+            engine = GameEngine.load_from(save_file=save_file)
+            return engine
+        else:
+            state = GameState.new()
+                
+            fn_handler = FunctionCallHandler()
+            npc_fn_handler = FunctionCallHandler()
 
-        dialogue = DialogueManager.load_all(state.map.npcs, npc_fn_handler)
+            dialogue = DialogueManager.load_all(state.map.npcs, npc_fn_handler)
 
-        # an environment‐focused agent
-        env_agent = EnvironmentAgent(fn_handler, state.player)
+            # an environment‐focused agent
+            env_agent = EnvironmentAgent(fn_handler, state.player)
 
-        engine = cls(state, dialogue, fn_handler,
-                     env_agent, npc_fn_handler, Context())
+            engine = cls(state, dialogue, fn_handler,
+                        env_agent, npc_fn_handler, Context())
 
-        engine.register_game_functions()
-        engine.register_npc_functions()
 
-        # for testing purposes
-        engine.place_player(([0, 0], 2))
+            engine.register_game_functions()
+            engine.register_npc_functions()
 
-        return engine
+            # for testing purposes
+            engine.place_player(([0, 0], 2))
+
+            return engine
 
     ### Game State Management ###
 
+    def update_chat_history(self, response, role, profiles, map_render):
+            self.dialogue_history["chat"].append({"response": response, "role": role})
+            self.dialogue_history["profiles"] = profiles
+            self.dialogue_history["map"] = map_render
+
+
+
+    @classmethod
+    def list_saved_games(cls) -> List[str]:
+        """
+        List all saved game files in the `saved_games` directory.
+        """
+        try:
+            save_dir = "saved_games"
+            if not os.path.exists(save_dir):
+                return []
+            return [f for f in os.listdir(save_dir) if f.endswith('.pkl')]
+        except Exception as e:
+            print(f"Failed to list saved games: {e}")
+            return []
+        
+    @classmethod
+    def load_from(self, save_file: str) -> bool:
+        """
+        Load GameState from JSON files under `data_dir` (maps, NPC templates).
+        """
+        # TODO: read JSON, instantiate Player and GameMap -> We have to decide first on how to structure our json file
+        try:
+            save_path = os.path.join("saved_games", save_file)
+            with open(save_path, "rb") as f:
+                game_state = pickle.load(f)
+            print(f"GameState loaded from {save_file}")
+            return game_state
+        except Exception as e:
+            print(f"Failed to load GameState: {e}")
+            raise
+
+    def save_to(self, save_file: str) -> bool:
+        """
+        Persist current GameState back to files (for quick saves or debugging).
+        """
+        try:
+            os.makedirs("saved_games", exist_ok=True)
+            save_path = os.path.join("saved_games", save_file)
+            with open(save_path, "wb") as f:
+                pickle.dump(self, f)
+            print(f"GameState saved to {save_file}")
+            return True
+        except Exception as e:
+            print(f"Failed to save GameState: {e}")
+            return False
+        
+        ## for testing purposes
+        def try_pickle(obj):
+                try:
+                    pickle.dumps(obj)
+                    print("✅ Pickled successfully")
+                except Exception as e:
+                    print(f"❌ Failed to pickle: {e}")
+                    for k, v in obj.__dict__.items():
+                        try:
+                            pickle.dumps(v)
+                        except Exception as inner_e:
+                            print(f"  🔍 Cannot pickle attribute '{k}': {type(v)} → {inner_e}")
+
+        
+
+    ### Function Call registering ###
     def register_game_functions(self) -> None:
         """
         Expose hard-coded game-logic functions to the LLM via the FunctionCallHandler.
@@ -654,7 +729,13 @@ class GameEngine:
            
             profiles["Player"] = self.get_updated_player_viz()
 
-            return response, "Narrator" if not self.in_dialogue["npc_id"] else self.in_dialogue["npc_id"], profiles, self.state.current_map_render
+            role = "Narrator" if not self.in_dialogue["npc_id"] else self.in_dialogue["npc_id"]
+            
+
+            
+            self.update_chat_history(response, role, profiles, self.state.current_map_render)
+
+            return response, role, profiles, self.state.current_map_render
 
         except Exception as e:
             error_message = f"CRITICAL. Exception in backend detected: {e}"
@@ -780,7 +861,7 @@ class GameEngine:
                         is_key_npc=True
                     )
                 # call generate_response with user_input as argument; the method uses the context from the chat history for the LLM to generate text
-                return "You hear someone says this, it feels the words are coming from insane but still audible: " + mimic.generate_response(user_input)
+                return f"You see an entity that looks like but not quite, an image ? an illusion, it echoes: '{mimic.generate_response(user_input)}'" 
 
         if self.state.player.position[1] == 3:
             pass
@@ -793,9 +874,6 @@ class GameEngine:
         # This method is called after each interaction (i.e. prompt) of the player (at the end), the output is appended to the llm response. So make the return value game output worthy.
 
         player = self.state.player
-
-        # add player input to chat history
-        self.context.add_message(ChatMessage(role="user", content=user_input))
 
         # process status effects and update player health/sanity
         player.update_bars()
