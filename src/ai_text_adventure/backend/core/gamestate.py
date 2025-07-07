@@ -17,10 +17,9 @@ class GameState:
         self.current_map_render = None
         # [puzzleId, SubPuzzle], initially empty; enables access to puzzles by ID
         self.puzzles: Dict[str, Puzzle] = {}
-<<<<<<< src/ai_text_adventure/backend/core/gamestate.py
+
         self.max_floor_reached = 1
         self.events: Dict[str, Event] = {}
->>>>>>> src/ai_text_adventure/backend/core/gamestate.py
 
     @classmethod
     def new(cls) -> 'GameState':

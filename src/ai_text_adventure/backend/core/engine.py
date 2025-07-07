@@ -1033,9 +1033,7 @@ class GameEngine:
         if player.is_dead():
             return "Your health has dropped to 0. You have died.\n"
 
-        # F3 Floor Logic
-        if self.state.player.position[1] == 3:
-            res += self.check_doctor_vaccine()
+        
 
 
         # --- Sanity Puzzle ---
@@ -1053,6 +1051,10 @@ class GameEngine:
 
             elif not self.in_dialogue["npc_id"]:
                 return "Everything starts to warp, you heard a whisper in your ear calling your name. You begin to lose your connection to reality. You need to get out of here."
+
+        # F3 Floor Logic
+        if self.state.player.position[1] == 3:
+            return self.check_doctor_vaccine()
 
 if __name__ == "__main__":
     engine = GameEngine.initialize()
