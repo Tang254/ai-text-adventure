@@ -31,7 +31,7 @@ class Player:
         from backend.model.inventory import Inventory
         from backend.model.bar import Bar
         health_bar = Bar(name="Health", max_value=100, current=100)
-        sanity_bar = Bar(name="Sanity", max_value=100, current=20)
+        sanity_bar = Bar(name="Sanity", max_value=100, current=100)
         inventory = Inventory()
         pos = position
         return cls(health_bar, sanity_bar, inventory, pos)

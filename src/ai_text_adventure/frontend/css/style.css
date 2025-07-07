@@ -175,9 +175,11 @@ section[data-testid="stSidebar"] button {
     font-family: 'Cardo-Bold';
     background-color: transparent !important; /* no color */
     color: #F5F5F5;
+    margin: 1px 1px 1px 1px !important; /* Small margin */
     padding: 5px 5px;
     border:  none;           /* No border */
     border-radius: 0px;
+    height: 5px !important;
     cursor: pointer;
     animation: mysticalShift 10s infinite !important;  /* Pulsating glow effect */
 

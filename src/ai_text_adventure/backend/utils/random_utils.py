@@ -340,7 +340,7 @@ def visualize_player_bars(player):
     status_str = "&nbsp;&nbsp;".join(
         status_emojis.get(s, s) for s in active_statuses)  # Fill with empty blocks
 
-    return (status_str + "\n\n" + f"{health_bar_str}\n\n{sanity_bar_str}").replace('\n', '<br>')
+    return (status_str + "\n" + f"{health_bar_str}\n{sanity_bar_str}").replace('\n', '<br>')
 
 
 def visualize_npc_bars(npc):
@@ -363,7 +363,7 @@ def visualize_npc_bars(npc):
         f"Anger: {'█' * anger_blocks}{'░' * lost_anger_blocks} ({anger_bar.current}/{anger_bar.max})"
     )
 
-    return (f"【 {npc.id} 】 \n\n" + f"{trust_bar_str}\n\n{anger_bar_str}").replace('\n', '<br>')
+    return (f"【 {npc.id} 】 \n" + f"{trust_bar_str}\n{anger_bar_str}").replace('\n', '<br>')
 
 
 def matches_solve_pattern(cmd: str, patterns: list[str]) -> bool:

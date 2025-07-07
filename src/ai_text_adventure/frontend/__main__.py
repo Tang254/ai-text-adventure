@@ -344,7 +344,6 @@ player_html = f"<p>{last_profiles.get('Player')}</p>" if last_profiles and last_
 npc_html = f"<p>{last_profiles.get('NPC')}</p>" if last_profiles and last_profiles.get(
     "NPC") else ""
 
-
 if last_speaker == "Narrator" or last_speaker == "Echo":
     st.markdown("<h2 class='sub-title'>What to do next?</h2>",
                 unsafe_allow_html=True)
@@ -357,15 +356,15 @@ if last_speaker == "Narrator" or last_speaker == "Echo":
                 "<h3 class='mystic-label'>P L A Y E R</h3>"+player_html,
                 unsafe_allow_html=True
             )
-            add_space(True)
-
+            st.markdown("---", unsafe_allow_html=True)
             st.markdown(
                 """
-            <div style='height:170px; background-color: none; border:none;'>
+            <div style='height:124px; background-color: none; border:none;'>
             </div>
             """,
                 unsafe_allow_html=True
             )
+            st.markdown("---", unsafe_allow_html=True)
     st.session_state.query_button_label = "Manifest"
 else:
     st.markdown("<h2 class='sub-title'>What to say next?</h2>",
@@ -380,14 +379,13 @@ else:
                 "<h3 class='mystic-label'>P L A Y E R</h3>"+player_html,
                 unsafe_allow_html=True
             )
-            add_space(True)
+            st.markdown("---", unsafe_allow_html=True)
 
-            add_space(True)
-
-            st.sidebar.markdown(
+            st.markdown(
                 "<h3 class='mystic-label'>N P C</h3>"+npc_html,
                 unsafe_allow_html=True
             )
+            st.markdown("---", unsafe_allow_html=True)
 
     st.session_state.query_button_label = "Ask"
 
@@ -409,31 +407,27 @@ if st.button(st.session_state["query_button_label"], key="hidden-button", type="
         st.session_state.chat.append(("You", {}, text))
 
         # 3b) API
-        # try:
-        api_url = "http://127.0.0.1:5000/api/interact/"
-        resp = requests.get(f"{api_url}{text}")
-        resp.raise_for_status()
-        data = resp.json()
-        map_data = data["map"]
-        role = data["role_response"].strip()
-        response = data["response"].strip()
+        try:
+            api_url = "http://127.0.0.1:5000/api/interact/"
+            resp = requests.get(f"{api_url}{text}")
+            resp.raise_for_status()
+            data = resp.json()
+            map_data = data["map"]
+            role = data["role_response"].strip()
+            response = data["response"].strip()
 
-        st.session_state.latest_map = data["map"]
-        st.session_state.chat.append(
-            (data["role_response"], data["profiles"], data["response"]))
-        # except Exception:
-        #     st.session_state.chat.append(
-        #         ("Narrator", {}, "The engine remained silent 🕯️🪞."))
-
-    else:
-        # 3c) Leere Eingabe
-        st.session_state.chat.append((
+            st.session_state.latest_map = data["map"]
+            st.session_state.chat.append(
+                (data["role_response"], data["profiles"], data["response"]))
+        except Exception:
+            st.session_state.chat.append((
                 "Echo",
-                st.session_state.chat[-1][1],
+                last_profiles,
                 """
                 Connection to external interface: FAILED. Unable to establish communication protocol. 
                 """
             ))
+
 
     st.rerun()
 
@@ -441,8 +435,7 @@ if st.session_state.latest_map is not None:
     map_data = st.session_state.latest_map
     # img_html = f'<img src="data:image/png;base64,{map_data}" alt="map" />'
     img_data_uri = f"data:image/png;base64,{map_data}"
-    add_space(True)
-    add_space(True)
+
     with st.sidebar:
         col1, col2, col3 = st.sidebar.columns([1, 200, 1])
         with col2:

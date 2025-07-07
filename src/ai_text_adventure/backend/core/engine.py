@@ -184,6 +184,8 @@ class GameEngine:
         self.npc_fn_handler.register("exit_dialogue", self.exit_dialogue)
         self.npc_fn_handler.register("heal_player", self.heal_player)
         self.npc_fn_handler.register("poison_player", self.poison_player)
+        self.npc_fn_handler.register("attack_player", self.poison_player)
+
         self.npc_fn_handler.register(
             "give_item_to_player", self.give_item_to_player)
         self.npc_fn_handler.register("give_item_to_player", self.give_item_to_player)
@@ -523,63 +525,89 @@ class GameEngine:
     ### NPCS FUNCTIONS CALLS ###
     ############################
 
-    def exit_dialogue(self, npc_id: str):
+    def exit_dialogue(self):
         """
         Enter dialogue with a specific NPC.
         """
         if not self.in_dialogue["npc_id"]:
             return ""
-
+        
+        npc_id = self.in_dialogue["npc_id"]
         # chat_msg = self.dialogue.ask(npc_id, "Bye for now.")
         self.in_dialogue["npc_id"] = None
 
         return f"You step back and end the conversation with {npc_id}."
 
-    def heal_player(self, npc_id: str) -> str:
+    def heal_player(self) -> str:
         """
         Heal the player via an NPC.
         """
         if not self.in_dialogue["npc_id"]:
             return ""
 
+        npc_id = self.in_dialogue["npc_id"]
         npc = self.dialogue.find_agent(npc_id).persona.npc
         from backend.model.ability import Healing
         for ability in npc.abilities:
-            if isinstance(ability, Healing) and npc.trust.current == 100:
+            if isinstance(ability, Healing) and npc.trust.current >= 70:
                 # Heal the player
                 heal = ability.logic
                 heal(self.state.player)
-                return f"The player is healed for for {ability.heal_power} HP."
-            if isinstance(ability, Healing) and npc.trust.current < 100:
-                return f"NPC doesn't trust the player enough."
-        return f"This character can't heal the player."
+                return f"The NPC gives you a weird potion that felt refreshing. You restored {ability.heal_power} HP."
+            if isinstance(ability, Healing) and npc.trust.current < 70:
+                return f"NPC doesn't consider you a friend yet."
+        return f"This character has no healing talent."
 
-    def poison_player(self, npc_id: str) -> str:
+    def poison_player(self) -> str:
         """
         poison the player via an NPC.
         """
         if not self.in_dialogue["npc_id"]:
             return ""
 
+        npc_id = self.in_dialogue["npc_id"]
         npc = self.dialogue.find_agent(npc_id).persona.npc
         from backend.model.ability import Poison
         for ability in npc.abilities:
-            if isinstance(ability, Poison) and npc.anger.current == 100:
+            if isinstance(ability, Poison) and npc.anger.current >= 70:
                 # Heal the player
                 poison = ability.logic
                 poison(self.state.player)
                 return f"Player is now poisoned."
-            if isinstance(ability, Poison) and npc.anger.current < 100:
-                return f"NPC is not angry enough."
-        return f"This character can't heal the player."
+            if isinstance(ability, Poison) and npc.anger.current < 70:
+                return f"NPC is losing patience and gives a threatening look."
+        return f"The player provoked but the character is harmless."
+    
+    def attack_player(self) -> str:
+        """
+        attack the player via an NPC.
+        """
+        if not self.in_dialogue["npc_id"]:
+            return ""
 
-    def give_item_to_player(self, npc_id: str, item_id: str) -> str:
+        npc_id = self.in_dialogue["npc_id"]
+        npc = self.dialogue.find_agent(npc_id).persona.npc
+        from backend.model.ability import Attack
+        for ability in npc.abilities:
+            if isinstance(ability, Attack) and npc.anger.current >= 70:
+                # Heal the player
+                attack = ability.logic
+                attack(self.state.player)
+                return f"Player is attacked."
+            if isinstance(ability, Attack) and npc.anger.current < 70:
+                return f"NPC is losing patience and gives a threatening look."
+        return f"The player provoked but the character is harmless."
+    
+
+
+    def give_item_to_player(self, item_id: str) -> str:
         """
         Give an item to the player via an NPC.
         """
         if not self.in_dialogue["npc_id"]:
             raise ValueError("Not in dialogue with any NPC.")
         
+        npc_id = self.in_dialogue["npc_id"]
         npc = self.dialogue.find_agent(npc_id).persona.npc
 
         if npc.trust.current > 90:
@@ -592,9 +620,11 @@ class GameEngine:
         else:
             return f"NPC doesn't trust you enough to give the item ."
 
-    def increase_trust(self, npc_id: str, amount: int) -> str:
+    def increase_trust(self, amount: int) -> str:
         if not self.in_dialogue["npc_id"]:
             return ""
+        
+        npc_id = self.in_dialogue["npc_id"]
         # Ensure amount is between 0 and 100
         clipped_amount = max(10, min(amount, 20))
         print("Raising trust for NPC:", npc_id,
@@ -605,9 +635,11 @@ class GameEngine:
         npc.trust.increase(clipped_amount)
         return f"NPC trusts you more."
 
-    def decrease_trust(self, npc_id: str, amount: int) -> str:
+    def decrease_trust(self, amount: int) -> str:
         if not self.in_dialogue["npc_id"]:
             return ""
+        
+        npc_id = self.in_dialogue["npc_id"]
         # Ensure amount is between 0 and 100
         clipped_amount = max(10, min(amount, 20))
         print("Decreasing trust for NPC:", npc_id,
@@ -671,7 +703,31 @@ class GameEngine:
         # Example
         profiles = {"Player": None, "NPC": None}
         try:
+            if  not self.in_dialogue["npc_id"] and not self.get_event("descend_into_insanity").triggered:
+                print("NOT IN DIALOGUE", self.in_dialogue["npc_id"])
+                response = self.process_navigation_input(
+                    input_str)
+                self.state.current_map_render = visualize_map_blocks(
+                    self.state.map, self.state.player.position, self.state.map.visited)
+         
+            elif self.state.player.is_dead():
+                response = "There's nothing left of you now. Just silence. The game ends here."
+                profiles["Player"] = self.get_updated_player_viz()
+                profiles["NPC"] = None
+                return response, "Narrator", profiles, self.state.current_map_render
+            
+            elif self.state.player.sanity_bar.current <= 0:
+                response = "Your mind broke long before your body did. What remains wanders without aim, lost in a loop of shadow and silence"
+                profiles["Player"] = self.get_updated_player_viz()
+                profiles["NPC"] = None
+                return response, "Narrator", profiles, self.state.current_map_render
+            
+            else:
+                response = self.get_event("descend_into_insanity").description
+
             if self.in_dialogue["npc_id"] and not self.get_event("descend_into_insanity").triggered:
+                profiles["NPC"] = self.get_npc_viz()
+
                 print("IN DIALOGUE", self.in_dialogue["npc_id"])
                 response, meter_changes = self.dialogue.ask(
                     self.in_dialogue["npc_id"], input_str)
@@ -698,33 +754,10 @@ class GameEngine:
                 #     profiles["NPC"] = None
                 #     profiles["Player"] = self.get_updated_player_viz()
                 #     return response, "Narrator", profiles, self.state.current_map_render
-            elif self.state.player.is_dead():
-                response = "There's nothing left of you now. Just silence. The game ends here."
-                profiles["Player"] = self.get_updated_player_viz()
-                profiles["NPC"] = None
-                return response, "Narrator", profiles, self.state.current_map_render
-            
-            elif self.state.player.sanity_bar.current <= 0:
-                response = "Your mind broke long before your body did. What remains wanders without aim, lost in a loop of shadow and silence"
-                profiles["Player"] = self.get_updated_player_viz()
-                profiles["NPC"] = None
-                return response, "Narrator", profiles, self.state.current_map_render
-
-            elif not self.get_event("descend_into_insanity").triggered:
-                print("NOT IN DIALOGUE", self.in_dialogue["npc_id"])
-                response = self.process_navigation_input(
-                    input_str)
-                self.state.current_map_render = visualize_map_blocks(
-                    self.state.map, self.state.player.position, self.state.map.visited)
-            else:
-                response = self.get_event("descend_into_insanity").description
-
-            if self.in_dialogue["npc_id"] and not self.get_event("descend_into_insanity").triggered:
-                print("IN DIALOGUE", self.in_dialogue["npc_id"])
-                profiles["NPC"] = self.get_npc_viz()
 
             step_result = self.game_step(input_str)
-            if step_result != None:
+            print("STEP RESULT", step_result)
+            if step_result != "":
                 response = self.env_agent.describe(input_str, response+"\n"+step_result) if not self.get_event("descend_into_insanity").triggered else self.env_agent.describe(response, step_result, False)
            
             profiles["Player"] = self.get_updated_player_viz()

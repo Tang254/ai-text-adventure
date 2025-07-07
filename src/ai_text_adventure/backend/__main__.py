@@ -30,8 +30,11 @@ def encode_b64(buffer):
 @app.route("/api/list_saved_games", methods=["POST", "GET"])
 def list_saved_games():
     global engine
-    saved_games = GameEngine.list_saved_games()
-    return {"response": saved_games}, 200
+    try:
+        saved_games = GameEngine.list_saved_games()
+        return {"response": saved_games}, 200
+    except Exception as e:
+        { "error": str(e)}, 500
 
 @app.route("/api/ping", methods=["GET"])
 def ping():
@@ -45,19 +48,22 @@ def ping():
 @app.route("/api/start_engine", methods=["POST", "GET"])
 def start_engine():
     global engine
-    save_file = request.args.get("save_file", None)
-    if not save_file:
-        engine = GameEngine.initialize() 
-        response, role_response, profiles, map_file = engine.process_input("")
-        map_file = encode_b64(map_file) if map_file else None
-        return {"response": response, "profiles": profiles, "role_response": role_response, "map": map_file}, 200
-    else:
-        engine = GameEngine.initialize(save_file=save_file)
-        dialogue_history = engine.dialogue_history
-        if dialogue_history.get("map", None):
-            dialogue_history["map"] = encode_b64(dialogue_history["map"])
+    try:
+        save_file = request.args.get("save_file", None)
+        if not save_file:
+            engine = GameEngine.initialize() 
+            response, role_response, profiles, map_file = engine.process_input("")
+            map_file = encode_b64(map_file) if map_file else None
+            return {"response": response, "profiles": profiles, "role_response": role_response, "map": map_file}, 200
+        else:
+            engine = GameEngine.initialize(save_file=save_file)
+            dialogue_history = engine.dialogue_history
+            if dialogue_history.get("map", None):
+                dialogue_history["map"] = encode_b64(dialogue_history["map"])
 
-        return {"response": dialogue_history}, 200
+            return {"response": dialogue_history}, 200
+    except Exception as e:
+        return { "error": str(e)}, 500
     
 
     # for testing
@@ -70,18 +76,26 @@ def interact(prompt: str):
     """
     Interact with the game engine using a prompt.
     """
-    response, role_response, profiles, map_file = engine.process_input(prompt)
-    map_file = encode_b64(map_file) if map_file else None
-    return {"response": response, "profiles": profiles, "role_response": role_response, "map": map_file}, 200
+    try:
+        response, role_response, profiles, map_file = engine.process_input(prompt)
+        map_file = encode_b64(map_file) if map_file else None
+        return {"response": response, "profiles": profiles, "role_response": role_response, "map": map_file}, 200
+
+    except Exception as e:
+        return { "error": str(e)}, 500
 
 
 @app.route("/api/save_game", methods=["POST", "GET"])
 def save_game():
     # Get current time
-    now = datetime.now()
-    safe_checkpoint = now.strftime("checkpoint_%Y-%m-%d_%H-%M-%S")
-    res = engine.save_to(save_file=f"{safe_checkpoint}.pkl")
-    return {"message": res}, 200
+    try:
+        now = datetime.now()
+        safe_checkpoint = now.strftime("checkpoint_%Y-%m-%d_%H-%M-%S")
+        res = engine.save_to(save_file=f"{safe_checkpoint}.pkl")
+        return {"message": res}, 200
+    
+    except Exception as e:
+        return { "error": str(e)}, 500
 
 def main():
 
