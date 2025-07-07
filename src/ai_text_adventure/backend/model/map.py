@@ -251,6 +251,7 @@ class GameMap:
                             player_position).add_npcs([npc])
                     sampled_cells[i].add_npcs([npc])
                     print(f"Placed NPC {npc.id} at {sampled_cells[i].id} ")
+                    npc.position = sampled_cells[i].position
 
                 self.npcs.extend(floor_npcs)
 
