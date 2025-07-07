@@ -84,6 +84,13 @@
     "args": {}
   },
   {
+  "id": "vaccine_floor3",
+  "name": "Experimental Vaccine",
+  "description": "A single-dose vial that counteracts the psychosis afflicting Floor-3 patients.",
+  "movable": true,
+  "args": {}
+  },
+  {
     "id": "patient_records",
     "name": "Patient Database Tablet",
     "description": "Contains detailed records on all patients, including which one knows the security password needed for the final escape.",

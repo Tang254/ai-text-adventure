@@ -35,7 +35,7 @@
           "description": "If he believes someone has gone mad or poses a threat to his research, he can activate facility protocols to have them imprisoned as a new 'patient', which leads to the 'patient' being imprisoned, game over"
         }
       ],
-      "inventory": ["special_needle", "patient_records"]
+      "inventory": ["special_needle", "patient_records", "vaccine_floor3"]
     },
     {
       "id": "npc_echo",
@@ -129,10 +129,12 @@
       ]
     },
     {
-      "floor": 3,
-      "background_template": "A [PATIENT_CATEGORY] who has been selected for Dr. Vire's [EXPERIMENT_TYPE] program. They were formerly [PREVIOUS_OCCUPATION] before [INCIDENT] led to them becoming a test subject. They exhibit [UNUSUAL_BEHAVIOR] as a result of the experiments and are kept [CONTAINMENT_METHOD]. Dr. Vire considers them [DOCTOR_ASSESSMENT] for his research.",
-      "knowledge_template": "Has overheard Dr. Vire discussing [SECRET_PROJECT] during examinations. Knows which patient is [SPECIAL_PATIENT_ROLE] and why they're important. Has discovered that [FACILITY_TRUTH] through their unique perspective. Can reveal information about [DOCTOR_WEAKNESS] if they trust the player won't report back to Dr. Vire.",
-      "description_template": "A [BODY_STATE] patient with [EYE_DETAIL] and [SKIN_OR_HAIR_FEATURE], dressed in [CLOTHING_STATE]. Their movements are [MOVEMENT_QUALITY], and they often [TELLTALE_BEHAVIOR] when spoken to. There’s a [AURA] to them—something that makes others keep their distance, even when they’re perfectly still.",
+  "floor": 3,
+
+      "background_template": "Patient **Subject [SUBJECT_CODE]** on Floor-3, enrolled in Dr Vire’s **[EXPERIMENT_TYPE]** protocol. Before admission they worked as **[PREVIOUS_OCCUPATION]**, but after **[INCIDENT]** they were declared unfit and transferred to the research ward. Repeated dosing has caused **[UNUSUAL_BEHAVIOR]**. They are currently kept **[CONTAINMENT_METHOD]**. Dr Vire rates this subject **[DOCTOR_ASSESSMENT]** for advancing his serum studies.",
+      "knowledge_template": "While sedated they overheard staff discussing **[SECRET_PROJECT]**. They suspect patient **[SPECIAL_PATIENT_ROLE]** is pivotal to the trials. Through furtive observation they uncovered **[FACILITY_TRUTH]**. If they come to trust someone, they will mention **[DOCTOR_WEAKNESS]** that could be used against Dr Vire.",
+      "description_template": "A **[BODY_STATE]** patient with **[EYE_DETAIL]** eyes and **[SKIN_OR_HAIR_FEATURE]**. Their hospital garb is **[CLOTHING_STATE]**. Movements are **[MOVEMENT_QUALITY]**, and they often **[TELLTALE_BEHAVIOR]** when addressed. A palpable **[AURA]** surrounds them—spooking even seasoned orderlies.",
+
       "possible_traits": [
         "Fearful",
         "Unstable",

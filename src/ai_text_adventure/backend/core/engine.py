@@ -55,6 +55,8 @@ class GameEngine:
         # Track items that have already affected sanity to prevent duplicate effects
         self.sanity_affected_items = set()
 
+        self.f3_password = "CZ-7219-OMEGA"
+        self.f3_password_given = False
 
     ### Initialization ###
 
@@ -386,11 +388,19 @@ class GameEngine:
             elev.unlock(self.state)
             # update position
             coords, floor = elev.to_pos
-            # coordinates = []
-            # for coord in coords:
-            # coordinates.append(coord-1)
-            # self.state.player.position = (coordinates, floor)
-            self.state.player.position = (coords, floor)
+            coordinates = []
+            for coord in coords:
+                coordinates.append(coord-1)
+            self.state.player.position = (coordinates, floor)
+            old_max_floor = self.state.max_floor_reached
+            if(old_max_floor < 3 and int(floor) == 3):
+                # First time reach f3
+                self.register_f3_functions()
+
+            self.state.max_floor_reached = max(int(old_max_floor), int(floor))
+
+
+
             print(f"You step into the elevator and arrive at floor {floor}.")
             return f"You step into the elevator and arrive at floor {floor}."
             # else:
@@ -814,6 +824,109 @@ class GameEngine:
                             return return_msg
         return None
 
+
+    ## F3 ##
+    def check_doctor_vaccine(self) -> str:
+        """
+        If trust ≥80 and vaccine still in his inventory → transfer to player.
+        """
+        current_dialogue = self.in_dialogue["npc_id"]
+        if current_dialogue != "npc_drEliasVire":
+            return ""
+
+        npc = self.dialogue.find_agent(current_dialogue).persona.npc
+        if npc.trust.current >= 2 and npc.inventory.has_item("vaccine_floor3"):
+            npc.give_item("vaccine_floor3", self.state.player.inventory)
+            print("(VACCINE GAINED)")
+
+            # --- UNBLOCK ALL PATIENTS ON FLOOR-3 ---
+            for p in self.state.map.npcs:
+                print(p)
+                if p.position[1] == 3 and p.trust_block is False:
+                    p.unblock_trust()
+
+            self.exit_dialogue("npc_drEliasVire")
+
+            return (
+                "Dr Vire smiles grimly as he turns away from you:\n"
+                "\"There are many lost souls on this floor; finish the objective.\"\n"
+                "**You received the Experimental Vaccine.**"
+            )
+
+        return ""
+
+    def use_vaccine_on_patient(self, npc_id: str) -> str:
+        """
+        Give vaccine to a patient NPC; increases trust and consumes the item.
+        ### YOU ONLY NEED TO HEAL 1 PATIENT TO GET THE PASSWORD. ###
+        """
+        patient_agent = self.dialogue.find_agent(npc_id)
+
+        cell = self.state.map.get_cell_at_position(self.state.player.position)
+        npcs = [{"id": npc.id, "name": npc.description} for npc in getattr(cell, "_npcs", [])]
+        found_npc = False
+
+        for _npc in npcs:
+            if _npc["id"] == npc_id:
+                found_npc = True
+
+        if not patient_agent or not found_npc:
+            return "No such patient here."
+
+        patient = patient_agent.persona.npc
+        inv = self.state.player.inventory
+        if not inv.has_item("vaccine_floor3"):
+            return "You don't have the vaccine."
+        # consume item
+        for itm in inv.items:
+            if itm.id == "vaccine_floor3":
+                inv.remove_item(itm)
+                break
+
+        patient.trust.increase(60)
+
+        # REWARD once per run
+        if not self.f3_password_given and patient.trust.current >= 60:
+            self.f3_password_given = True
+
+            # unlock the elevator now:
+            elev = self.state.map.get_by_id("e_11_3")
+            if elev:
+                elev.unlock(self.state)
+
+            return (
+                f"You administer the vaccine to {patient.id}. "
+                "Their eyes clear and they whisper a code:\n"
+                f"\"{self.f3_password}\"  \n"
+                "You feel the elevator controls on this floor hum to life."
+            )
+
+        return f"You administer the vaccine to {patient.id}. They calm down."
+
+    def register_f3_functions(self):
+        self.fn_handler.register("use_vaccine_on_patient", self.use_vaccine_on_patient)
+        vaccine_def = {
+            "name": "use_vaccine_on_patient",
+            "description": "Inject the vaccine into a patient.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "npc_id": {
+                        "type": "string",
+                        "description": "The ID of the NPC to use the vaccine on"
+                    }
+                },
+                "required": ["npc_id"]
+            }
+        }
+        self.env_agent.function_defs.append(vaccine_def)
+
+
+
+    ################################
+
+
+
     def game_step(self, user_input):
         step_result = ""
 
@@ -822,6 +935,7 @@ class GameEngine:
             step_result += f"\n{level_output}"
 
         post_turn_output = self.post_turn_status_step(user_input)
+
         if post_turn_output:
             step_result += f"\n{post_turn_output}"
 
@@ -896,6 +1010,8 @@ class GameEngine:
                 # call generate_response with user_input as argument; the method uses the context from the chat history for the LLM to generate text
                 return f"You see an entity that looks like but not quite, an image ? an illusion, it echoes: '{mimic.generate_response(user_input)}'" 
 
+
+        # F3 Floor Logic
         if self.state.player.position[1] == 3:
             pass
 
@@ -906,6 +1022,8 @@ class GameEngine:
         # Also here we can implement poison effect (if player.poisoned: health -= 5...)
         # This method is called after each interaction (i.e. prompt) of the player (at the end), the output is appended to the llm response. So make the return value game output worthy.
 
+        res = ""
+
         player = self.state.player
 
         # process status effects and update player health/sanity
@@ -915,7 +1033,12 @@ class GameEngine:
         if player.is_dead():
             return "Your health has dropped to 0. You have died.\n"
 
-        # Sanity puzzle -> player is insane if not already insane
+        # F3 Floor Logic
+        if self.state.player.position[1] == 3:
+            res += self.check_doctor_vaccine()
+
+
+        # --- Sanity Puzzle ---
         sanity_puzzle = self.state.puzzles.get("sanity_limit")
         if isinstance(sanity_puzzle, SanityPuzzle) and sanity_puzzle.validate({}) and not player.is_insane():
             player.apply_insane_status()

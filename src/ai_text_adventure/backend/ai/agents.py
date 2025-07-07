@@ -222,6 +222,7 @@ class TrustEvaluator:
                                 Important:
                                 - Do not infer positive alignment from vague or generic questions. Neutral or surface-level messages (e.g., “Who are you?”) should receive a score close to 0 unless the character has a specific reason to interpret them differently.
                                 - Evaluate all responses strictly from the character's point of view, based on their description, traits, background and current trust/anger levels.
+                                - The Game is running on EASY Mode
                                 """
 
 
