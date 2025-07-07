@@ -3,3 +3,5 @@ flask
 streamlit
 dotenv
 wcwidth
+matplotlib
+networkx

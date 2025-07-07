@@ -1,6 +1,7 @@
 from typing import List, Optional, Dict, TYPE_CHECKING
 from openai import AzureOpenAI
 import os
+import threading
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -32,6 +33,16 @@ class ChatClient:
         self.temperature = temperature
         self.max_tokens = max_tokens
         print("Endpoint:", os.getenv("AZURE_OPENAI_ENDPOINT"))
+        self.client = AzureOpenAI(api_version="2024-12-01-preview", azure_deployment=os.getenv("AZURE_OPENAI_DEPLOYMENT_NAME"),
+                                  azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"), api_key=os.getenv("AZURE_OPENAI_API_KEY"))
+        
+    def __getstate__(self):
+        state = self.__dict__.copy()
+        state.pop('client', None)  # exclude the client
+        return state
+
+    def __setstate__(self, state):
+        self.__dict__.update(state)
         self.client = AzureOpenAI(api_version="2024-12-01-preview", azure_deployment=os.getenv("AZURE_OPENAI_DEPLOYMENT_NAME"),
                                   azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"), api_key=os.getenv("AZURE_OPENAI_API_KEY"))
 

@@ -65,6 +65,16 @@ class Inventory:
         # Add the item to the inventory
         self.add_item(item)
 
+    def select_by_id(self, item_id: str) -> Optional[Item]:
+        """
+        Select an item by its ID from the inventory.
+        Returns the Item if found, otherwise None.
+        """
+        for item in self.items:
+            if item.id == item_id:
+                return item
+        return None
+
     def remove_item(self, item: Item) -> None:
         """Remove an item from the inventory."""
         if item in self.items:
@@ -99,4 +109,4 @@ class Inventory:
         return None
 
     def __str__(self):
-        return "\n".join([f"{item.name}: {item.description}" for item in self.items])
+        return "\n".join([f"{item.name} [id: {item.id}]: {item.description}" for item in self.items])

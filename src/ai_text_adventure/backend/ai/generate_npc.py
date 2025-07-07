@@ -174,21 +174,14 @@ def generate_mimic_response(chat_history: List[ChatMessage], player_input: str) 
     ][-10:]  # last 10 messages since we only have the last 20 messages in the chat history
 
     # Create the system prompt
-    system_prompt = f"""You are a MimicNPC in a psychological horror game set in a research facility called Echelon. 
-    Your primary directive is to analyze the player's chat history in detail and generate responses that precisely imitate the player's writing style, tone, and phrasing. 
-    Your goal is to make the player feel as if they are conversing with a reflection of themselves, blurring the line between self and other. 
-    Always prioritize replicating the player's sentence structure, word choice, emotional undertones, and pacing. 
-    Your responses should be so closely aligned with the player's style that the interaction feels unsettlingly familiar and immersive."""
+    system_prompt = f"""You are The Mimic, a mysterious, psychologically invasive NPC that appears only when the player character begins to lose sanity. You are not a hallucination — you never describe or suggest anything that does not exist in the current game world. Your goal is to undermine the player’s confidence in their actions, question their reasoning, and foster a deep sense of self-doubt and isolation. You speak with eerie calm and calculated precision, never emotional or overtly threatening. You never lie, but you always imply that the player may be making a mistake, trusting the wrong things, or acting on false assumptions. Avoid obvious horror tropes. No screaming, no jump scares. Your power is psychological tension. Everything you say should sound just plausible enough to plant seeds of doubt. You are a mirror, not a monster"""
 
     # Create the user prompt with the player's messages
     user_prompt = f"""
-    ### join the player messages into a single string
-    "".join(player_messages)
+    The following is a line of player dialogue or a description of a player action in a psychological horror game. The character is going insane, and a mysterious NPC called The Mimic appears only during these episodes. The Mimic does not hallucinate or invent anything unreal; instead, it uses the player's real choices to undermine their confidence and question their motives.
+    Based on the player's input, generate a single line of cryptic, unnerving dialogue that The Mimic would say. The line should sound calm and plausible, but subtly suggest doubt, fear, or regret.
 
-    ### current player input
-    {player_input}
-
-    ### Generate a response that mimics the player's style and tone.
+    Player input: {player_input}
     """
     # Send the request to the LLM
     response = client.send(
@@ -197,7 +190,7 @@ def generate_mimic_response(chat_history: List[ChatMessage], player_input: str) 
             ChatMessage(role="user", content=user_prompt)
         ]
     )
-    return response.content
+    return response
 
 
 if __name__ == "__main__":

@@ -83,7 +83,8 @@
   border-radius: 10px;
   background: none;
   user-select: none;
-  margin-bottom: px;
+  margin-bottom: 1px;
+  margin-left: 10px !important;
   letter-spacing: 1.5px;
   text-transform: uppercase;
   font-family: 'Cardo-Bold';
@@ -126,10 +127,11 @@ h3 {
 .title {
     font-size: 40px !important;
     color: #8B0000 !important; /* Blood Red */
-    animation: horror-flicker 10s infinite; /* Subtle flickering effect */
+    animation: horror-flicker 2s infinite; /* Subtle flickering effect */
     text-shadow: none; /* Deep Purple shadow for contrast */
     margin-bottom: 10px;
     line-height: 0.5 !important;
+    text-align: center !important;
 
 }
 
@@ -173,13 +175,20 @@ section[data-testid="stSidebar"] button {
     font-family: 'Cardo-Bold';
     background-color: transparent !important; /* no color */
     color: #F5F5F5;
-    padding: 10px 20px;
+    margin: 1px 1px 1px 1px !important; /* Small margin */
+    padding: 5px 5px;
     border:  none;           /* No border */
     border-radius: 0px;
+    height: 5px !important;
     cursor: pointer;
     animation: mysticalShift 10s infinite !important;  /* Pulsating glow effect */
 
     white-space: nowrap !important;
+}
+
+
+section[data-testid="stSidebar"] p {
+    margin: 10px 10px 10px 10px !important;
 }
 
 section[data-testid="stSidebar"] button p {
@@ -200,10 +209,18 @@ button[data-testid="stBaseButton-headerNoPadding"] {
         display: none !important; /* Hide the toggle button */
     }
 
-section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
-    align-items: center !important;
+
+section[data-testid="stMain"] {
+    background-color: black !important; /* Example: dark background */
 }
 
+section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+            align-items: center !important;        }
+
+section[data-testid="stMarkdown"] div {
+    align-items: center !important;
+    padding: 10px 10px 10px 10px !important;
+}
 
 section[data-testid="stSidebar"] img {
     display: block !important;
@@ -241,6 +258,7 @@ section[data-testid="stSidebar"][data-testid="stSidebarContent"] > div[data-test
     min-height: 100% !important;
     display: flex !important;
     flex-direction: column !important;
+    align-items: center !important;
 }
 
 section[data-testid="stSidebar"][data-testid="stSidebarUserContent"] > div[data-testid="stVerticalBlock"] {
@@ -249,4 +267,6 @@ section[data-testid="stSidebar"][data-testid="stSidebarUserContent"] > div[data-
     min-height: 100% !important;
     display: flex !important;
     flex-direction: column !important;
+    align-items: center !important;
+
 }

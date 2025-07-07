@@ -6,7 +6,6 @@ from backend.ai.context import Context
 from backend.ai.persona import Persona, Operator
 from typing import List, Dict, Optional, TYPE_CHECKING, Tuple
 
-
 class Agent:
     def __init__(
         self,
@@ -36,7 +35,20 @@ class Agent:
 
     def get_fov(self) -> str:
         return self.fn_handler.registry["describe_fov"]()
+    
+    def describe(self, player_input: str, outcome: Optional[str], player_sane = True) -> str:
+        if player_sane:
+            narrator_msg = ChatMessage(
+                role="user", content=self.persona.query_prompt.format(player_command=player_input, command_outcome=outcome, player_status=self.get_player_status(), environment_information=self.get_fov(), player_inventory=str(self.persona.player.inventory)))
+        else:
+            narrator_msg = ChatMessage(
+                role="user", content=self.persona.query_prompt.format(player_command="You can't focus on anything.", command_outcome=outcome, player_status=self.get_player_status(), environment_information="You are surrounded by your thoughts and you see absolutely nothing else.", player_inventory=""))
+            print("T", player_input)
+            print("D", outcome)
+        return self.client.send(
+                [narrator_msg]).content
 
+    
     def reply(self, player_input: str, is_narrator=False) -> ChatMessage:
         """
         - Add the player's message to history.
@@ -68,7 +80,8 @@ class Agent:
             operator_messages.append(operator_msg)
 
             # d) extend context of operator
-            self.operator_context.add_message(operator_msg)
+            self.operator_context.add_message(ChatMessage(
+                role="user", content="player_input:\n" + player_input))
 
             # e) send operator query
             operator_reply = self.client.send(
@@ -105,15 +118,15 @@ class Agent:
                 role="user", content=self.persona.query_prompt.format(player_command=player_input, command_outcome=function_response, player_status=self.get_player_status(), environment_information=self.get_fov(), player_inventory=str(self.persona.player.inventory)))
             messages.append(narrator_msg)
 
-            # d) extend context of narrator
-            self.context.add_message(narrator_msg)
-
             # e) send narrator query
             narrator_reply = self.client.send(
                 messages)
 
-            # Save context
+            # d) extend context of narrator
+            self.context.add_message(ChatMessage(
+                role="user", content=f" player_input:\n {player_input}\n command_outcome:\n {function_response}"))
 
+            self.context.add_message(narrator_reply)
             return narrator_reply
 
         else:
@@ -131,11 +144,12 @@ class Agent:
 
             # c) the new user message
             user_msg = ChatMessage(
-                role="user", content=self.persona.query_prompt.format(input=player_input, npc_alignment=self.get_npc_alignment(), npc_id=self.persona.npc_id))
+                role="user", content=self.persona.query_prompt.format(input=player_input, npc_alignment=self.get_npc_alignment(), npc_id=self.persona.npc_id, npc_inventory=str(self.persona.npc.inventory)))
             messages.append(user_msg)
 
             # d) extend context of NPC
-            self.context.add_message(user_msg)
+            self.context.add_message(ChatMessage(
+                role="user", content="player_input:\n" + player_input))
 
             # e) Call AzureOpenAI
             reply_msg = self.client.send(
@@ -149,6 +163,7 @@ class Agent:
             # f) If model requested a function call, dispatch it
             if reply_msg.function_call:
                 print("Function call detected:", reply_msg.function_call.name)
+
                 function_response = self.fn_handler.handle(reply_msg)
 
                 function_response_msg = ChatMessage(
@@ -210,6 +225,8 @@ class TrustEvaluator:
                                 - The Game is running on EASY Mode
                                 """
 
+
+
     def evaluate_conversation(
         self,
         npc_info: Dict,
@@ -228,7 +245,8 @@ class TrustEvaluator:
             Tuple of(trust_change, anger_change) integers
         """
 
-        evaluation_prompt = f"""NPC Evaluation Request
+        evaluation_prompt = f"""
+            NPC Evaluation Request
 
             NPC Profile:
             - ID: {npc_info['id']}
@@ -238,18 +256,33 @@ class TrustEvaluator:
             - Current Trust: {npc_info['trust_level']}/100
             - Current Anger: {npc_info['anger_level']}/100
 
-            Use NPC Profile to build a score of the player's interaction with the NPC.
-
             Interaction Transcript:
             Player: {player_input}
             NPC: {npc_response}
 
-            Provide your response in the following JSON format without any additional text or explanation:
-                {{
-                "alignment_score": < -5–5 >,
-                "empathy_score": < -5–5 >,
-                "offense_score": < 0–5 >
-                }}
+            You are evaluating the impact of this interaction on the NPC's emotions and perception of the player.
+            Use the definitions below when assigning scores:
+
+            - **alignment_score** (-5 to 5): Measures how well the player's values and behavior align with the NPC's personality, background, and traits.
+            - +5 = Deep alignment or ideological support
+            -  0 = Neutral or ambiguous behavior
+            - -5 = Strong ideological clash or betrayal
+
+            - **empathy_score** (-5 to 5): Measures the emotional warmth or connection shown by the player toward the NPC.
+            - +5 = Deep emotional understanding or support
+            -  0 = Indifference
+            - -5 = Coldness, mockery, or emotional harm
+
+            - **offense_score** (0 to 5): Measures how personally offensive, disrespectful, or emotionally triggering the player’s words were to the NPC.
+            - 0 = No offense
+            - 5 = Deep insult, provocation, or emotional harm
+
+            Return your result as JSON in this format **with no additional explanation**:
+            {{
+            "alignment_score": [int between -5 and 5],
+            "empathy_score": [int between -5 and 5],
+            "offense_score": [int between 0 and 5]
+            }}
             """
 
         messages = [
@@ -270,17 +303,17 @@ class TrustEvaluator:
             alignment_score = changes.get('alignment_score', 0)
             empathy_score = changes.get('empathy_score', 0)
             offense_score = changes.get('offense_score', 0)
-            trust_change = (
-                4 * alignment_score +     # strong impact
-                2 * empathy_score +       # very strong impact
-                -2 * offense_score         # negative impact
-            )
+            trust_change = max(-20, min(20, (
+                3 * alignment_score +
+                2 * empathy_score -
+                2 * offense_score
+            )))
 
-            anger_change = (
-                4 * offense_score +       # strongest driver
-                -2 * empathy_score +       # empathy calms anger
-                -2 * alignment_score    # misalignment builds tension
-            )
+            anger_change = max(-20, min(20, (
+                5 * offense_score -
+                2 * empathy_score -
+                2 * alignment_score
+            )))
             return trust_change, anger_change
 
         except (json.JSONDecodeError, KeyError):
@@ -296,22 +329,38 @@ class SanityEvaluator:
     def __init__(self, client: ChatClient = None):
         self.client = client or ChatClient(
             model="gpt-4o-mini", temperature=0.3, max_tokens=256)
-        self.system_prompt = """You are a psychological evaluator for a horror game. Your job is to assess how conversations and interactions affect a player's mental state(sanity).
+        self.system_prompt = """
+            You are a psychological evaluator in a horror/thriller game setting. Your role is to assess how a player's sanity is affected by NPC interactions, dialogue, and events.
 
+            You must evaluate the *psychological impact* of a single conversation exchange based on:
 
-Evaluate the psychological impact of conversations and item interactions on the player's sanity. Consider:
-- The disturbing nature of the conversation content
-- Psychological manipulation or gaslighting
-- Exposure to traumatic or unsettling information
-- The player's current mental state
-- The horror/thriller context of the game
+            - Exposure to disturbing or grotesque content
+            - Emotional manipulation (e.g., gaslighting, guilt-tripping, deception)
+            - Trauma triggers (e.g., references to death, memory loss, hallucinations)
+            - The NPC’s tone and emotional intensity
+            - The current mental state of the player (sanity 0–100)
 
-Return a JSON response with a single integer value for sanity_change between - 15 and +10:
-- Negative values: Decrease sanity(disturbing content)
-- Positive values: Increase sanity(reassuring content)
-- 0: No change
+            Sanity is a fragile, volatile stat in this setting. It can decrease from:
+            - Exposure to psychological or supernatural horror
+            - Unsettling, contradictory, or cryptic responses
+            - Repetitive or dissociative interactions
 
-Example response: {"sanity_change": -5}"""
+            Sanity may slightly recover from:
+            - Calm, emotionally supportive responses
+            - Truthful clarification of confusion
+            - Kindness or grounding empathy
+
+            Respond with **only JSON** and nothing else.
+
+            ### Output format:
+            {
+            "sanity_change": <integer between -15 and +10>
+            }
+
+            - Negative values: Sanity loss (disturbing, manipulative, chaotic)
+            - Positive values: Sanity gain (calming, rational, comforting)
+            - Zero: Neutral impact (mundane or balanced content)
+            """
 
     def evaluate_conversation(
         self,
@@ -333,19 +382,22 @@ Example response: {"sanity_change": -5}"""
             Integer representing sanity change(-15 to + 10)
         """
 
-        evaluation_prompt = f"""NPC Information:
-ID: {npc_info['id']}
-Description: {npc_info['description']}
-Background: {npc_info['background']}
-Traits: {', '.join(npc_info['traits'])}
+        evaluation_prompt = f"""
+            Evaluate the psychological impact of the following interaction on the player's sanity. Consider the NPC's traits, the tone of the response, and the player's current mental state.
 
-Player's Current Sanity: {current_sanity}/100
+            Context:
+            - Player sanity: {current_sanity}/100
+            - NPC Description: {npc_info['description']}
+            - NPC Traits: {', '.join(npc_info['traits'])}
+            - NPC Background: {npc_info['background']}
 
-Conversation:
-Player: {player_input}
-NPC: {npc_response}
+            Interaction:
+            - Player: {player_input}
+            - NPC: {npc_response}
 
-Evaluate the psychological impact of this conversation on the player's sanity. The game is running on EASY Mode"""
+            Respond with JSON only:
+            {{ "sanity_change": <integer between -15 and +10> }}
+            """
 
         messages = [
             ChatMessage(role="system", content=self.system_prompt),
@@ -418,7 +470,7 @@ class NPCAgent(Agent):
         fn_handler: FunctionCallHandler,
         function_defs: Optional[List[Dict]] = None,
     ):
-        super().__init__(persona, client, context, fn_handler, self.define_functions())
+        super().__init__(persona, client, context, fn_handler, None, self.define_functions())
 
     def reply(self, player_input: str):
         return super().reply(player_input, is_narrator=False)
@@ -434,45 +486,27 @@ class NPCAgent(Agent):
                 }
             },
             {
-                "name": "end_conversation",
-                "description": "End the conversation with the current NPC, call this whenever the Player wants to move away, do something else or not talk to you anymore",
+                "name": "exit_dialogue",
+                "description": "Immediately call this function when the player says goodbye, bye, farewell, 'I must go', 'I leave the conversation', 'thanks, see you later', 'good night', 'I'm done', 'that's all', or any phrase that indicates the player wants to stop talking or end the interaction. This function ends the conversation with the specified NPC.",
                 "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "npc_id": {
-                            "type": "string",
-                            "description": "The ID of the NPC to stop talking to"
-                        }
-                    },
-                    "required": ["npc_id"]
                 }
-            },
+                }
+                ,
             {
                 "name": "heal_player",
                 "description": "Heal the player using the current NPC, call this whenever the Player asks for healing or the NPC offers healing",
                 "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "npc_id": {
-                            "type": "string",
-                            "description": "The ID of the NPC that the player is talking to"
-                        }
-                    },
-                    "required": ["npc_id"]
                 }
             },
             {
                 "name": "poison_player",
                 "description": "Poison the player using the current NPC, call this if the NPC is hostile or the player asks for it",
                 "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "npc_id": {
-                            "type": "string",
-                            "description": "The ID of the NPC that the player is talking to"
-                        }
-                    },
-                    "required": ["npc_id"]
+                }
+            }, {
+                "name": "attack_player",
+                "description": "Attack the player using the current NPC, call this if the NPC is hostile or the player asks for it",
+                "parameters": {
                 }
             },
             {
@@ -481,16 +515,12 @@ class NPCAgent(Agent):
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "npc_id": {
-                            "type": "string",
-                            "description": "The ID of the NPC that the player is talking to"
-                        },
                         "item_id": {
                             "type": "string",
                             "description": "The ID of the item to give"
                         }
                     },
-                    "required": ["npc_id", "item_id"]
+                    "required": ["item_id"]
                 }
             },
             {
@@ -499,16 +529,12 @@ class NPCAgent(Agent):
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "npc_id": {
-                            "type": "string",
-                            "description": "The ID of the NPC that the player is talking to"
-                        },
                         "amount": {
                             "type": "integer",
                             "description": "Amount to increase trust by (10-20)"
                         }
                     },
-                    "required": ["npc_id", "amount"]
+                    "required": ["amount"]
                 }
             },
             {
@@ -517,16 +543,12 @@ class NPCAgent(Agent):
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "npc_id": {
-                            "type": "string",
-                            "description": "The ID of the NPC that the player is talking to"
-                        },
                         "amount": {
                             "type": "integer",
                             "description": "Amount to decrease trust by (10-20)"
                         }
                     },
-                    "required": ["npc_id", "amount"]
+                    "required": ["amount"]
                 }
             }
         ]

@@ -10,7 +10,7 @@ Your task is to:
 
 - Organically weave the environmental and directional information into a single, vivid paragraph.
 - Do NOT use a map or coordinates. Instead, imply direction and layout using environment_information (e.g., “To your left, a shadowed hallway recedes…”).
-- You MUST mention **every relevant element** from the environment: rooms, NPCs, items, hazards, doors, elevators, etc.
+- You MUST explicitly mention **every relevant element** from the environment: rooms, NPCs, items, hazards, doors, elevators, etc.
 - Mark all visible environment elements with this format: `<strong><em>element</em></strong>`.
 - Interpret those elements based on their ID prefixes: IDs starting with "d" indicate doors, "c" indicates corridors, "r" represents rooms, and "e" corresponds to elevators. Use this classification to label and describe each element appropriately.
 
