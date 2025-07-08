@@ -186,30 +186,6 @@ class NPC:
         """
         Generate side NPCs using LLM based on floor-specific templates.
         """
-        # import random
-        # from backend.model.ability import Ability
-        # from backend.model.traits import CharacterTrait
-
-        # side_npcs = []
-        # if templates == [] or count == 0:
-        #     return []
-        # for i in range(count):
-        #     template = random.choice(templates)
-        #     npc_id = f"side_npc_{i}"
-        #     traits = CharacterTrait.get_trait_by_names(
-        #         [trait.upper() for trait in random.sample(template["traits"], k=2)])
-        #     abilities = [Ability(a["name"], a["description"])
-        #                  for a in random.sample(template["abilities"], k=1)]
-        #     npc = NPC(
-        #         id=npc_id,
-        #         background=template.get("background", ""),
-        #         knowledge=template.get("knowledge", ""),
-        #         character_traits=traits,
-        #         abilities=abilities,
-        #         is_key_npc=False,
-        #     )
-        #     side_npcs.append(npc)
-        # return side_npcs
         import random
         from backend.model.ability import Ability
         from backend.model.traits import CharacterTrait
@@ -219,23 +195,20 @@ class NPC:
         if templates == [] or count == 0:
             return []
 
-        # # Filter templates for the current floor
-        # floor_templates = [t for t in templates if t.get("floor") == floor]
-        # if not floor_templates:
-        #     return []
-
-        # floor_template = floor_templates[0]  # Get the template for this floor
+        # Get the floor from the template
+        floor = templates[0].get("floor") if templates else None
+        
+        # Track assigned organ containers for floor 2
+        assigned_organ_containers = []
 
         for i in range(count):
-            # Get the floor from the template
-            floor = templates[0].get("floor") if templates else None
-
             npc_id = f"side_npc_{floor}_{i}"
 
             npc_data = generate_npc(
                 templates[0] if templates else {},
                 npc_id,
-                floor
+                floor,
+                assigned_organ_containers if floor == 2 else None
             )
 
             traits = CharacterTrait.get_trait_by_names(
@@ -261,6 +234,9 @@ class NPC:
             if "inventory" in npc_data:
                 for item in npc_data["inventory"]:
                     npc.inventory.add_item_from_dict(item)
+                    # Track assigned organ containers for floor 2
+                    if floor == 2 and isinstance(item, dict) and item.get("id", "").startswith("organ_container_"):
+                        assigned_organ_containers.append(item["id"])
 
             side_npcs.append(npc)
 
