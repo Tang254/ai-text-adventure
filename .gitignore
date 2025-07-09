@@ -1,5 +1,7 @@
 .env
 .venv
 .pytest_cache
+.save
 __pycache__
 venv
+src/ai_text_adventure/saved_games
