@@ -152,8 +152,12 @@ class Agent:
                 role="user", content="player_input:\n" + player_input))
 
             # e) Call AzureOpenAI
+            print(f"DEBUG: Sending functions to LLM: {self.function_defs}")
             reply_msg = self.client.send(
                 messages, functions=self.function_defs)
+
+            print(f"DEBUG: NPC response content: {reply_msg.content}")
+            print(f"DEBUG: NPC function call: {reply_msg.function_call}")
 
             messages.append(reply_msg)
 
@@ -677,3 +681,31 @@ class EnvironmentAgent(Agent):
 
     def reply(self, player_input: str):
         return super().reply(player_input, is_narrator=True)
+
+
+class EndingAgent:
+    """
+    Agent for generating elaborate epilogues at the end of the game.
+    """
+    DEFAULT_SYSTEM_PROMPT = (
+        "You are the final voice of the story, delivering the concluding epilogue of a psychological text adventure game. "
+        "Your task is to provide a calm, rational, and thoughtful reflection on the player's journey, based on the provided ending context. "
+        "Do not continue the story or suggest further choices. This is the last message the player will see."
+    )
+
+    def __init__(self, client: ChatClient, system_prompt: str = None):
+        self.client = client
+        self.system_prompt = system_prompt or self.DEFAULT_SYSTEM_PROMPT
+
+    def generate_epilogue(self, ending: dict) -> str:
+        messages = [
+            ChatMessage(role="system", content=self.system_prompt),
+            ChatMessage(
+                role="user",
+                content=f"Ending: {ending.get('title', '')}\n{ending.get('description', '')}\n"
+                        f"Provide a slightly refined version of this ending description. "
+                        f"Stay close to the original text - make minor adjustments for clarity and flow."
+            )
+        ]
+        response = self.client.send(messages)
+        return response.content

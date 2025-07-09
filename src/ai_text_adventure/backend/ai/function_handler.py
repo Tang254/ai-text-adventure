@@ -32,9 +32,15 @@ class FunctionCallHandler:
                 args = json.loads(args)
 
             if fn_name in self.registry:
+                print(f"DEBUG: Executing function {fn_name} with args: {args}")
                 result = self.registry[fn_name](**args)
+                print(f"DEBUG: Function {fn_name} returned: {result}")
                 if not isinstance(result, str):
                     result = json.dumps(result)
                 return result
             else:
+                print(f"DEBUG: Function {fn_name} not found in registry")
                 raise KeyError(f"Function '{fn_name}' not registered.")
+        else:
+            print(f"DEBUG: No function call in message")
+            return ""

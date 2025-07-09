@@ -2,7 +2,7 @@ from backend.core.gamestate import GameState
 from backend.ai.dialogue_manager import DialogueManager
 from backend.ai.function_handler import FunctionCallHandler
 from backend.ai.chat_client import ChatClient, ChatMessage
-from backend.ai.agents import NPCAgent, EnvironmentAgent, SanityEvaluator
+from backend.ai.agents import NPCAgent, EnvironmentAgent, SanityEvaluator, EndingAgent
 from backend.ai.context import Context
 from typing import Dict, Any, List
 from backend.model.unlockable import ElevatorLink
@@ -17,6 +17,7 @@ from backend.ai.generate_npc import generate_mimic_response
 from backend.ai.context import Context
 from backend.model.puzzle import SanityPuzzle
 import traceback
+import os
 
 from typing import List, Dict, Any, Tuple, Union, Optional
 import numpy as np
@@ -55,8 +56,18 @@ class GameEngine:
         # Track items that have already affected sanity to prevent duplicate effects
         self.sanity_affected_items = set()
 
-        self.f3_password = "CZ-7219-OMEGA"
-        self.f3_password_given = False
+        self.endings = self._load_endings()
+
+        # Instantiate EndingAgent with shared client and default system prompt
+        self.ending_agent = EndingAgent(shared_client)
+
+    def _load_endings(self):
+        """Load endings from JSON file and return as a dict keyed by trigger."""
+        import json
+        endings_path = os.path.join(os.path.dirname(__file__), '../resources/endings.json')
+        with open(endings_path, 'r', encoding='utf-8') as f:
+            endings_data = json.load(f)
+        return {e['trigger']: e for e in endings_data}
 
     ### Initialization ###
 
@@ -478,14 +489,19 @@ class GameEngine:
         """
         Enter dialogue with a specific NPC.
         """
+        print(f"DEBUG: enter_dialogue called with npc_id: {npc_id}")
+        print(f"DEBUG: Current in_dialogue state: {self.in_dialogue}")
+        
         if self.in_dialogue["npc_id"]:
             # Already in a dialogue
+            print(f"DEBUG: Already in dialogue with {self.in_dialogue['npc_id']}")
             return f"You are already talking to: {self.in_dialogue['npc_id']}"
 
         # check if you have the doll to Ann Vire
         if npc_id == "npc_annVire":
             npc = self.dialogue.find_agent(npc_id).persona.npc
             if not npc.inventory.has_item("doll_mimi"):
+                print(f"DEBUG: Ann Vire doesn't have doll_mimi, returning special message")
                 return "She looks at you with a blank stare, and asks: 'Have you seen mimi?'"
 
         response, meter_changes = self.dialogue.ask(
@@ -497,6 +513,7 @@ class GameEngine:
             self.update_sanity(sanity_change)
 
         self.in_dialogue["npc_id"] = npc_id
+        print(f"DEBUG: Set in_dialogue to: {self.in_dialogue}")
 
         return response
 
@@ -537,12 +554,17 @@ class GameEngine:
         """
         Enter dialogue with a specific NPC.
         """
+        print(f"DEBUG: exit_dialogue called with npc_id: {npc_id}")
+        print(f"DEBUG: Current in_dialogue state: {self.in_dialogue}")
+        
         if not self.in_dialogue["npc_id"]:
+            print(f"DEBUG: Not in dialogue, nothing to exit")
             return ""
         
         npc_id = self.in_dialogue["npc_id"]
         # chat_msg = self.dialogue.ask(npc_id, "Bye for now.")
         self.in_dialogue["npc_id"] = None
+        print(f"DEBUG: Reset in_dialogue to: {self.in_dialogue}")
 
         return f"You step back and end the conversation with {npc_id}."
 
@@ -1029,10 +1051,25 @@ class GameEngine:
 
         # check death/ insanity states
         if player.is_dead():
-            return "Your health has dropped to 0. You have died.\n"
-
+            ending = self.endings.get("health_zero")
+            if ending:
+                return self.ending_agent.generate_epilogue(ending)
+            return ("Your health has dropped to 0. You have died.\n")
         
+        if player.is_insane():
+            ending = self.endings.get("sanity_low")
+            if ending:
+                return self.ending_agent.generate_epilogue(ending)
+            return ("Your sanity has dropped to 0.\n")
 
+        # Doctor anger ending (only on floor 3)
+        if self.state.player.position[1] == 3:
+            doctor = next((npc for npc in self.state.map.npcs if npc.id == "npc_drEliasVire"), None)
+            if doctor and getattr(doctor, 'anger', None) and doctor.anger.current == 100:
+                ending = self.endings.get("doctor_anger_100")
+                if ending:
+                    return self.ending_agent.generate_epilogue(ending)
+                return "Dr. Vire's anger has reached its peak. You are imprisoned as his patient."
 
         # --- Sanity Puzzle ---
         sanity_puzzle = self.state.puzzles.get("sanity_limit")
@@ -1056,3 +1093,27 @@ class GameEngine:
 
 if __name__ == "__main__":
     engine = GameEngine.initialize()
+    #test death
+    # engine.state.player.health_bar.current = 0
+    # response = engine.process_input("test")
+    # print(response)
+
+    #test escape
+    # engine = GameEngine.initialize()
+    # engine.state.player.position = ([1, 1], 3) 
+    # response = engine.move_to("e_11_3")
+    # print(response)
+    
+    #test doctor anger
+    # engine = GameEngine.initialize()
+    # doctor = next(npc for npc in engine.state.map.npcs if npc.id == "npc_drEliasVire")
+    # doctor.anger.current = 100
+    # engine.state.player.position = ([1, 1], 3)  # Any valid position on floor 3
+    # response = engine.process_input("test")
+    # print(response)
+    
+    #test sanity ending
+    # engine = GameEngine.initialize()
+    # engine.state.player.sanity_bar.current = 0
+    # response = engine.process_input("test")
+    # print(response)
