@@ -186,7 +186,12 @@ section[data-testid="stSidebar"] button {
     white-space: nowrap !important;
 }
 
-
+div.stSpinner > div {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    height: 100% !important;
+}
 section[data-testid="stSidebar"] p {
     margin: 10px 10px 10px 10px !important;
 }

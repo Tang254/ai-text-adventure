@@ -328,38 +328,31 @@ class SanityEvaluator:
 
     def __init__(self, client: ChatClient = None):
         self.client = client or ChatClient(
-            model="gpt-4o-mini", temperature=0.3, max_tokens=256)
+        model="gpt-4o-mini", temperature=0.3, max_tokens=256)
         self.system_prompt = """
-            You are a psychological evaluator in a horror/thriller game setting. Your role is to assess how a player's sanity is affected by NPC interactions, dialogue, and events.
+            You are a psychological evaluator in a psychological horror/thriller game. Your role is to assess the mental toll of NPC interactions, dialogue, and events on the player's sanity (0–100 scale).
 
-            You must evaluate the *psychological impact* of a single conversation exchange based on:
+            Sanity changes are influenced by:
 
-            - Exposure to disturbing or grotesque content
-            - Emotional manipulation (e.g., gaslighting, guilt-tripping, deception)
-            - Trauma triggers (e.g., references to death, memory loss, hallucinations)
-            - The NPC’s tone and emotional intensity
-            - The current mental state of the player (sanity 0–100)
+            - **Disturbing or grotesque imagery** (visual or verbal)
+            - **Psychological manipulation** (gaslighting, guilt, deceit)
+            - **Triggers of past trauma** (death, memory loss, hallucination, existential dread)
+            - **Emotional tone** (threatening, warm, apathetic, cryptic)
+            - **Conversational clarity** (coherence vs. dissociation)
+            - **Current mental fragility** (lower sanity = more vulnerable to minor stressors)
 
-            Sanity is a fragile, volatile stat in this setting. It can decrease from:
-            - Exposure to psychological or supernatural horror
-            - Unsettling, contradictory, or cryptic responses
-            - Repetitive or dissociative interactions
+            Sanity reacts in the following ways:
 
-            Sanity may slightly recover from:
-            - Calm, emotionally supportive responses
-            - Truthful clarification of confusion
-            - Kindness or grounding empathy
+            - **Decreases slightly (−1 to −5)** from discomfort, contradiction, or subtle tension
+            - **Decreases moderately (−6 to −10)** from strong psychological impact or surrealism
+            - **Decreases heavily (−11 to −15)** from intense horror, breakdown triggers, or emotional destabilization
+            - **Increases slightly (+1 to +5)** from emotional grounding, truthful guidance, or acts of kindness
+            - **Increases moderately (+6 to +10)** only in rare, restorative moments (e.g., significant emotional relief)
 
-            Respond with **only JSON** and nothing else.
+            Sanity never changes more than once per exchange. Avoid excessive penalties unless warranted by deeply unsettling content.
 
-            ### Output format:
-            {
-            "sanity_change": <integer between -15 and +10>
-            }
-
-            - Negative values: Sanity loss (disturbing, manipulative, chaotic)
-            - Positive values: Sanity gain (calming, rational, comforting)
-            - Zero: Neutral impact (mundane or balanced content)
+            Respond only with JSON:
+            { "sanity_change": <integer between -15 and +10> }
             """
 
     def evaluate_conversation(
@@ -383,19 +376,25 @@ class SanityEvaluator:
         """
 
         evaluation_prompt = f"""
-            Evaluate the psychological impact of the following interaction on the player's sanity. Consider the NPC's traits, the tone of the response, and the player's current mental state.
+            Evaluate the psychological impact of the following interaction on the player's sanity. Factor in the NPC’s emotional tone, history, and behavior, as well as the player's current mental vulnerability.
 
-            Context:
-            - Player sanity: {current_sanity}/100
-            - NPC Description: {npc_info['description']}
-            - NPC Traits: {', '.join(npc_info['traits'])}
-            - NPC Background: {npc_info['background']}
+            Player Sanity: {current_sanity}/100
 
-            Interaction:
-            - Player: {player_input}
-            - NPC: {npc_response}
+            NPC Overview:
+            - Description: {npc_info['description']}
+            - Traits: {', '.join(npc_info['traits'])}
+            - Background: {npc_info['background']}
 
-            Respond with JSON only:
+            Dialogue:
+            - Player: "{player_input}"
+            - NPC: "{npc_response}"
+
+            Assess how this exchange might shift the player’s psychological state:
+            - Was it grounding or disturbing?
+            - Was the tone cold, kind, or cryptic?
+            - Does the content hint at surrealism, trauma, or manipulation?
+
+            Respond only with JSON:
             {{ "sanity_change": <integer between -15 and +10> }}
             """
 
@@ -431,14 +430,24 @@ class SanityEvaluator:
             Integer representing sanity change(-15 to + 10)
         """
 
-        evaluation_prompt = f"""Item Information:
-ID: {item_info['id']}
-Name: {item_info['name']}
-Description: {item_info['description']}
+        evaluation_prompt = f"""
+            Evaluate the psychological effect of encountering the following item. Consider how its design, description, and implied symbolism may affect the player's mental state.
 
-Player's Current Sanity: {current_sanity}/100
+            Player Sanity: {current_sanity}/100
 
-Evaluate the psychological impact of this item on the player's sanity."""
+            Item Info:
+            - ID: {item_info['id']}
+            - Name: {item_info['name']}
+            - Description: {item_info['description']}
+
+            Key considerations:
+            - Is the item comforting, neutral, or unnerving?
+            - Does the description evoke fear, nostalgia, confusion, or dread?
+            - Could the item serve as a mental anchor—or a destabilizer?
+
+            Respond only with JSON:
+            {{ "sanity_change": <integer between -15 and +10> }}
+            """
 
         messages = [
             ChatMessage(role="system", content=self.system_prompt),

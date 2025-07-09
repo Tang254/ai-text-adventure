@@ -229,17 +229,14 @@ class GameEngine:
         """
         current_cell = self.state.map.get_cell_at_position(
             self.state.player.position)
+       
+        item, res = current_cell.take_item(item_id)
 
-        try:
-            item = current_cell.take_item(item_id)
-
-        except ItemNotMovable as e:
-            return f"You can't move the item: {item.name}."
-
-        except ItemNotFound as e:
-            return f"You don't see any such item here."
-
-        self.state.player.inventory.add_item(item)
+        if item:
+            self.state.player.inventory.add_item(item)
+        elif not item and self.state.player.inventory.has_item(item_id):
+            # If the item is already in the inventory, just return a message
+            return f"You remember you have {item_id} in your inventory. You check again and find it there."
 
         # Evaluate sanity impact if this item hasn't been evaluated before
         if item_id not in self.sanity_affected_items:
@@ -262,9 +259,9 @@ class GameEngine:
             # Mark this item as evaluated
             self.sanity_affected_items.add(item_id)
 
-            return f"You took the {item.name}, and added it to your inventory. [Sanity changed by {sanity_change:+d}]"
+            return f"{res} [Sanity changed by {sanity_change:+d}]"
 
-        return f"You took the {item.name}, and added it to your inventory."
+        return res
 
     def vector_to_direction(self, target_vector: Tuple[int, int]) -> str:
         return get_direction(target_vector, self.state.player.direction)
@@ -369,6 +366,7 @@ class GameEngine:
         # print(f"Current FOV: {fov}")
         return fov
 
+
     def move_to(self, unlockable_id: str) -> str:
         """
         Called by the LLM via function_call.
@@ -438,26 +436,26 @@ class GameEngine:
             elif isinstance(dest, ElevatorLink):
                 print("g")
                 # Check if elevator is locked
-                if dest.locked:
-                    return "The elevator is locked."
-
+                if not dest.is_unlockable(self.state):
+                    return "The elevator is locked. Player doesn't have the key."
+                
                 # Unlock the elevator if it was locked
-                dest.unlock(self.state)
+                res = dest.unlock(self.state)
                 coords, floor = dest.to_pos
                 self.state.player.position = (coords, floor)
-                return f"You step into the elevator and arrive at floor {floor}."
+                return f"{res} .You step into the elevator and arrive at floor {floor}."
             elif isinstance(dest, Door):
                 # Check if door is locked
-                if dest.locked:
-                    return "The door is locked."
+                if not dest.is_unlockable(self.state):
+                    return "The door is locked. Player doesn't have the key."
 
-                dest.unlock(self.state)
+                res = dest.unlock(self.state)
                 room_id = dest.room_id
                 room_obj = self.state.map.get_by_id(room_id)
                 coords = room_obj.position
                 print(f"Destination Coordinates: {coords}")
                 self.state.player.position = coords
-                return f"You step into the room and arrive at cell {dest.id}."
+                return f"{res} .You step into the room and arrive at cell {dest.id}."
 
         return f"No exit with id `{unlockable_id}` here."
 
@@ -528,7 +526,7 @@ class GameEngine:
                     
                 elif not self.state.player.inventory.has_item(item):
                     output += f"You don't have the item: {item} in your inventory."
-
+        print(output)
         return output
 
     ############################
@@ -892,13 +890,13 @@ class GameEngine:
             # unlock the elevator now:
             elev = self.state.map.get_by_id("e_11_3")
             if elev:
-                elev.unlock(self.state)
+                elev.unlock(self.state, external_condition = True)
 
             return (
                 f"You administer the vaccine to {patient.id}. "
                 "Their eyes clear and they whisper a code:\n"
                 f"\"{self.f3_password}\"  \n"
-                "You feel the elevator controls on this floor hum to life."
+                "You know know the password and can you use the elevator."
             )
 
         return f"You administer the vaccine to {patient.id}. They calm down."
@@ -980,7 +978,7 @@ class GameEngine:
                     event.triggered = True
 
                     # unlock the door to mimi's room
-                    mimi_door.unlock(self.state)
+                    mimi_door.unlock(self.state, external_condition=True)
 
                     # return event string
                     return EVENT_STRING

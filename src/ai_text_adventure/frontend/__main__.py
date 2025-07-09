@@ -87,33 +87,34 @@ if "selected_save_file" not in st.session_state:
 if "show_load_menu" not in st.session_state:
     st.session_state.show_load_menu = False
 
+if "file_to_load" not in st.session_state:
+    st.session_state.file_to_load = False
 
-
+if "enter_game" not in st.session_state:
+    st.session_state.enter_game = False
 
 if not st.session_state.engine_started:
-    status = st.sidebar.empty()
-
- # 🧱 Centered title & buttons
-if not st.session_state.game_started and not st.session_state.game_loaded:
-
     st.markdown("""
         <style>
 
         section[data-testid="stSidebar"] {
             min-width: 150px;
             max-width: 150px;
-            background-color: black !important; /* Example: dark gray */
+            background-color: black !important; /* Example: dark gray */ 
 
         }
         </style>
     """, unsafe_allow_html=True)
+    status = st.sidebar.empty()
 
-
+ # 🧱 Centered title & buttons
+if not st.session_state.game_started and not st.session_state.game_loaded:
     # Create an empty container and assign it the class to center children
     if is_api_reachable("http://127.0.0.1:5000/api/ping"):
         st.session_state.engine_online = True
     else:
         st.session_state.engine_online = False
+        st.rerun()
 
     with st.container():
         st.markdown("<br>"*5, unsafe_allow_html=True)
@@ -125,13 +126,13 @@ if not st.session_state.game_started and not st.session_state.game_loaded:
 
         col1, col2, col3 = st.columns([4, 2.5, 4])
         with col2:
-            start = st.button("New Game", disabled=start_disabled, use_container_width=True)
-            load = st.button("Load Game", disabled=load_disabled, use_container_width=True)
              # 🔁 Handle button actions
-            if start and st.session_state.engine_online:
+            if not st.session_state.game_started and st.button("New Game", disabled=start_disabled, use_container_width=True) and st.session_state.engine_online:
+                st.session_state.game_loaded = False
                 st.session_state.game_started = True
+                st.rerun()
 
-            if (load or st.session_state.selected_save_file) and st.session_state.engine_online:
+            if not st.session_state.game_loaded and (st.button("Load Game", disabled=load_disabled, use_container_width=True) or st.session_state.selected_save_file) and st.session_state.engine_online:
                 # 1. Fetch the list of save files from your API
                 api_url = "http://127.0.0.1:5000/api/list_saved_games"
                 try:
@@ -150,15 +151,29 @@ if not st.session_state.game_started and not st.session_state.game_loaded:
 
                     if st.button("Load Selected Save", use_container_width=True):
                         st.session_state.game_loaded = True  # now we're good to go
+                        st.session_state.game_started = False
+                        st.session_state.file_to_load = st.session_state.selected_save_file
+                        st.session_state.selected_save_file = None
+                        st.rerun()
                             
 
                 else:
                     st.info("No save files found.")
 
 # Try to start the engine only once
-if not st.session_state.engine_started and st.session_state.game_started:
+if not st.session_state.engine_started and st.session_state.game_started and st.session_state.engine_online:
     try:
-        with status.markdown("⏳ Loading"):
+        st.markdown("""
+            <div style='display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 55vh; margin-bottom: 0px !important; paddingn-bottom: 0px !important;'>
+                <div style='display: flex; flex-direction: column; justify-content: center; align-items: center; height: 45vh; margin-bottom: 0px !important; padding-bottom: 0px !important;gap: 0px !important;'>
+                <p style='font-size:4em; margin: 0px 0px 0px 0px !important;'>  ⇈ △  ⍟ </p>
+                <p style='font-size:0.7em;'> Ascend INTO FREEDOM </p>
+                </div>
+                <p style='font-size:1.2em;'>What does it mean to be human? Is it the weight of memory, or the burden of choice? The ache of consequence, perhaps or the simple, terrifying freedom to decide. You’ve been here before, though you don’t remember. Not clearly. Faces blur. Voices echo out of order. The walls recognize you even when you don’t recognize yourself. They never stopped the experiment. They just waited for you to return.</br> Welcome back, Doctor. </p>
+            </div>
+            """, unsafe_allow_html=True)
+
+        with st.spinner("Initiating Awakening Sequence "):
             api_url = "http://127.0.0.1:5000/api/start_engine"
             resp = requests.get(api_url)
             resp.raise_for_status()
@@ -166,8 +181,16 @@ if not st.session_state.engine_started and st.session_state.game_started:
             st.session_state.latest_map = data["map"]
             st.session_state.chat.append(
                 (data["role_response"], data["profiles"], data["response"]))
-            st.session_state.engine_started = True
+            
+        st.session_state.engine_started = True
+
+        if st.button("continue"):
+            st.session_state.enter_game = True
             st.rerun()
+        else: 
+            st.session_state.enter_game = True
+            st.stop()
+
     except Exception as e:
         st.session_state.chat.append((
             "Echo",
@@ -177,13 +200,25 @@ if not st.session_state.engine_started and st.session_state.game_started:
         print(e)
         st.session_state.engine_online = False
         st.session_state.game_started = False
+        st.rerun()
 
-elif not st.session_state.engine_started and st.session_state.game_loaded:
+elif not st.session_state.engine_started and st.session_state.game_loaded and st.session_state.engine_online:
     try:
-        with status.markdown("⏳ Loading"):
+
+        st.markdown("""
+            <div style='display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 55vh; margin-bottom: 0px !important; paddingn-bottom: 0px !important;'>
+                <div style='display: flex; flex-direction: column; justify-content: center; align-items: center; height: 45vh; margin-bottom: 0px !important; padding-bottom: 0px !important;gap: 0px !important;'>
+                <p style='font-size:4em; margin: 0px 0px 0px 0px !important;'>  ⇈ △  ⍟ </p>
+                <p style='font-size:0.7em;'> Ascend INTO FREEDOM </p>
+                </div>
+                <p style='font-size:1.2em;'> We’ve been watching you. Not just your actions — but the flicker of doubt before them. The silence between decisions. What does it mean to be human, if not to carry the weight of choice, knowing every step echoes somewhere you’ll never see? You’ve been here before, though the details decay with every return. The walls remember. We remember. You were never just a subject. You were always the variable. There are consequences to coming back.
+                Welcome back, Doctor </p>
+            </div>
+            """, unsafe_allow_html=True)
+        with st.spinner("Rebinding Conscious Layers"):
             ## init with selected save file
             api_url = "http://127.0.0.1:5000/api/start_engine"
-            params = {"save_file": st.session_state.get("selected_save_file", None)}
+            params = {"save_file": st.session_state.get("file_to_load", None)}
             resp = requests.get(api_url, params=params)
             resp.raise_for_status()
             data = resp.json()
@@ -201,10 +236,15 @@ elif not st.session_state.engine_started and st.session_state.game_loaded:
             st.session_state.chat.append(
                 (chat_history["chat"][-1].get("role", None), chat_history.get("profiles", None), chat_history["chat"][-1].get("response", None))
             )
+        
+        st.session_state.engine_started = True
 
-
-            st.session_state.engine_started = True
+        if st.button("continue"):
+            st.session_state.enter_game = True
             st.rerun()
+        else: 
+            st.session_state.enter_game = True
+            st.stop()
 
     except Exception as e:
         st.session_state.chat.append((
@@ -215,15 +255,17 @@ elif not st.session_state.engine_started and st.session_state.game_loaded:
         print(e)
         st.session_state.engine_online = False
         st.session_state.game_loaded = False
+        st.rerun()
     
 
-# Show intro screen if game hasn't started
-if not st.session_state.game_started and not st.session_state.game_loaded:
-    # 🟢 Engine status in sidebar
+if not st.session_state.engine_started:
+     # 🟢 Engine status in sidebar
     status_color = "green" if st.session_state.engine_online else "red"
     status_label = "🟢 Online" if st.session_state.engine_online else "🔴 Offline"
     status.markdown(f"<span style='color:{status_color}; font-weight:bold;'>{status_label}</span>", unsafe_allow_html=True)
 
+# Show intro screen if game hasn't started
+if not st.session_state.enter_game:
     st.stop()
 
 

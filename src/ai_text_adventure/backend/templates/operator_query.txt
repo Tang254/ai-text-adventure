@@ -27,6 +27,9 @@ Player Command:
 
 - If the player attempts to give, hand over, offer, or present items to an NPC, match the named items to player_inventory and the NPC to environment_information, then call: give_items_to_npc(npc_id=..., item_ids=[...])
 
+- If the player attempts to **examine**, **read**, or **study** an item without picking it up, match the item and call: `inspect_item(item_id=...)`
+
+- If the player attempts to **give**, **hand over**, **offer**, or **present** items to an NPC, match the named items to `player_inventory` and the NPC to `environment_information`, then call: `give_items_to_npc(npc_id=..., item_ids=[...])`
 
 - Never invent IDs.
 

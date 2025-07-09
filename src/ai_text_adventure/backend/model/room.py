@@ -54,19 +54,18 @@ class Cell:
             if item in self._items:
                 self._items.remove(item)
 
-    def take_item(self, item_id: str) -> None:
+    def take_item(self, item_id: str) -> Tuple[str, Union[Item, None]]:
         """
         Add items to the corridor.
         """
         item = self.get_item_by_id(item_id)
         if item and item.movable:
             self.remove_items([item])
-            return item
-        elif item.movable is False:
-            raise ItemNotMovable(f"Item {item.name} is not movable.")
+            return item, f"You took {item.name} and added it to your inventory."
+        elif item and item.movable is False:
+            return None, f"You can't move {item.name}."
         else:
-            raise ItemNotFound(
-                f"Item not found.")
+            return None, f"You looked around you couldn't find such an item."
 
     def get_item_by_id(self, item_id: str) -> Union[Item, None]:
         """

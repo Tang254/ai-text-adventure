@@ -12,29 +12,42 @@ class Unlockable:
         self.locked = locked
         self.key_id = key_id
 
-    def unlock(self, state) -> str:
+    def is_unlockable(self, state) -> bool:
+        """
+        Returns True if the object can be unlocked.
+        """
+        return not self.locked or (self.key_id and state.player.inventory.has_item(self.key_id))
+    
+    def unlock(self, state, external_condition) -> str:
 
         object = self.__class__.__name__.lower()
         object = object.replace("link", "") if "link" in object else object
 
+
+        if external_condition:
+            self.locked = False
+            print(f"the {object} is now unlocked.")
+            return f"the {object} is now unlocked."
+
+
         if self.locked and self.key_id:
             if state.player.inventory.has_item(self.key_id):
                 self.locked = False
-                print(f"The player unlocked the {object} with {self.key_id}.")
-                return f"The player unlocked the {object} with {self.key_id}."
+                print(f"You have unlocked the {object} with {self.key_id}.")
+                return f"You have unlocked the {object} with {self.key_id}."
             else:
                 print(f"The {object} is locked. You don't have the key for it.")
-                return f"The {object} is locked. You don't have the key for it."
+                
             
         elif self.locked and not self.key_id:
-            self.locked = False
-            print(f"The {object} is now unlocked.")
-            return f"The {object} is now unlocked."
+            
+            print(f"The {object} is locked. You don't have the key for it.")
+            return f"The {object} is locked. You don't have the key for it."
         
         elif not self.locked:
             print(f"This {object} is already unlocked.")
             return f"This {object} is already unlocked."
-
+        
 
 class Door(Unlockable):
     """
@@ -46,8 +59,8 @@ class Door(Unlockable):
         self.room_id = room_id
         self.connects_to = connects_to
 
-    def unlock(self, state) -> str:
-        return super().unlock(state)
+    def unlock(self, state, external_condition = False) -> str:
+        return super().unlock(state, external_condition)
 
 
 
@@ -65,5 +78,5 @@ class ElevatorLink(Unlockable):
         assert player_position == self.from_pos or player_position == self.to_pos, "Elevator not reachable."
         return self.to_pos, "UP" if player_position == self.from_pos else self.to_pos, "DOWN"
 
-    def unlock(self, state) -> None:
-        return super().unlock(state)
+    def unlock(self, state, external_condition = False) -> None:
+        return super().unlock(state, external_condition)
