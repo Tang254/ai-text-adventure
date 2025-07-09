@@ -38,6 +38,7 @@ class NPC:
         self.position = Tuple[Union[Tuple[int], int]]  # assigned at runtime
         self.is_key_npc = is_key_npc
         self.is_narrator = is_narrator
+        self.trust_block = False
 
     def return_npc_info(self, player_message: str, context: List[str]) -> str:
         """
@@ -68,13 +69,24 @@ class NPC:
         # This method just prepares the NPC information
         return str(npc_info)
 
+    def unblock_trust(self):
+        """Allow this NPC's trust to start increasing."""
+        self.trust_block = False
+
     def update_trust(self, amount: int) -> None:
         """
         Update NPC's trust bar. Positive amount increases trust, negative amount decreases it.
         Parameters:
             amount (int): Amount to change trust by (can be positive or negative)
         """
-        self.trust.increase(amount)
+        if self.trust_block or amount == 0:
+            print(f"You cannot increase trust with {self.id}. You might need something to clear the mind of {self.id}.")
+            return
+
+        # Clamp amount to [-10, 10]
+        clamped_amount = max(min(amount, 10), -3)
+
+        self.trust.increase(clamped_amount)
 
     def update_anger(self, amount: int) -> None:
         """
@@ -82,7 +94,9 @@ class NPC:
         Parameters:
             amount (int): Amount to change anger by (can be positive or negative)
         """
-        self.anger.increase(amount)
+        clamped_amount = max(min(amount, 10), -10)
+
+        self.anger.increase(clamped_amount)
 
     # def update_bars(self, bar_name: BarName, change: int) -> None:
     #     """
@@ -140,6 +154,8 @@ class NPC:
             "side_npc_templates", []) if npc.get("floor") == floor]
         side_npcs = cls.generate_side_npcs(
             floor_specific_templates, count=side_npc_count)
+        print(key_npcs)
+        print(side_npcs)
         return key_npcs + side_npcs
 
     @classmethod
@@ -231,6 +247,10 @@ class NPC:
                 floor=floor
             )
 
+            if floor == 3:
+                npc.anger.current = 100  # Set anger to max for floor 3
+                npc.trust_block = True  # Block trust updates on floor 3
+
             if "inventory" in npc_data:
                 for item in npc_data["inventory"]:
                     npc.inventory.add_item_from_dict(item)
@@ -263,11 +283,14 @@ class MimicNPC(NPC):
     def generate_response(self, player_input: str) -> str:
         from backend.ai.generate_npc import generate_mimic_response
 
-        return generate_mimic_response(
+        response = generate_mimic_response(
             chat_history=self.context.get_recent(),
             # current player message that the NPC will respond to
             player_input=player_input
         )
+        self.context.add_message(player_input)
+        self.context.add_message(response)
+        return response.content
 
 
 # test

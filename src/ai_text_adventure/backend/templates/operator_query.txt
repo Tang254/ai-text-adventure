@@ -21,11 +21,15 @@ Player Command:
 - If the player attempts to **move**, determine the direction from the input and match it to environment_information. Call the proper movement function using the provided direction or inferred destination.
   - If the player says things like "go to the blue door" or "approach the girl", identify the relevant object or NPC ID from environment_information and infer the appropriate directional move or interaction.
   
-- If the player attempts to **interact with an object or character**, match the referenced name or description to entries in environment_information and call the appropriate function with the correct ID.
+- If the player attempts to **interact with an object or character**, match the referenced name or description to entries in environment_information and call the appropriate function with the correct ID. Do not hesitate to call the function with the correct ID.
 
 - If the player refers to their **inventory**, backpack, or carried items, always call `describe_inventory()`.
 
 - If the player attempts to give, hand over, offer, or present items to an NPC, match the named items to player_inventory and the NPC to environment_information, then call: give_items_to_npc(npc_id=..., item_ids=[...])
+
+- If the player attempts to **examine**, **read**, or **study** an item without picking it up, match the item and call: `inspect_item(item_id=...)`
+
+- If the player attempts to **give**, **hand over**, **offer**, or **present** items to an NPC, match the named items to `player_inventory` and the NPC to `environment_information`, then call: `give_items_to_npc(npc_id=..., item_ids=[...])`
 
 - Never invent IDs.
 

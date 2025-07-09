@@ -238,7 +238,6 @@ class MapVisualizer:
         invis_edges = set()
         vis_ids = [item[0] for item in vis_nodes[0]]
         invis_ids = [item[0] for item in invis_nodes[0]]
-        print(vis_nodes)
         for link in self.links:
             if link[0] in vis_ids and link[1] in vis_ids:
                 vis_edges.add((link[0], link[1]))
@@ -341,7 +340,7 @@ def visualize_player_bars(player):
     status_str = "&nbsp;&nbsp;".join(
         status_emojis.get(s, s) for s in active_statuses)  # Fill with empty blocks
 
-    return (status_str + "\n\n" + f"{health_bar_str}\n\n{sanity_bar_str}").replace('\n', '<br>')
+    return (status_str + "\n" + f"{health_bar_str}\n{sanity_bar_str}").replace('\n', '<br>')
 
 
 def visualize_npc_bars(npc):
@@ -364,14 +363,13 @@ def visualize_npc_bars(npc):
         f"Anger: {'█' * anger_blocks}{'░' * lost_anger_blocks} ({anger_bar.current}/{anger_bar.max})"
     )
 
-    return (f"【 {npc.id} 】 \n\n" + f"{trust_bar_str}\n\n{anger_bar_str}").replace('\n', '<br>')
+    return (f"【 {npc.id} 】 \n" + f"{trust_bar_str}\n{anger_bar_str}").replace('\n', '<br>')
 
 
 def matches_solve_pattern(cmd: str, patterns: list[str]) -> bool:
 
     c = cmd.lower()
-    print(c)
-    print(patterns)
+   
     for pat in patterns:
         if pat.lower() in cmd:
             return True

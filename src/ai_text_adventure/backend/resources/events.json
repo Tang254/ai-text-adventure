@@ -1,0 +1,16 @@
+{"events": [
+
+    {"event_id": "mimi_revived",
+    "description": "[EVENT] Ann lets out a soft, unsettling laugh, her eye shimmering with mischief. “It's time,” she whispers. She draws a familiar doll from her pocket and places it on the floor. It's the same doll you gave her, 'mimi'. “She's waited long enough.” says ann, while kneeling. She begins a quiet chant. The air grows heavier. The doll's eyes flicker with a strange, pulsing light. “Mimi, my dear,” she whispers, “you're free now.” The doll's eyes snap open. It scans the room, then locks onto you. “You're it,” it says softly—then vanishes. A door creaks open somewhere nearby. Ann giggles. “Mimi's awake now. You should go find her.” ",
+    "triggered": false
+    },
+    {"event_id": "mimi_found",
+    "description": "[EVENT] The doll sits motionless in the center of the cluttered room. Toys lie slumped in unnatural angles, their glass eyes glinting dimly in the weak light. Mimi's head jerks upright. Her mouth—sewn shut for years—splits open with a soft, tearing sound. “Thank you,” she whispers, in a voice not meant for a child's toy. It echoes faintly. “I am awake now… and so will you be.. soon” She raises a small, trembling hand. Nestled in her palm, rusted and stained, is a delicate iron key. Her fingers uncurl slowly, as though peeling away something rotten. “You may take it,” she says, tilting her head in an unnatural, creaking motion. “But the doors it opens remember blood. They always do.” Her porcelain eyelids flutter—though they shouldn't—and her gaze fixes somewhere far beyond the room. “They said I wasn't a girl anymore,” she murmurs, head tilting sharply to the side. “They sewed me back into Mimi. To see if memory could haunt porcelain...” “They called this a facility. It is not. It is a mausoleum of borrowed bodies and stolen names.” Mimi's mouth closes again, thread winding itself back without touch. The key drops from her hand. “You may take it now” And all the other toys smile. And from every toy in the room… a faint whisper rises: “Remember me.” ",
+    "triggered": false
+    },
+    {"event_id": "descend_into_insanity",
+    "description": "You try to think, but your thoughts scatter like insects in light—skittering, frantic, impossible to hold. Every idea slips sideways, twisted into something else before you can grasp it. Your hands tremble, not from fear, but from the weight of doing nothing and knowing you can't stop it.",
+    "triggered": false
+    }
+                
+]}

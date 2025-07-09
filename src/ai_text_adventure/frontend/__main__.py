@@ -8,6 +8,15 @@ from PIL import Image
 st.set_page_config(layout="wide")
 
 
+### MAIN GAME LOGIC ###
+def is_api_reachable(url: str, timeout: float = 5.0) -> bool:
+    try:
+        response = requests.get(url, timeout=timeout)
+        return response.status_code == 200
+    except requests.RequestException as e:
+        print(f"API is not reachable: {e}")
+        return False
+    
 def add_space(side_bar=False):
     """
     Inserts a line break in the Streamlit app for spacing.
@@ -58,40 +67,221 @@ if st.session_state.get("clear_text", False):
     st.session_state.user_input = ""
     st.session_state.clear_text = False
 
-# On first run, start the engine and store its initial response\
-if not st.session_state.engine_started:
-    try:
-        api_url = "http://127.0.0.1:5000/api/start_engine"
-        resp = requests.get(api_url)
-        resp.raise_for_status()
-        data = resp.json()
-        map_data = data["map"]
-        st.session_state.latest_map = data["map"]
-        st.session_state.chat.append(
-            (data["role_response"], data["profiles"], data["response"]))
-    except Exception:
-        st.session_state.chat.append((
-            "Narrator",
-            {},
-            "The engine refused to awaken 🕯️🪞. <i>'The path forward is shrouded in darkness.'</i>"
-        ))
-    st.session_state.engine_started = True
 
-# Main title
-st.markdown(
-    "<h1 class='title'>Ascend into Freedom: Secret Laboratory</p>",
-    unsafe_allow_html=True
-)
-# add_space()
+
+# Initialize session state
+if "game_started" not in st.session_state:
+    st.session_state.game_started = False
+
+if "game_loaded" not in st.session_state:
+    st.session_state.game_loaded = False
+
+if "engine_started" not in st.session_state:
+    st.session_state.engine_started = False
+if "engine_online" not in st.session_state:
+    st.session_state.engine_online = False
+
+if "selected_save_file" not in st.session_state:
+    st.session_state.selected_save_file = None
+
+if "show_load_menu" not in st.session_state:
+    st.session_state.show_load_menu = False
+
+if "file_to_load" not in st.session_state:
+    st.session_state.file_to_load = False
+
+if "enter_game" not in st.session_state:
+    st.session_state.enter_game = False
+
+if not st.session_state.engine_started:
+    st.markdown("""
+        <style>
+
+        section[data-testid="stSidebar"] {
+            min-width: 150px;
+            max-width: 150px;
+            background-color: black !important; /* Example: dark gray */ 
+
+        }
+        </style>
+    """, unsafe_allow_html=True)
+    status = st.sidebar.empty()
+
+ # 🧱 Centered title & buttons
+if not st.session_state.game_started and not st.session_state.game_loaded:
+    # Create an empty container and assign it the class to center children
+    if is_api_reachable("http://127.0.0.1:5000/api/ping"):
+        st.session_state.engine_online = True
+    else:
+        st.session_state.engine_online = False
+        st.rerun()
+
+    with st.container():
+        st.markdown("<br>"*5, unsafe_allow_html=True)
+        st.markdown("<h1 class='title'>Ascend into Freedom: Secret Laboratory</h1>", unsafe_allow_html=True)
+        st.markdown("<br>", unsafe_allow_html=True)
+
+        start_disabled = not st.session_state.engine_online
+        load_disabled = not st.session_state.engine_online
+
+        col1, col2, col3 = st.columns([4, 2.5, 4])
+        with col2:
+             # 🔁 Handle button actions
+            if not st.session_state.game_started and st.button("New Game", disabled=start_disabled, use_container_width=True) and st.session_state.engine_online:
+                st.session_state.game_loaded = False
+                st.session_state.game_started = True
+                st.rerun()
+
+            if not st.session_state.game_loaded and (st.button("Load Game", disabled=load_disabled, use_container_width=True) or st.session_state.selected_save_file) and st.session_state.engine_online:
+                # 1. Fetch the list of save files from your API
+                api_url = "http://127.0.0.1:5000/api/list_saved_games"
+                try:
+                    resp = requests.get(api_url)
+                    resp.raise_for_status()
+                    save_files = resp.json().get("response", [])
+                except Exception as e:
+                    print(e)
+                    save_files = []
+                    st.warning("Could not fetch save files.")
+
+                # 2. Show dropdown if saves exist
+                if save_files:
+                    selected_save = st.selectbox("Choose a save file to load:", save_files, key="save_select")
+                    st.session_state.selected_save_file = selected_save
+
+                    if st.button("Load Selected Save", use_container_width=True):
+                        st.session_state.game_loaded = True  # now we're good to go
+                        st.session_state.game_started = False
+                        st.session_state.file_to_load = st.session_state.selected_save_file
+                        st.session_state.selected_save_file = None
+                        st.rerun()
+                            
+
+                else:
+                    st.info("No save files found.")
+
+# Try to start the engine only once
+if not st.session_state.engine_started and st.session_state.game_started and st.session_state.engine_online:
+    try:
+        st.markdown("""
+            <div style='display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 55vh; margin-bottom: 0px !important; paddingn-bottom: 0px !important;'>
+                <div style='display: flex; flex-direction: column; justify-content: center; align-items: center; height: 45vh; margin-bottom: 0px !important; padding-bottom: 0px !important;gap: 0px !important;'>
+                <p style='font-size:4em; margin: 0px 0px 0px 0px !important;'>  ⇈ △  ⍟ </p>
+                <p style='font-size:0.7em;'> Ascend INTO FREEDOM </p>
+                </div>
+                <p style='font-size:1.2em;'>What does it mean to be human? Is it the weight of memory, or the burden of choice? The ache of consequence, perhaps or the simple, terrifying freedom to decide. You’ve been here before, though you don’t remember. Not clearly. Faces blur. Voices echo out of order. The walls recognize you even when you don’t recognize yourself. They never stopped the experiment. They just waited for you to return.</br> Welcome back, Doctor. </p>
+            </div>
+            """, unsafe_allow_html=True)
+
+        with st.spinner("Initiating Awakening Sequence "):
+            api_url = "http://127.0.0.1:5000/api/start_engine"
+            resp = requests.get(api_url)
+            resp.raise_for_status()
+            data = resp.json()
+            st.session_state.latest_map = data["map"]
+            st.session_state.chat.append(
+                (data["role_response"], data["profiles"], data["response"]))
+            
+        st.session_state.engine_started = True
+
+        if st.button("continue"):
+            st.session_state.enter_game = True
+            st.rerun()
+        else: 
+            st.session_state.enter_game = True
+            st.stop()
+
+    except Exception as e:
+        st.session_state.chat.append((
+            "Echo",
+            {},
+            """Engine startup sequence incomplete. System status: inactive."""
+        ))
+        print(e)
+        st.session_state.engine_online = False
+        st.session_state.game_started = False
+        st.rerun()
+
+elif not st.session_state.engine_started and st.session_state.game_loaded and st.session_state.engine_online:
+    try:
+
+        st.markdown("""
+            <div style='display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 55vh; margin-bottom: 0px !important; paddingn-bottom: 0px !important;'>
+                <div style='display: flex; flex-direction: column; justify-content: center; align-items: center; height: 45vh; margin-bottom: 0px !important; padding-bottom: 0px !important;gap: 0px !important;'>
+                <p style='font-size:4em; margin: 0px 0px 0px 0px !important;'>  ⇈ △  ⍟ </p>
+                <p style='font-size:0.7em;'> Ascend INTO FREEDOM </p>
+                </div>
+                <p style='font-size:1.2em;'> We’ve been watching you. Not just your actions — but the flicker of doubt before them. The silence between decisions. What does it mean to be human, if not to carry the weight of choice, knowing every step echoes somewhere you’ll never see? You’ve been here before, though the details decay with every return. The walls remember. We remember. You were never just a subject. You were always the variable. There are consequences to coming back.
+                Welcome back, Doctor </p>
+            </div>
+            """, unsafe_allow_html=True)
+        with st.spinner("Rebinding Conscious Layers"):
+            ## init with selected save file
+            api_url = "http://127.0.0.1:5000/api/start_engine"
+            params = {"save_file": st.session_state.get("file_to_load", None)}
+            resp = requests.get(api_url, params=params)
+            resp.raise_for_status()
+            data = resp.json()
+            chat_history = data["response"]
+
+
+            st.session_state.latest_map = chat_history.get("map", None)
+
+            for msg in chat_history["chat"][:-1]:
+
+                st.session_state.chat.append(
+                    (msg.get("role", None), None, msg.get("response", None))
+                )
+            # Add the last message with profiles
+            st.session_state.chat.append(
+                (chat_history["chat"][-1].get("role", None), chat_history.get("profiles", None), chat_history["chat"][-1].get("response", None))
+            )
+        
+        st.session_state.engine_started = True
+
+        if st.button("continue"):
+            st.session_state.enter_game = True
+            st.rerun()
+        else: 
+            st.session_state.enter_game = True
+            st.stop()
+
+    except Exception as e:
+        st.session_state.chat.append((
+            "Echo",
+            {},
+            """Engine startup sequence incomplete. System status: inactive."""
+        ))
+        print(e)
+        st.session_state.engine_online = False
+        st.session_state.game_loaded = False
+        st.rerun()
+    
+
+if not st.session_state.engine_started:
+     # 🟢 Engine status in sidebar
+    status_color = "green" if st.session_state.engine_online else "red"
+    status_label = "🟢 Online" if st.session_state.engine_online else "🔴 Offline"
+    status.markdown(f"<span style='color:{status_color}; font-weight:bold;'>{status_label}</span>", unsafe_allow_html=True)
+
+# Show intro screen if game hasn't started
+if not st.session_state.enter_game:
+    st.stop()
+
 
 
 # Sidebar navigation
-st.markdown(f'''
-    <style>
-        section[data-testid="stSidebar"] .css-ng1t4o {{width: 14rem;}}
-        section[data-testid="stSidebar"] .css-1d391kg {{width: 14rem;}}
-    </style>
-''', unsafe_allow_html=True)
+st.markdown("""
+        <style>
+            
+        section[data-testid="stSidebar"] {
+            min-width: 400px;
+            max-width: 400px;
+            background-color: rgb(36, 36, 36) !important; /* Example: dark gray */
+
+        }
+        </style>
+    """, unsafe_allow_html=True)
 
 
 # st.sidebar.markdown("<h2 class='title'>Navigation</h2>",
@@ -109,17 +299,63 @@ with col1:
 
 with col2:
     if st.button("🪶 Save", key="save-btn"):
-        # TODO: Implement your save game logic here
-        st.session_state.chat.append(
-            ("System", {}, "Game saved.")
-        )
-        st.rerun()
+        try:
+            api_url = "http://127.0.0.1:5000/api/save_game"
+            resp = requests.get(api_url)
+            resp.raise_for_status()
+            data = resp.json()
+            last_profiles = st.session_state.chat[-1][1] if st.session_state.chat and st.session_state.chat[-1][1] else {}
+
+            if data["message"]:
+
+                st.session_state.chat.append(
+                    ("Echo", last_profiles, """Memory checkpoint successfully created. Sector integrity verified..""")
+                )
+                st.rerun()
+            else:
+                st.session_state.chat.append(
+                    ("Echo", last_profiles, """Archive integrity compromised. Subject memory could not be serialized..""")
+                )
+                st.rerun()
+
+        except Exception:
+            st.session_state.chat.append((
+                "Echo",
+                last_profiles,
+                """
+                Connection to external interface: FAILED. Unable to establish communication protocol. 
+                """
+            ))
+        
 with col3:
     if st.button("📖 Load", key="load-btn"):
-        st.session_state.chat.append(
-            ("System", {}, "Game loaded!")
-        )
+        st.session_state.show_load_menu = not st.session_state.show_load_menu
         st.rerun()
+
+    if st.session_state.get("show_load_menu", False):
+        # Fetch options (save files) from your API
+        api_url = "http://127.0.0.1:5000/api/list_saved_games"
+        try:
+            resp = requests.get(api_url)
+            resp.raise_for_status()
+            options = resp.json().get("response", [])
+        except Exception as e:
+            options = []
+            st.sidebar.warning("Could not fetch save files.")
+
+        with st.sidebar:
+            st.markdown("<h3>Choose a save file to load:</h3>", unsafe_allow_html=True)
+            selected = st.selectbox("Select save", options, key="sidebar_load_selectbox")
+            if st.button("Confirm Load", key="sidebar_confirm_load_btn"):
+                st.session_state.selected_save_file = selected
+                st.session_state.show_load_menu = False
+                st.session_state.game_loaded = True
+                st.session_state.engine_started = False
+                st.session_state.chat = []  # Clear chat history
+                st.session_state.latest_map = None
+                st.rerun()
+        
+
 
 # Render conversation history
 if st.session_state["show_history"]:
@@ -138,54 +374,61 @@ for speaker, _, text in chat_to_render:
     )
     # add_space()
 
+if st.session_state.show_load_menu:
+    st.stop()
+
 last_speaker = st.session_state.chat[-1][0] if st.session_state.chat else ""
 last_profiles = st.session_state.chat[-1][1] if st.session_state.chat else ""
 
 
-player_html = f"<h3>{last_profiles.get('Player')}</h3>" if last_profiles and last_profiles.get(
+player_html = f"<p>{last_profiles.get('Player')}</p>" if last_profiles and last_profiles.get(
     "Player") else ""
-npc_html = f"<h3>{last_profiles.get('NPC')}</h3>" if last_profiles and last_profiles.get(
+npc_html = f"<p>{last_profiles.get('NPC')}</p>" if last_profiles and last_profiles.get(
     "NPC") else ""
 
-
-if last_speaker == "Narrator":
+if last_speaker == "Narrator" or last_speaker == "Echo":
     st.markdown("<h2 class='sub-title'>What to do next?</h2>",
                 unsafe_allow_html=True)
 
-    st.sidebar.markdown(
-        "<h3 class='mystic-label'>P L A Y E R</h3>"+player_html,
-        unsafe_allow_html=True
-    )
-    add_space(True)
+    with st.sidebar:
+        col1, col2, col3 = st.sidebar.columns([1, 200, 1])
 
-    st.sidebar.markdown(
-        """
-    <div style='height:200px; background-color: none; border:none;'>
-    </div>
-    """,
-        unsafe_allow_html=True
-    )
+        with col2:
+            st.markdown(
+                "<h3 class='mystic-label'>P L A Y E R</h3>"+player_html,
+                unsafe_allow_html=True
+            )
+            st.markdown("---", unsafe_allow_html=True)
+            st.markdown(
+                """
+            <div style='height:124px; background-color: none; border:none;'>
+            </div>
+            """,
+                unsafe_allow_html=True
+            )
+            st.markdown("---", unsafe_allow_html=True)
     st.session_state.query_button_label = "Manifest"
 else:
     st.markdown("<h2 class='sub-title'>What to say next?</h2>",
                 unsafe_allow_html=True)
 
-    inner_html = "<h3 class='mystic-label'>P L A Y E R</h3>"+player_html
-    st.sidebar.markdown(
-        """
-    <div style='height:200px; background-color: none; border:none;'>
-    {inner_html}
-    </div>
-    """.format(inner_html=inner_html),
-        unsafe_allow_html=True
-    )
 
-    add_space(True)
+    with st.sidebar:
+        col1, col2, col3 = st.sidebar.columns([1, 200, 1])
+    
+        with col2:
+            st.markdown(
+                "<h3 class='mystic-label'>P L A Y E R</h3>"+player_html,
+                unsafe_allow_html=True
+            )
+            st.markdown("---", unsafe_allow_html=True)
 
-    st.sidebar.markdown(
-        "<h3 class='mystic-label'>N P C</h3>"+npc_html,
-        unsafe_allow_html=True
-    )
+            st.markdown(
+                "<h3 class='mystic-label'>N P C</h3>"+npc_html,
+                unsafe_allow_html=True
+            )
+            st.markdown("---", unsafe_allow_html=True)
+
     st.session_state.query_button_label = "Ask"
 
 
@@ -219,13 +462,14 @@ if st.button(st.session_state["query_button_label"], key="hidden-button", type="
             st.session_state.chat.append(
                 (data["role_response"], data["profiles"], data["response"]))
         except Exception:
-            st.session_state.chat.append(
-                ("Narrator", {}, "The engine remained silent 🕯️🪞."))
+            st.session_state.chat.append((
+                "Echo",
+                last_profiles,
+                """
+                Connection to external interface: FAILED. Unable to establish communication protocol. 
+                """
+            ))
 
-    else:
-        # 3c) Leere Eingabe
-        st.session_state.chat.append(
-            ("Narrator", {}, "The void offers no answers..."))
 
     st.rerun()
 
@@ -233,12 +477,13 @@ if st.session_state.latest_map is not None:
     map_data = st.session_state.latest_map
     # img_html = f'<img src="data:image/png;base64,{map_data}" alt="map" />'
     img_data_uri = f"data:image/png;base64,{map_data}"
-    add_space(True)
-    add_space(True)
 
-    st.sidebar.markdown(
-        "<h3 class='mystic-label'>M A P</h3>",
-        unsafe_allow_html=True
-    )
-    st.sidebar.image(img_data_uri)
-    # st.sidebar.markdown(img_html, unsafe_allow_html=True)
+    with st.sidebar:
+        col1, col2, col3 = st.sidebar.columns([1, 200, 1])
+        with col2:
+            st.markdown(
+                "<h3 class='mystic-label'>M A P</h3>",
+                unsafe_allow_html=True
+            )
+            st.image(img_data_uri)
+            # st.sidebar.markdown(img_html, unsafe_allow_html=True)

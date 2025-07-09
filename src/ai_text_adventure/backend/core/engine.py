@@ -12,6 +12,7 @@ from backend.model.unlockable import ElevatorLink, Door
 from backend.utils.random_utils import get_direction_vector, get_direction, visualize_player_bars, visualize_npc_bars, matches_solve_pattern, visualize_map_blocks
 from backend.model.item import get_item
 from backend.model.npc import MimicNPC
+from backend.model.events import Event
 from backend.ai.generate_npc import generate_mimic_response
 from backend.ai.context import Context
 from backend.model.puzzle import SanityPuzzle
@@ -20,6 +21,8 @@ import os
 
 from typing import List, Dict, Any, Tuple, Union, Optional
 import numpy as np
+import os
+import pickle
 
 
 class GameEngine:
@@ -44,7 +47,7 @@ class GameEngine:
 
         self.npc_fn_handler = npc_fn_handler
 
-        self.context = Context()
+        self.dialogue_history = {"chat": [], "map": None, "profiles": None}
 
         # Create a shared ChatClient for the sanity evaluator
         shared_client = ChatClient(
@@ -69,36 +72,108 @@ class GameEngine:
     ### Initialization ###
 
     @classmethod
-    def initialize(cls) -> 'GameEngine':
+    def initialize(cls, save_file: Optional[str] = None) -> 'GameEngine':
         """
         Load the game state and initialize the game engine.
         """
         from backend.ai.persona import Persona
-        # part of loading
-        # self.state = GameState.load_from_file("path/to/savefile")
-        # else
-        state = GameState.new()
-        fn_handler = FunctionCallHandler()
-        npc_fn_handler = FunctionCallHandler()
+        if save_file:
+            # Load the game state from a file
+            engine = GameEngine.load_from(save_file=save_file)
+            return engine
+        else:
+            state = GameState.new()
+                
+            fn_handler = FunctionCallHandler()
+            npc_fn_handler = FunctionCallHandler()
 
-        dialogue = DialogueManager.load_all(state.map.npcs, npc_fn_handler)
+            dialogue = DialogueManager.load_all(state.map.npcs, npc_fn_handler)
 
-        # an environment‐focused agent
-        env_agent = EnvironmentAgent(fn_handler, state.player)
+            # an environment‐focused agent
+            env_agent = EnvironmentAgent(fn_handler, state.player)
 
-        engine = cls(state, dialogue, fn_handler,
-                     env_agent, npc_fn_handler, Context())
+            engine = cls(state, dialogue, fn_handler,
+                        env_agent, npc_fn_handler, Context())
 
-        engine.register_game_functions()
-        engine.register_npc_functions()
 
-        # for testing purposes
-        engine.place_player(([0, 0], 2))
+            engine.register_game_functions()
+            engine.register_npc_functions()
 
-        return engine
+            # for testing purposes
+            engine.place_player(([0, 0], 2))
+
+            return engine
 
     ### Game State Management ###
 
+    def update_chat_history(self, response, role, profiles, map_render):
+            self.dialogue_history["chat"].append({"response": response, "role": role})
+            self.dialogue_history["profiles"] = profiles
+            self.dialogue_history["map"] = map_render
+
+
+
+    @classmethod
+    def list_saved_games(cls) -> List[str]:
+        """
+        List all saved game files in the `saved_games` directory.
+        """
+        try:
+            save_dir = "saved_games"
+            if not os.path.exists(save_dir):
+                return []
+            return [f for f in os.listdir(save_dir) if f.endswith('.pkl')]
+        except Exception as e:
+            print(f"Failed to list saved games: {e}")
+            return []
+        
+    @classmethod
+    def load_from(self, save_file: str) -> bool:
+        """
+        Load GameState from JSON files under `data_dir` (maps, NPC templates).
+        """
+        # TODO: read JSON, instantiate Player and GameMap -> We have to decide first on how to structure our json file
+        try:
+            save_path = os.path.join("saved_games", save_file)
+            with open(save_path, "rb") as f:
+                game_state = pickle.load(f)
+            print(f"GameState loaded from {save_file}")
+            return game_state
+        except Exception as e:
+            print(f"Failed to load GameState: {e}")
+            raise
+
+    def save_to(self, save_file: str) -> bool:
+        """
+        Persist current GameState back to files (for quick saves or debugging).
+        """
+        try:
+            os.makedirs("saved_games", exist_ok=True)
+            save_path = os.path.join("saved_games", save_file)
+            with open(save_path, "wb") as f:
+                pickle.dump(self, f)
+            print(f"GameState saved to {save_file}")
+            return True
+        except Exception as e:
+            print(f"Failed to save GameState: {e}")
+            return False
+        
+        ## for testing purposes
+        def try_pickle(obj):
+                try:
+                    pickle.dumps(obj)
+                    print("✅ Pickled successfully")
+                except Exception as e:
+                    print(f"❌ Failed to pickle: {e}")
+                    for k, v in obj.__dict__.items():
+                        try:
+                            pickle.dumps(v)
+                        except Exception as inner_e:
+                            print(f"  🔍 Cannot pickle attribute '{k}': {type(v)} → {inner_e}")
+
+        
+
+    ### Function Call registering ###
     def register_game_functions(self) -> None:
         """
         Expose hard-coded game-logic functions to the LLM via the FunctionCallHandler.
@@ -122,8 +197,11 @@ class GameEngine:
         self.npc_fn_handler.register("exit_dialogue", self.exit_dialogue)
         self.npc_fn_handler.register("heal_player", self.heal_player)
         self.npc_fn_handler.register("poison_player", self.poison_player)
+        self.npc_fn_handler.register("attack_player", self.poison_player)
+
         self.npc_fn_handler.register(
             "give_item_to_player", self.give_item_to_player)
+        self.npc_fn_handler.register("give_item_to_player", self.give_item_to_player)
         self.npc_fn_handler.register("increase_trust", self.increase_trust)
         self.npc_fn_handler.register("decrease_trust", self.decrease_trust)
 
@@ -162,17 +240,14 @@ class GameEngine:
         """
         current_cell = self.state.map.get_cell_at_position(
             self.state.player.position)
+       
+        item, res = current_cell.take_item(item_id)
 
-        try:
-            item = current_cell.take_item(item_id)
-
-        except ItemNotMovable as e:
-            return f"You can't move the item: {item.name}."
-
-        except ItemNotFound as e:
-            return f"You don't see any such item here."
-
-        self.state.player.inventory.add_item(item)
+        if item:
+            self.state.player.inventory.add_item(item)
+        elif not item and self.state.player.inventory.has_item(item_id):
+            # If the item is already in the inventory, just return a message
+            return f"You remember you have {item_id} in your inventory. You check again and find it there."
 
         # Evaluate sanity impact if this item hasn't been evaluated before
         if item_id not in self.sanity_affected_items:
@@ -195,9 +270,9 @@ class GameEngine:
             # Mark this item as evaluated
             self.sanity_affected_items.add(item_id)
 
-            return f"You took the {item.name}, and added it to your inventory. [Sanity changed by {sanity_change:+d}]"
+            return f"{res} [Sanity changed by {sanity_change:+d}]"
 
-        return f"You took the {item.name}, and added it to your inventory."
+        return res
 
     def vector_to_direction(self, target_vector: Tuple[int, int]) -> str:
         return get_direction(target_vector, self.state.player.direction)
@@ -269,10 +344,10 @@ class GameEngine:
                 target_direction = self.vector_to_direction(
                     get_direction_vector(player_pos[0], target_pos[0]))
 
-                print("DIRECTION VECTOR", get_direction_vector(
-                    player_pos[0], target_pos[0]))
-                print("DIRECTION", self.vector_to_direction(
-                    get_direction_vector(player_pos[0], target_pos[0])))
+                # print("DIRECTION VECTOR", get_direction_vector(
+                #     player_pos[0], target_pos[0]))
+                # print("DIRECTION", self.vector_to_direction(
+                #     get_direction_vector(player_pos[0], target_pos[0])))
 
                 print("6")
                 if isinstance(target, Corridor):
@@ -299,8 +374,9 @@ class GameEngine:
                         "position": target_direction
                     })
 
-        print(f"Current FOV: {fov}")
+        # print(f"Current FOV: {fov}")
         return fov
+
 
     def move_to(self, unlockable_id: str) -> str:
         """
@@ -321,17 +397,19 @@ class GameEngine:
             elev.unlock(self.state)
             # update position
             coords, floor = elev.to_pos
-            # coordinates = []
-            # for coord in coords:
-            # coordinates.append(coord-1)
-            # self.state.player.position = (coordinates, floor)
-            self.state.player.position = (coords, floor)
-            # Escape ending: using e_11_3 to reach floor 100
-            if elev.id == "e_11_3" and floor == 100:
-                ending = self.endings.get("escaped")
-                if ending:
-                    return self.ending_agent.generate_epilogue(ending)
-                return "You have escaped!"
+            coordinates = []
+            for coord in coords:
+                coordinates.append(coord-1)
+            self.state.player.position = (coordinates, floor)
+            old_max_floor = self.state.max_floor_reached
+            if(old_max_floor < 3 and int(floor) == 3):
+                # First time reach f3
+                self.register_f3_functions()
+
+            self.state.max_floor_reached = max(int(old_max_floor), int(floor))
+
+
+
             print(f"You step into the elevator and arrive at floor {floor}.")
             return f"You step into the elevator and arrive at floor {floor}."
             # else:
@@ -369,29 +447,44 @@ class GameEngine:
             elif isinstance(dest, ElevatorLink):
                 print("g")
                 # Check if elevator is locked
-                if dest.locked:
-                    return "The elevator is locked."
-
+                if not dest.is_unlockable(self.state):
+                    return "The elevator is locked. Player doesn't have the key."
+                
                 # Unlock the elevator if it was locked
-                dest.unlock(self.state)
+                res = dest.unlock(self.state)
                 coords, floor = dest.to_pos
                 self.state.player.position = (coords, floor)
-                return f"You step into the elevator and arrive at floor {floor}."
+                return f"{res} .You step into the elevator and arrive at floor {floor}."
             elif isinstance(dest, Door):
                 # Check if door is locked
-                if dest.locked:
-                    return "The door is locked."
+                if not dest.is_unlockable(self.state):
+                    return "The door is locked. Player doesn't have the key."
 
-                dest.unlock(self.state)
+                res = dest.unlock(self.state)
                 room_id = dest.room_id
                 room_obj = self.state.map.get_by_id(room_id)
                 coords = room_obj.position
                 print(f"Destination Coordinates: {coords}")
                 self.state.player.position = coords
-                return f"You step into the room and arrive at cell {dest.id}."
+                return f"{res} .You step into the room and arrive at cell {dest.id}."
 
         return f"No exit with id `{unlockable_id}` here."
 
+
+    def unlock_elevator(self, elevator_id: str) -> str:
+        """
+        Unlock an elevator by its ID.
+        """
+        elevator = self.state.map.get_by_id(elevator_id)
+        if elevator:
+            if elevator.locked:
+                elevator.unlock(self.state)
+                return f"The elevator {elevator_id} is now unlocked."
+            else:
+                return f"The elevator {elevator_id} is already unlocked."
+        else:
+            return f"No elevator found with ID: {elevator_id}"
+        
     def enter_dialogue(self, npc_id: str):
         """
         Enter dialogue with a specific NPC.
@@ -422,7 +515,7 @@ class GameEngine:
         self.in_dialogue["npc_id"] = npc_id
         print(f"DEBUG: Set in_dialogue to: {self.in_dialogue}")
 
-        return response.content
+        return response
 
     def give_items_to_npc(self, npc_id: str, item_ids: List[str]) -> str:
         """
@@ -439,26 +532,25 @@ class GameEngine:
                     item_obj = self.state.player.inventory.select_by_id(item)
                     npc.inventory.add_item(item_obj)
                     self.state.player.inventory.remove_item(item_obj)
-                    npc.update_trust(item_exchange_puzzle.trust_reward)
+                    item_exchange_puzzle.apply_trust_reward()
                     output += f"You gave {item_obj.name} to {npc_id}. {npc_id} reacted positively.\n"
 
                 elif not item_exchange_puzzle.check_correct_item(item) and self.state.player.inventory.has_item(item):
 
                     item_obj = self.state.player.inventory.select_by_id(item)
+                    item_exchange_puzzle.apply_anger_penalty()
                     output += f"You offered {item_obj.name} to {npc_id}, but it clearly struck a nerve. {npc_id} responded with irritation.\n"
-                    npc.update_anger(item_exchange_puzzle.anger_penalty)
-
+                    
                 elif not self.state.player.inventory.has_item(item):
                     output += f"You don't have the item: {item} in your inventory."
-
-        print("OUTPUT", output)
+        print(output)
         return output
 
     ############################
     ### NPCS FUNCTIONS CALLS ###
     ############################
 
-    def exit_dialogue(self, npc_id: str):
+    def exit_dialogue(self):
         """
         Enter dialogue with a specific NPC.
         """
@@ -468,68 +560,101 @@ class GameEngine:
         if not self.in_dialogue["npc_id"]:
             print(f"DEBUG: Not in dialogue, nothing to exit")
             return ""
-
+        
+        npc_id = self.in_dialogue["npc_id"]
         # chat_msg = self.dialogue.ask(npc_id, "Bye for now.")
         self.in_dialogue["npc_id"] = None
         print(f"DEBUG: Reset in_dialogue to: {self.in_dialogue}")
 
-        # return chat_msg.content
+        return f"You step back and end the conversation with {npc_id}."
 
-    def heal_player(self, npc_id: str) -> str:
+    def heal_player(self) -> str:
         """
         Heal the player via an NPC.
         """
         if not self.in_dialogue["npc_id"]:
             return ""
 
+        npc_id = self.in_dialogue["npc_id"]
         npc = self.dialogue.find_agent(npc_id).persona.npc
         from backend.model.ability import Healing
         for ability in npc.abilities:
-            if isinstance(ability, Healing) and npc.trust.current == 100:
+            if isinstance(ability, Healing) and npc.trust.current >= 70:
                 # Heal the player
                 heal = ability.logic
                 heal(self.state.player)
-                return f"The player is healed for for {ability.heal_power} HP."
-            if isinstance(ability, Healing) and npc.trust.current < 100:
-                return f"NPC doesn't trust the player enough."
-        return f"This character can't heal the player."
+                return f"The NPC gives you a weird potion that felt refreshing. You restored {ability.heal_power} HP."
+            if isinstance(ability, Healing) and npc.trust.current < 70:
+                return f"NPC doesn't consider you a friend yet."
+        return f"This character has no healing talent."
 
-    def poison_player(self, npc_id: str) -> str:
+    def poison_player(self) -> str:
         """
         poison the player via an NPC.
         """
         if not self.in_dialogue["npc_id"]:
             return ""
 
+        npc_id = self.in_dialogue["npc_id"]
         npc = self.dialogue.find_agent(npc_id).persona.npc
         from backend.model.ability import Poison
         for ability in npc.abilities:
-            if isinstance(ability, Poison) and npc.anger.current == 100:
+            if isinstance(ability, Poison) and npc.anger.current >= 70:
                 # Heal the player
                 poison = ability.logic
                 poison(self.state.player)
                 return f"Player is now poisoned."
-            if isinstance(ability, Poison) and npc.anger.current < 100:
-                return f"NPC is not angry enough."
-        return f"This character can't heal the player."
+            if isinstance(ability, Poison) and npc.anger.current < 70:
+                return f"NPC is losing patience and gives a threatening look."
+        return f"The player provoked but the character is harmless."
+    
+    def attack_player(self) -> str:
+        """
+        attack the player via an NPC.
+        """
+        if not self.in_dialogue["npc_id"]:
+            return ""
 
-    def give_item_to_player(self, npc_id: str, item_id: str) -> str:
+        npc_id = self.in_dialogue["npc_id"]
+        npc = self.dialogue.find_agent(npc_id).persona.npc
+        from backend.model.ability import Attack
+        for ability in npc.abilities:
+            if isinstance(ability, Attack) and npc.anger.current >= 70:
+                # Heal the player
+                attack = ability.logic
+                attack(self.state.player)
+                return f"Player is attacked."
+            if isinstance(ability, Attack) and npc.anger.current < 70:
+                return f"NPC is losing patience and gives a threatening look."
+        return f"The player provoked but the character is harmless."
+    
+
+
+    def give_item_to_player(self, item_id: str) -> str:
         """
         Give an item to the player via an NPC.
         """
         if not self.in_dialogue["npc_id"]:
-            return ""
+            raise ValueError("Not in dialogue with any NPC.")
+        
+        npc_id = self.in_dialogue["npc_id"]
         npc = self.dialogue.find_agent(npc_id).persona.npc
 
-        item = npc.give_item(item_id, self.state.player.inventory)
-        if item:
-            return f"You received {item.name}."
-        else:
-            return f"This character doesn't have the item."
+        if npc.trust.current > 90:
+            item = npc.give_item(item_id, self.state.player.inventory)
 
-    def increase_trust(self, npc_id: str, amount: int) -> str:
+            if item:
+                return f"You received {item.name}."
+            else:
+                return f"This character doesn't have the item."
+        else:
+            return f"NPC doesn't trust you enough to give the item ."
+
+    def increase_trust(self, amount: int) -> str:
         if not self.in_dialogue["npc_id"]:
             return ""
+        
+        npc_id = self.in_dialogue["npc_id"]
         # Ensure amount is between 0 and 100
         clipped_amount = max(10, min(amount, 20))
         print("Raising trust for NPC:", npc_id,
@@ -540,9 +665,11 @@ class GameEngine:
         npc.trust.increase(clipped_amount)
         return f"NPC trusts you more."
 
-    def decrease_trust(self, npc_id: str, amount: int) -> str:
+    def decrease_trust(self, amount: int) -> str:
         if not self.in_dialogue["npc_id"]:
             return ""
+        
+        npc_id = self.in_dialogue["npc_id"]
         # Ensure amount is between 0 and 100
         clipped_amount = max(10, min(amount, 20))
         print("Decreasing trust for NPC:", npc_id,
@@ -587,9 +714,13 @@ class GameEngine:
         """
         Get the updated player visualization.
         """
-        self.state.player.update_bars()
         return visualize_player_bars(self.state.player)
 
+    def get_event(self, event_name: str) -> Event:
+        assert event_name in self.state.events, f"{event_name} event is not defined in the game state."
+        event = self.state.events.get(event_name, None)
+        return event
+    
     def process_input(self, input_str: str):
         """
         Handle a raw player input:
@@ -602,67 +733,72 @@ class GameEngine:
         # Example
         profiles = {"Player": None, "NPC": None}
         try:
-            print(f"DEBUG: process_input called with: '{input_str}'")
-            print(f"DEBUG: Current in_dialogue state: {self.in_dialogue}")
+            if  not self.in_dialogue["npc_id"] and not self.get_event("descend_into_insanity").triggered:
+                print("NOT IN DIALOGUE", self.in_dialogue["npc_id"])
+                response = self.process_navigation_input(
+                    input_str)
+                self.state.current_map_render = visualize_map_blocks(
+                    self.state.map, self.state.player.position, self.state.map.visited)
+         
+            elif self.state.player.is_dead():
+                response = "There's nothing left of you now. Just silence. The game ends here."
+                profiles["Player"] = self.get_updated_player_viz()
+                profiles["NPC"] = None
+                return response, "Narrator", profiles, self.state.current_map_render
             
-            if self.in_dialogue["npc_id"]:
-                print(f"DEBUG: Routing input to NPC: {self.in_dialogue['npc_id']}")
+            elif self.state.player.sanity_bar.current <= 0:
+                response = "Your mind broke long before your body did. What remains wanders without aim, lost in a loop of shadow and silence"
+                profiles["Player"] = self.get_updated_player_viz()
+                profiles["NPC"] = None
+                return response, "Narrator", profiles, self.state.current_map_render
+            
+            else:
+                response = self.get_event("descend_into_insanity").description
 
+            if self.in_dialogue["npc_id"] and not self.get_event("descend_into_insanity").triggered:
+                profiles["NPC"] = self.get_npc_viz()
+
+                print("IN DIALOGUE", self.in_dialogue["npc_id"])
                 response, meter_changes = self.dialogue.ask(
                     self.in_dialogue["npc_id"], input_str)
-
+                
                 trust_change, anger_change, sanity_change = meter_changes.get(
                     "trust_change", 0), meter_changes.get("anger_change", 0), meter_changes.get("sanity_change", 0)
                 print(
                     f"Trust change: {trust_change}, Anger change: {anger_change}, Sanity change: {sanity_change}")
-               #if anger_change != 0 or trust_change != 0:
-                   #npc = self.dialogue.find_agent(
-                       #self.in_dialogue["npc_id"]).persona.npc
-                   #npc.update_anger(anger_change)
-                   #npc.update_trust(trust_change)
-
-                if sanity_change != 0:
-                    self.update_sanity(sanity_change)
-
-                #self.fn_handler.handle(response)
-                self.npc_fn_handler.handle(response)
-                response = response.content
-
-                # Only update NPC trust/anger if we're still in dialogue (function call didn't end it)
-                if self.in_dialogue["npc_id"] and (anger_change != 0 or trust_change != 0):
+              
+                if anger_change != 0 or trust_change != 0:
                     npc = self.dialogue.find_agent(
                         self.in_dialogue["npc_id"]).persona.npc
                     npc.update_anger(anger_change)
                     npc.update_trust(trust_change)
 
-                if not self.in_dialogue["npc_id"]:
-                    # convo ended
-                    print(f"DEBUG: Conversation ended, in_dialogue reset to: {self.in_dialogue}")
-                    profiles["NPC"] = None
-                    profiles["Player"] = self.get_updated_player_viz()
-                    return f"You step away from the NPC...\n{self.process_navigation_input(input_str)}", "Narrator", profiles, self.state.current_map_render
+                if sanity_change != 0:
+                    self.update_sanity(sanity_change)
 
-            else:
-                print(f"DEBUG: Routing input to Narrator (EnvironmentAgent)")
+                # self.fn_handler.handle(response)
+                # response = response.content
 
-                response = self.process_navigation_input(
-                    input_str)
-                self.state.current_map_render = visualize_map_blocks(
-                    self.state.map, self.state.player.position, self.state.map.visited)
-
-            profiles["Player"] = self.get_updated_player_viz()
-
-            if self.in_dialogue["npc_id"]:
-                profiles["NPC"] = self.get_npc_viz()
+                # if not self.in_dialogue["npc_id"]:
+                #     # convo ended
+                #     profiles["NPC"] = None
+                #     profiles["Player"] = self.get_updated_player_viz()
+                #     return response, "Narrator", profiles, self.state.current_map_render
 
             step_result = self.game_step(input_str)
+            print("STEP RESULT", step_result)
+            if step_result != "":
+                response = self.env_agent.describe(input_str, response+"\n"+step_result) if not self.get_event("descend_into_insanity").triggered else self.env_agent.describe(response, step_result, False)
+           
+            profiles["Player"] = self.get_updated_player_viz()
 
-            if step_result:
-                response = f"{response}\n{step_result}"
+            role = "Narrator" if not self.in_dialogue["npc_id"] else self.in_dialogue["npc_id"]
             
-            current_agent = self.in_dialogue["npc_id"] if self.in_dialogue["npc_id"] else "Narrator"
-            print(f"DEBUG: Returning response from agent: {current_agent}")
-            return response, current_agent, profiles, self.state.current_map_render
+
+            
+            self.update_chat_history(response, role, profiles, self.state.current_map_render)
+
+            return response, role, profiles, self.state.current_map_render
 
         except Exception as e:
             error_message = f"CRITICAL. Exception in backend detected: {e}"
@@ -674,10 +810,10 @@ class GameEngine:
                 profiles["NPC"] = self.get_npc_viz()
             return error_message, curr_agent, profiles, self.state.current_map_render
 
+
     def process_navigation_input(self, text):
         # free form exploration
         env_resp = self.env_agent.reply(text)
-        self.fn_handler.handle(env_resp)
         self.state.map.update_visited(self.state.player.position)
         return env_resp.content
 
@@ -708,6 +844,109 @@ class GameEngine:
                             return return_msg
         return None
 
+
+    ## F3 ##
+    def check_doctor_vaccine(self) -> str:
+        """
+        If trust ≥80 and vaccine still in his inventory → transfer to player.
+        """
+        current_dialogue = self.in_dialogue["npc_id"]
+        if current_dialogue != "npc_drEliasVire":
+            return ""
+
+        npc = self.dialogue.find_agent(current_dialogue).persona.npc
+        if npc.trust.current >= 2 and npc.inventory.has_item("vaccine_floor3"):
+            npc.give_item("vaccine_floor3", self.state.player.inventory)
+            print("(VACCINE GAINED)")
+
+            # --- UNBLOCK ALL PATIENTS ON FLOOR-3 ---
+            for p in self.state.map.npcs:
+                print(p)
+                if p.position[1] == 3 and p.trust_block is False:
+                    p.unblock_trust()
+
+            self.exit_dialogue("npc_drEliasVire")
+
+            return (
+                "Dr Vire smiles grimly as he turns away from you:\n"
+                "\"There are many lost souls on this floor; finish the objective.\"\n"
+                "**You received the Experimental Vaccine.**"
+            )
+
+        return ""
+
+    def use_vaccine_on_patient(self, npc_id: str) -> str:
+        """
+        Give vaccine to a patient NPC; increases trust and consumes the item.
+        ### YOU ONLY NEED TO HEAL 1 PATIENT TO GET THE PASSWORD. ###
+        """
+        patient_agent = self.dialogue.find_agent(npc_id)
+
+        cell = self.state.map.get_cell_at_position(self.state.player.position)
+        npcs = [{"id": npc.id, "name": npc.description} for npc in getattr(cell, "_npcs", [])]
+        found_npc = False
+
+        for _npc in npcs:
+            if _npc["id"] == npc_id:
+                found_npc = True
+
+        if not patient_agent or not found_npc:
+            return "No such patient here."
+
+        patient = patient_agent.persona.npc
+        inv = self.state.player.inventory
+        if not inv.has_item("vaccine_floor3"):
+            return "You don't have the vaccine."
+        # consume item
+        for itm in inv.items:
+            if itm.id == "vaccine_floor3":
+                inv.remove_item(itm)
+                break
+
+        patient.trust.increase(60)
+
+        # REWARD once per run
+        if not self.f3_password_given and patient.trust.current >= 60:
+            self.f3_password_given = True
+
+            # unlock the elevator now:
+            elev = self.state.map.get_by_id("e_11_3")
+            if elev:
+                elev.unlock(self.state, external_condition = True)
+
+            return (
+                f"You administer the vaccine to {patient.id}. "
+                "Their eyes clear and they whisper a code:\n"
+                f"\"{self.f3_password}\"  \n"
+                "You know know the password and can you use the elevator."
+            )
+
+        return f"You administer the vaccine to {patient.id}. They calm down."
+
+    def register_f3_functions(self):
+        self.fn_handler.register("use_vaccine_on_patient", self.use_vaccine_on_patient)
+        vaccine_def = {
+            "name": "use_vaccine_on_patient",
+            "description": "Inject the vaccine into a patient.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "npc_id": {
+                        "type": "string",
+                        "description": "The ID of the NPC to use the vaccine on"
+                    }
+                },
+                "required": ["npc_id"]
+            }
+        }
+        self.env_agent.function_defs.append(vaccine_def)
+
+
+
+    ################################
+
+
+
     def game_step(self, user_input):
         step_result = ""
 
@@ -716,8 +955,10 @@ class GameEngine:
             step_result += f"\n{level_output}"
 
         post_turn_output = self.post_turn_status_step(user_input)
+
         if post_turn_output:
             step_result += f"\n{post_turn_output}"
+
 
         return step_result
 
@@ -749,47 +990,48 @@ class GameEngine:
 
             # check if puzzle is solved, unlock mimi's door
             ann_puzzle.validate()
+            print("ANN PUZZLE", ann_puzzle.is_solved)
+
             if ann_puzzle.is_solved:
-                if mimi_door.locked:
+                event = self.get_event("mimi_revived")
+                if not event.triggered:
                     # Event of mimi coming to life
-                    EVENT_STRING = """
-                    Ann lets out a soft, unsettling laugh, her eye shimmering with mischief.
-                    “It’s time,” she whispers.
-                    She draws a familiar doll from her pocket and places it on the floor. It's the same doll you gave her, "mimi". 
-                    “She’s waited long enough.” says ann, while kneeling. She begins a quiet chant. The air grows heavier. The doll’s eyes flicker with a strange, pulsing light.
-                    “Mimi, my dear,” she whispers, “you’re free now.”
-                    The doll’s eyes snap open. It scans the room, then locks onto you.
-                    “You’re it,” it says softly—then vanishes.
-                    A door creaks open somewhere nearby.
-                    Ann giggles. “Mimi’s awake now. You should go find her.”
-                    """
+                    EVENT_STRING = event.description
+                    event.triggered = True
 
                     # unlock the door to mimi's room
-                    mimi_door.unlock(self.state)
+                    mimi_door.unlock(self.state, external_condition=True)
 
                     # return event string
                     return EVENT_STRING
-
+                
             # trigger key event if player accessed mimi's room
-            if self.state.player.position == mimi_room.position:
-                EVENT_STRING = """
-                The doll sits motionless in the center of the cluttered room. Toys lie slumped in unnatural angles, their glass eyes glinting dimly in the weak light.
-                Mimi’s head jerks upright. Her mouth—sewn shut for years—splits open with a soft, tearing sound.
-                “Thank you,” she whispers, in a voice not meant for a child’s toy. It echoes faintly. “I am awake now… and so will you be.. soon”
-                She raises a small, trembling hand. Nestled in her palm, rusted and stained, is a delicate iron key. Her fingers uncurl slowly, as though peeling away something rotten.
-                “You may take it,” she says, tilting her head in an unnatural, creaking motion. “But the doors it opens remember blood. They always do.”
-                Her porcelain eyelids flutter—though they shouldn't—and her gaze fixes somewhere far beyond the room.
-                “They said I wasn’t a girl anymore,” she murmurs, head tilting sharply to the side. “They sewed me back into Mimi. To see if memory could haunt porcelain...”
-                “They called this a facility. It is not. It is a mausoleum of borrowed bodies and stolen names.”
-                Mimi’s mouth closes again, thread winding itself back without touch.
-                The key drops from her hand. "You may take it now".
-                And all the other toys smile.
-                And from every toy in the room… a faint whisper rises: "Remember me."
-                """
-
+            event = self.get_event("mimi_found")
+            if self.state.player.position == mimi_room.position and not event.triggered:
+                
+                EVENT_STRING = event.description
+                event.triggered = True
                 # return event string
                 return EVENT_STRING
+            
 
+            # Manage Mimic NPC if player triggereed insanity puzzle
+            if self.state.player.is_insane() and not self.in_dialogue["npc_id"]:
+                mimic = MimicNPC(
+                        context=Context(),
+                        id="mimic_npc",
+                        description="A strange, unsettling presence that seems to mimic your every move and word.",
+                        background = "Subconscious manifestation of your own twisted psyche, reflecting your fears and doubts.",
+                        knowledge="Everything you know, but twisted and distorted.",
+                        character_traits=[],
+                        abilities=[],
+                        is_key_npc=True
+                    )
+                # call generate_response with user_input as argument; the method uses the context from the chat history for the LLM to generate text
+                return f"You see an entity that looks like but not quite, an image ? an illusion, it echoes: '{mimic.generate_response(user_input)}'" 
+
+
+        # F3 Floor Logic
         if self.state.player.position[1] == 3:
             pass
 
@@ -800,10 +1042,9 @@ class GameEngine:
         # Also here we can implement poison effect (if player.poisoned: health -= 5...)
         # This method is called after each interaction (i.e. prompt) of the player (at the end), the output is appended to the llm response. So make the return value game output worthy.
 
-        player = self.state.player
+        res = ""
 
-        # add player input to chat history
-        self.context.add_message(ChatMessage(role="user", content=user_input))
+        player = self.state.player
 
         # process status effects and update player health/sanity
         player.update_bars()
@@ -832,25 +1073,23 @@ class GameEngine:
 
         # --- Sanity Puzzle ---
         sanity_puzzle = self.state.puzzles.get("sanity_limit")
-        if isinstance(sanity_puzzle, SanityPuzzle) and sanity_puzzle.validate({}):
-            mimic = MimicNPC(
-                context=self.context,
-                id="mimic_npc",
-                description="A strange, unsettling presence that seems to mimic your every move and word.",
-                character_traits=[],
-                abilities=[],
-                is_key_npc=True
-            )
-            # call generate_response with user_input as argument; the method uses the context from the chat history for the LLM to generate text
-            mimic_response = mimic.generate_response(
-                self.context.short_term_history, user_input)
-            # response of MimicNPC saved to context
-            self.context.add_message(ChatMessage(
-                role="npc", content=mimic_response))
-            return ("You have succumbed to insanity.\n"
-                    f"{mimic_response}"
-                    )
+        if isinstance(sanity_puzzle, SanityPuzzle) and sanity_puzzle.validate({}) and not player.is_insane():
+            player.apply_insane_status()
+            player.apply_losing_sanity_status(5)
+            event = self.get_event("descend_into_insanity")
+            event.triggered = True
 
+            # If player is insane, we leave conversation with NPCs
+            if self.in_dialogue["npc_id"]:
+                self.in_dialogue["npc_id"] = None
+                return "You try to focus on their face. The mouth moves, but you can't tell what's being said. Their features swirl—eyes where they shouldn't be, skin pulsing like wax near flame. For a moment, they look like someone else. Then like you. You started to lose your grip on reality. You take a step back and stop talking."
+
+            elif not self.in_dialogue["npc_id"]:
+                return "Everything starts to warp, you heard a whisper in your ear calling your name. You begin to lose your connection to reality. You need to get out of here."
+
+        # F3 Floor Logic
+        if self.state.player.position[1] == 3:
+            return self.check_doctor_vaccine()
 
 if __name__ == "__main__":
     engine = GameEngine.initialize()
