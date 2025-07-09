@@ -11,6 +11,10 @@
     {"event_id": "descend_into_insanity",
     "description": "You try to think, but your thoughts scatter like insects in light—skittering, frantic, impossible to hold. Every idea slips sideways, twisted into something else before you can grasp it. Your hands tremble, not from fear, but from the weight of doing nothing and knowing you can't stop it.",
     "triggered": false
+    },
+    {"event_id": "last_elevator_entered",
+    "description": "Game finished.",
+    "triggered": false
     }
                 
 ]}

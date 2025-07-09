@@ -16,6 +16,9 @@ class Unlockable:
         """
         Returns True if the object can be unlocked.
         """
+        # If the object is not locked, it is unlockable
+        # If its locked then check if the player has the key with key_id
+        # In case of external conditions, this always return False
         return not self.locked or (self.key_id and state.player.inventory.has_item(self.key_id))
     
     def unlock(self, state, external_condition) -> str:
@@ -38,15 +41,15 @@ class Unlockable:
             else:
                 print(f"The {object} is locked. You don't have the key for it.")
                 
-            
+        ## needs an external condition to unlock
         elif self.locked and not self.key_id:
             
-            print(f"The {object} is locked. You don't have the key for it.")
-            return f"The {object} is locked. You don't have the key for it."
+            print(f"The {object} is locked. There must be a way to unlock it.")
+            return f"The {object} is locked. There must be a way to unlock it."
         
         elif not self.locked:
-            print(f"This {object} is already unlocked.")
-            return f"This {object} is already unlocked."
+            print(f"This {object} is unlocked.")
+            return f"This {object} is unlocked."
         
 
 class Door(Unlockable):

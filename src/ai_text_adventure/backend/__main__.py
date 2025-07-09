@@ -52,17 +52,27 @@ def start_engine():
         save_file = request.args.get("save_file", None)
         if not save_file:
             engine = GameEngine.initialize() 
-            response, role_response, profiles, map_file = engine.process_input("")
+            response, role_response, profiles, map_file, game_finished = engine.process_input("")
             map_file = encode_b64(map_file) if map_file else None
-            return {"response": response, "profiles": profiles, "role_response": role_response, "map": map_file}, 200
+            return {"response": response, "profiles": profiles, "role_response": role_response, "map": map_file, "game_finsihed": game_finished}, 200
         else:
             engine = GameEngine.initialize(save_file=save_file)
             dialogue_history = engine.dialogue_history
-            if dialogue_history.get("map", None):
-                dialogue_history["map"] = encode_b64(dialogue_history["map"])
 
-            return {"response": dialogue_history}, 200
+            map_file = dialogue_history.get("map", None)
+
+            ## reconstruct the game status
+            last_event= engine.state.events.get("last_elevator_entered", None)
+            last_event_triggered = last_event.triggered if last_event else False
+            player_dead = engine.state.player.is_dead()
+            player_isanity_broken = engine.state.player.sanity_bar.current <= 0
+            game_finished = last_event_triggered or player_dead or player_isanity_broken
+
+            dialogue_history["map"] = encode_b64(map_file) if map_file else None
+
+            return {"response": dialogue_history, "game_finished": game_finished}, 200
     except Exception as e:
+        print(e)
         return { "error": str(e)}, 500
     
 
@@ -77,9 +87,9 @@ def interact(prompt: str):
     Interact with the game engine using a prompt.
     """
     try:
-        response, role_response, profiles, map_file = engine.process_input(prompt)
+        response, role_response, profiles, map_file, game_finished = engine.process_input(prompt)
         map_file = encode_b64(map_file) if map_file else None
-        return {"response": response, "profiles": profiles, "role_response": role_response, "map": map_file}, 200
+        return {"response": response, "profiles": profiles, "role_response": role_response, "map": map_file, "game_finished": game_finished}, 200
 
     except Exception as e:
         return { "error": str(e)}, 500

@@ -93,6 +93,10 @@ if "file_to_load" not in st.session_state:
 if "enter_game" not in st.session_state:
     st.session_state.enter_game = False
 
+if "game_finished" not in st.session_state:
+    st.session_state.game_finished = False
+
+
 if not st.session_state.engine_started:
     st.markdown("""
         <style>
@@ -226,6 +230,7 @@ elif not st.session_state.engine_started and st.session_state.game_loaded and st
 
 
             st.session_state.latest_map = chat_history.get("map", None)
+            st.session_state.game_finished = data.get("game_finished", False)
 
             for msg in chat_history["chat"][:-1]:
 
@@ -387,8 +392,9 @@ npc_html = f"<p>{last_profiles.get('NPC')}</p>" if last_profiles and last_profil
     "NPC") else ""
 
 if last_speaker == "Narrator" or last_speaker == "Echo":
-    st.markdown("<h2 class='sub-title'>What to do next?</h2>",
-                unsafe_allow_html=True)
+    if not st.session_state.game_finished:
+        st.markdown("<h2 class='sub-title'>What to do next?</h2>",
+                    unsafe_allow_html=True)
 
     with st.sidebar:
         col1, col2, col3 = st.sidebar.columns([1, 200, 1])
@@ -409,8 +415,9 @@ if last_speaker == "Narrator" or last_speaker == "Echo":
             st.markdown("---", unsafe_allow_html=True)
     st.session_state.query_button_label = "Manifest"
 else:
-    st.markdown("<h2 class='sub-title'>What to say next?</h2>",
-                unsafe_allow_html=True)
+    if not st.session_state.game_finished:
+        st.markdown("<h2 class='sub-title'>What to say next?</h2>",
+                    unsafe_allow_html=True)
 
 
     with st.sidebar:
@@ -432,58 +439,60 @@ else:
     st.session_state.query_button_label = "Ask"
 
 
-# User input area
-text_input = st.text_area(
-    " ", height=70, key="user_input", label_visibility="collapsed")
-# add_space()
+if not st.session_state.game_finished:
+    # User input area
+    text_input = st.text_area(
+        " ", height=70, key="user_input", label_visibility="collapsed")
+    # add_space()
 
-# Handle user submission
-if st.button(st.session_state["query_button_label"], key="hidden-button", type="primary"):
-    # Input
-    text = st.session_state.user_input.strip()
+    # Handle user submission
+    if st.button(st.session_state["query_button_label"], key="hidden-button", type="primary"):
+        # Input
+        text = st.session_state.user_input.strip()
 
-    st.session_state.clear_text = True
+        st.session_state.clear_text = True
 
-    if text:
-        # 3a) Nachricht speichern
-        st.session_state.chat.append(("You", {}, text))
+        if text:
+            # 3a) Nachricht speichern
+            st.session_state.chat.append(("You", {}, text))
 
-        # 3b) API
-        try:
-            api_url = "http://127.0.0.1:5000/api/interact/"
-            resp = requests.get(f"{api_url}{text}")
-            resp.raise_for_status()
-            data = resp.json()
-            map_data = data["map"]
-            role = data["role_response"].strip()
-            response = data["response"].strip()
+            # 3b) API
+            try:
+                api_url = "http://127.0.0.1:5000/api/interact/"
+                resp = requests.get(f"{api_url}{text}")
+                resp.raise_for_status()
+                data = resp.json()
+                map_data = data["map"]
+                role = data["role_response"].strip()
+                response = data["response"].strip()
+                st.session_state.game_finished = data.get("game_finished", False)
+                st.session_state.latest_map = data["map"]
+                st.session_state.chat.append(
+                    (data["role_response"], data["profiles"], data["response"]))
+            except Exception:
+                st.session_state.chat.append((
+                    "Echo",
+                    last_profiles,
+                    """
+                    Connection to external interface: FAILED. Unable to establish communication protocol. 
+                    """
+                ))
 
-            st.session_state.latest_map = data["map"]
-            st.session_state.chat.append(
-                (data["role_response"], data["profiles"], data["response"]))
-        except Exception:
-            st.session_state.chat.append((
-                "Echo",
-                last_profiles,
-                """
-                Connection to external interface: FAILED. Unable to establish communication protocol. 
-                """
-            ))
 
-
-    st.rerun()
+        st.rerun()
 
 if st.session_state.latest_map is not None:
     map_data = st.session_state.latest_map
     # img_html = f'<img src="data:image/png;base64,{map_data}" alt="map" />'
-    img_data_uri = f"data:image/png;base64,{map_data}"
+    if map_data:
+        img_data_uri = f"data:image/png;base64,{map_data}"
 
-    with st.sidebar:
-        col1, col2, col3 = st.sidebar.columns([1, 200, 1])
-        with col2:
-            st.markdown(
-                "<h3 class='mystic-label'>M A P</h3>",
-                unsafe_allow_html=True
-            )
-            st.image(img_data_uri)
-            # st.sidebar.markdown(img_html, unsafe_allow_html=True)
+        with st.sidebar:
+            col1, col2, col3 = st.sidebar.columns([1, 200, 1])
+            with col2:
+                st.markdown(
+                    "<h3 class='mystic-label'>M A P</h3>",
+                    unsafe_allow_html=True
+                )
+                st.image(img_data_uri)
+                # st.sidebar.markdown(img_html, unsafe_allow_html=True)

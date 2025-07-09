@@ -18,6 +18,7 @@ from backend.ai.context import Context
 from backend.model.puzzle import SanityPuzzle
 import traceback
 import os
+import random
 
 from typing import List, Dict, Any, Tuple, Union, Optional
 import numpy as np
@@ -56,18 +57,13 @@ class GameEngine:
         # Track items that have already affected sanity to prevent duplicate effects
         self.sanity_affected_items = set()
 
-        self.endings = self._load_endings()
-
         # Instantiate EndingAgent with shared client and default system prompt
         self.ending_agent = EndingAgent(shared_client)
 
-    def _load_endings(self):
-        """Load endings from JSON file and return as a dict keyed by trigger."""
-        import json
-        endings_path = os.path.join(os.path.dirname(__file__), '../resources/endings.json')
-        with open(endings_path, 'r', encoding='utf-8') as f:
-            endings_data = json.load(f)
-        return {e['trigger']: e for e in endings_data}
+        # F3 password management
+        self.f3_password = "CZ-7219-OMEGA"
+        self.f3_password_given = True
+
 
     ### Initialization ###
 
@@ -103,8 +99,12 @@ class GameEngine:
             engine.place_player(([0, 0], 2))
 
             return engine
+        
+    
 
     ### Game State Management ###
+
+    
 
     def update_chat_history(self, response, role, profiles, map_render):
             self.dialogue_history["chat"].append({"response": response, "role": role})
@@ -374,7 +374,7 @@ class GameEngine:
                         "position": target_direction
                     })
 
-        # print(f"Current FOV: {fov}")
+        print(f"Current FOV: {fov}")
         return fov
 
 
@@ -385,33 +385,34 @@ class GameEngine:
         """
         print(f"Move to Command with param: {unlockable_id}")
         # 1) Try elevator first
-        elev = next(
-            (e for e in self.state.map.elevators if e.id == unlockable_id), None)
-        if elev:
-            # if elev.check_if_unlockable(self.state):
-            # Check if elevator is locked
-            if elev.locked:
-                return "The elevator is locked."
+        # elev = next(
+        #     (e for e in self.state.map.elevators if e.id == unlockable_id), None)
+        # if elev:
+        #     # if elev.check_if_unlockable(self.state):
+        #     # Check if elevator is locked
+        #     if elev.locked:
+        #         return "The elevator is locked."
 
-            # Unlock the elevator if it was locked
-            elev.unlock(self.state)
-            # update position
-            coords, floor = elev.to_pos
-            coordinates = []
-            for coord in coords:
-                coordinates.append(coord-1)
-            self.state.player.position = (coordinates, floor)
-            old_max_floor = self.state.max_floor_reached
-            if(old_max_floor < 3 and int(floor) == 3):
-                # First time reach f3
-                self.register_f3_functions()
+        #     # Unlock the elevator if it was locked
+        #     elev.unlock(self.state)
+        #     # update position
+        #     coords, floor = elev.to_pos
+        #     coordinates = []
+        #     for coord in coords:
+        #         coordinates.append(coord-1)
+        #     self.state.player.position = (coordinates, floor)
+        #     old_max_floor = self.state.max_floor_reached
+            
+        #     if(old_max_floor < 3 and int(floor) == 3):
+        #         # First time reach f3
+        #         self.register_f3_functions()
 
-            self.state.max_floor_reached = max(int(old_max_floor), int(floor))
+        #     self.state.max_floor_reached = max(int(old_max_floor), int(floor))
 
 
 
-            print(f"You step into the elevator and arrive at floor {floor}.")
-            return f"You step into the elevator and arrive at floor {floor}."
+        #     print(f"You step into the elevator and arrive at floor {floor}.")
+        #     return f"You step into the elevator and arrive at floor {floor}."
             # else:
             # return "The elevator is locked."
 
@@ -446,15 +447,64 @@ class GameEngine:
                 return f"You move into corridor {dest.id}."
             elif isinstance(dest, ElevatorLink):
                 print("g")
-                # Check if elevator is locked
-                if not dest.is_unlockable(self.state):
-                    return "The elevator is locked. Player doesn't have the key."
                 
-                # Unlock the elevator if it was locked
+                d_coords, d_floor = dest.to_pos # destination
+                s_coords, s_floor = dest.from_pos # source
+                c_coords, c_floor = self.state.player.position # current
+
+                # Special case: if the player reaches the last elevator
+                if d_floor == 100 and self.f3_password_given:
+                    event = self.get_event("last_elevator_entered")
+                    if not event.triggered:
+                        event.triggered = True
+                    else:
+                        raise ValueError("Custom ending already triggered in game state.")
+                    
+                    event_string = f"You enter the password at the elevator terminal {self.f3_password} and the elevator opens."
+                    if self.state.endings.get("last_elevator_entered", None):
+                        self.state.endings["last_elevator_entered"]["description"] = self.ending_agent.generate_epilogue({"title": "custom_ending", "description": event_string})
+                    else:
+                        raise ValueError("Custom ending not found in game state.")
+                    
+                    return "CUSTOM ENDING REACHED!" # not shown anyways rather it is fetched from state.
+                
+                elif d_floor == 100 and not self.f3_password_given:
+                    return "You don't know the password for the elevator terminal."
+
+                # Special case: floor 1 custom fail message
+                if not dest.is_unlockable(self.state) and s_floor == 1:
+                    return "The elevator is locked. There must be a way to activate it."
+                
+                
+                # Unlock the elevator if it was locked, floor 2 standard unlock logic is included.
                 res = dest.unlock(self.state)
-                coords, floor = dest.to_pos
-                self.state.player.position = (coords, floor)
+
+                if c_floor == s_floor:
+                    coords, floor = [d_coords[0]-1, d_coords[1]-1], d_floor
+                    print("GOING UP")
+                elif c_floor == d_floor:
+                    target_elevator = self.state.map.get_cell_at_position([[s_coords[0]-1, s_coords[1]-1], s_floor])
+                    print("Target Elevator:", target_elevator)
+                    connected_corridors = [cor for cor in self.state.map.get_corridors_at_floor(s_floor) if target_elevator.id in cor.leads_to]
+                    print("Connected Corridors:", connected_corridors)
+                    picked_corridor = random.choice(connected_corridors)
+                    print("picked_corridor:", picked_corridor)
+                    coords, floor = [picked_corridor.position[0][0], picked_corridor.position[0][1]], picked_corridor.position[1]
+                    print("GOING DOWN")
+                else:
+                    return "You can't use this elevator from here."
+
+                old_max_floor = self.state.max_floor_reached
+            
+                if(old_max_floor < 3 and int(floor) == 3):
+                    # First time reach f3
+                    self.register_f3_functions()
+
+                self.state.max_floor_reached = max(int(old_max_floor), int(floor))
+                self.state.player.position = [coords, floor]
+
                 return f"{res} .You step into the elevator and arrive at floor {floor}."
+            
             elif isinstance(dest, Door):
                 # Check if door is locked
                 if not dest.is_unlockable(self.state):
@@ -700,6 +750,9 @@ class GameEngine:
             self.state.player.position = position
             print(f"Player placed at {position}.")
 
+    def update_chat_history_once(self):
+        yield self.update_chat_history
+
     ########################
     ### INPUT PROCESSING ###
     ########################
@@ -729,8 +782,6 @@ class GameEngine:
         - After LLM replies come back, route any function calls via fn_handler
         """
 
-        # TODO: parse command vs. dialogue
-        # Example
         profiles = {"Player": None, "NPC": None}
         try:
             if  not self.in_dialogue["npc_id"] and not self.get_event("descend_into_insanity").triggered:
@@ -744,16 +795,35 @@ class GameEngine:
                 response = "There's nothing left of you now. Just silence. The game ends here."
                 profiles["Player"] = self.get_updated_player_viz()
                 profiles["NPC"] = None
-                return response, "Narrator", profiles, self.state.current_map_render
+                return response, "Narrator", profiles, self.state.current_map_render, True
             
             elif self.state.player.sanity_bar.current <= 0:
                 response = "Your mind broke long before your body did. What remains wanders without aim, lost in a loop of shadow and silence"
                 profiles["Player"] = self.get_updated_player_viz()
                 profiles["NPC"] = None
-                return response, "Narrator", profiles, self.state.current_map_render
+                return response, "Narrator", profiles, self.state.current_map_render, True
             
-            else:
+            elif self.get_event("descend_into_insanity").triggered:
                 response = self.get_event("descend_into_insanity").description
+
+            ## Special case: last elevator entered -> ending
+            if self.get_event("last_elevator_entered").triggered:
+                ending = self.state.endings.get("last_elevator_entered", None)
+                if ending:
+                    response = ending["description"]
+                else:
+                    raise ValueError("Custom ending not found in game state.")
+                
+                profiles["Player"] = self.get_updated_player_viz()
+                profiles["NPC"] = None
+
+                update_chat_history = next(self.update_chat_history_once(), None)
+
+                if update_chat_history:
+                    update_chat_history(response, "Narrator", profiles, None)
+
+                return response, "Narrator", profiles, None, True
+            
 
             if self.in_dialogue["npc_id"] and not self.get_event("descend_into_insanity").triggered:
                 profiles["NPC"] = self.get_npc_viz()
@@ -798,7 +868,7 @@ class GameEngine:
             
             self.update_chat_history(response, role, profiles, self.state.current_map_render)
 
-            return response, role, profiles, self.state.current_map_render
+            return response, role, profiles, self.state.current_map_render, False
 
         except Exception as e:
             error_message = f"CRITICAL. Exception in backend detected: {e}"
@@ -808,7 +878,7 @@ class GameEngine:
             profiles["Player"] = self.get_updated_player_viz()
             if curr_agent != "Narrator":
                 profiles["NPC"] = self.get_npc_viz()
-            return error_message, curr_agent, profiles, self.state.current_map_render
+            return error_message, curr_agent, profiles, self.state.current_map_render, False
 
 
     def process_navigation_input(self, text):
@@ -839,7 +909,7 @@ class GameEngine:
                     for elevator in self.state.map.elevators:
                         if str(elevator.from_pos[1]) == "1":
                             # If floor 1
-                            elevator.unlock(self.state)
+                            elevator.unlock(self.state, external_condition=True)
                             return_msg += " Power restored. The elevator is now unlocked."
                             return return_msg
         return None
@@ -1051,13 +1121,13 @@ class GameEngine:
 
         # check death/ insanity states
         if player.is_dead():
-            ending = self.endings.get("health_zero")
+            ending = self.state.endings.get("health_zero")
             if ending:
                 return self.ending_agent.generate_epilogue(ending)
             return ("Your health has dropped to 0. You have died.\n")
         
         if player.is_insane():
-            ending = self.endings.get("sanity_low")
+            ending = self.state.endings.get("sanity_low")
             if ending:
                 return self.ending_agent.generate_epilogue(ending)
             return ("Your sanity has dropped to 0.\n")
@@ -1066,7 +1136,7 @@ class GameEngine:
         if self.state.player.position[1] == 3:
             doctor = next((npc for npc in self.state.map.npcs if npc.id == "npc_drEliasVire"), None)
             if doctor and getattr(doctor, 'anger', None) and doctor.anger.current == 100:
-                ending = self.endings.get("doctor_anger_100")
+                ending = self.state.endings.get("doctor_anger_100")
                 if ending:
                     return self.ending_agent.generate_epilogue(ending)
                 return "Dr. Vire's anger has reached its peak. You are imprisoned as his patient."

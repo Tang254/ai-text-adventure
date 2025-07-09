@@ -3,6 +3,8 @@ from typing import Dict
 from backend.model.puzzle import Puzzle
 from backend.model.events import Event
 
+import os
+
 
 class GameState:
     """
@@ -17,7 +19,7 @@ class GameState:
         self.current_map_render = None
         # [puzzleId, SubPuzzle], initially empty; enables access to puzzles by ID
         self.puzzles: Dict[str, Puzzle] = {}
-
+        self.endings = self._load_endings()
         self.max_floor_reached = 1
         self.events: Dict[str, Event] = {}
 
@@ -64,4 +66,10 @@ class GameState:
         print(game_state.events)
         return game_state
 
-    
+    def _load_endings(self):
+        """Load endings from JSON file and return as a dict keyed by trigger."""
+        import json
+        endings_path = os.path.join(os.path.dirname(__file__), '../resources/endings.json')
+        with open(endings_path, 'r', encoding='utf-8') as f:
+            endings_data = json.load(f)
+        return {e['trigger']: e for e in endings_data}
