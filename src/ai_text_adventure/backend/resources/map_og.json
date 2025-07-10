@@ -124,7 +124,7 @@
         {
           "id": "r_11_2",
           "description": "Room with scattered furniture. Some toys lie in perfect condition, others broken beyond repair.",
-          "items": ["doll_mimi", "organ_container_eye", "organ_container_heart", "organ_container_brain"]
+          "items": []
         },
         {
           "id": "r_22_2",
@@ -246,14 +246,14 @@
       "id": "e_31_1",
       "from_position": { "coordinates": [3, 1], "floor": 1 },
       "to_position": { "coordinates": [3, 2], "floor": 2 },
-      "locked": false,
+      "locked": true,
       "description": "The elevator's interior is cold and sterile, lit by a single flickering light. You feel like you\u2019re being transportedy into something you won\u2019t understand."
     },
     {
       "id": "e_21_2",
       "from_position": { "coordinates": [2, 1], "floor": 2 },
       "to_position": { "coordinates": [1, 3], "floor": 3 },
-      "locked": false,
+      "locked": true,
       "key_id": "key_2f_to_3f",
       "description": "Nostalgic cold and sterile, lit by a single flickering light. It feels you have been here before."
     },
@@ -261,7 +261,7 @@
       "id": "e_11_3",
       "from_position": { "coordinates": [1, 1], "floor": 3 },
       "to_position": { "coordinates": [100, 100], "floor": 100 },
-      "locked": false,
+      "locked": true,
       "description": "The air inside the elevator feels heavy. A low hum vibrates through the floor as it ascends, as if resisting the climb."
     }
   ],

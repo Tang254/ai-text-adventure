@@ -42,8 +42,9 @@ def generate_npc(template: Dict[str, Any], npc_id: str, floor: int, assigned_org
             selected_organ_container = random.choice(available_organ_containers)
             inventory_str = f"- {selected_organ_container}\n"
         else:
-            # If all organ containers are assigned, don't assign any
-            inventory_str = ""
+            # If all organ containers are assigned, assign a random one from all organ containers
+            selected_organ_container = random.choice(all_organ_containers)
+            inventory_str = f"- {selected_organ_container}\n"
     else:
         # For other floors or when not tracking assignments, select at most one item
         possible_items = template.get("possible_inventory", [])

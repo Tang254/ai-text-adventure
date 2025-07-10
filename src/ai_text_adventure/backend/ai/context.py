@@ -19,8 +19,10 @@ class Context:
         if len(self.short_term_history) > 20:
             self.short_term_history.pop(0)
 
-    def get_recent(self) -> List[ChatMessage]:
+    def get_recent(self, num = None) -> List[ChatMessage]:
         """Return the recent ChatMessage objects for the next API call."""
+        if num:
+            return self.short_term_history[-num:].copy()
         return self.short_term_history.copy()
 
     def update_long_term(self, summarization_fn=None) -> None:

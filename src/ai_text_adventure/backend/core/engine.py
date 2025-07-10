@@ -2,7 +2,7 @@ from backend.core.gamestate import GameState
 from backend.ai.dialogue_manager import DialogueManager
 from backend.ai.function_handler import FunctionCallHandler
 from backend.ai.chat_client import ChatClient, ChatMessage
-from backend.ai.agents import NPCAgent, EnvironmentAgent, SanityEvaluator, EndingAgent
+from backend.ai.agents import NPCAgent, EnvironmentAgent, SanityEvaluator, EndingAgent, TagTrackerAgent
 from backend.ai.context import Context
 from typing import Dict, Any, List
 from backend.model.unlockable import ElevatorLink
@@ -16,6 +16,7 @@ from backend.model.events import Event
 from backend.ai.generate_npc import generate_mimic_response
 from backend.ai.context import Context
 from backend.model.puzzle import SanityPuzzle
+from backend.model.ability import Healing, Poison, Attack
 import traceback
 import os
 import random
@@ -59,6 +60,7 @@ class GameEngine:
 
         # Instantiate EndingAgent with shared client and default system prompt
         self.ending_agent = EndingAgent(shared_client)
+        self.tag_agent = TagTrackerAgent(shared_client)
 
         # F3 password management
         self.f3_password = "CZ-7219-OMEGA"
@@ -95,8 +97,6 @@ class GameEngine:
             engine.register_game_functions()
             engine.register_npc_functions()
 
-            # for testing purposes
-            engine.place_player(([0, 0], 2))
 
             return engine
         
@@ -204,6 +204,21 @@ class GameEngine:
         self.npc_fn_handler.register("give_item_to_player", self.give_item_to_player)
         self.npc_fn_handler.register("increase_trust", self.increase_trust)
         self.npc_fn_handler.register("decrease_trust", self.decrease_trust)
+
+    def collect_tags(self, mode):
+        if mode == "NPC" and self.in_dialogue["npc_id"] is not None:
+
+            npc_id = self.in_dialogue["npc_id"]
+            agent = self.dialogue.find_agent(npc_id)
+            context_list = agent.context.get_recent(4)
+            self.tag_agent.generate_tags(context_list)
+
+        elif mode == "ENVIRONMENT":
+            # Collect tags from the environment agent
+            context_list = self.env_agent.operator_context.get_recent(4)
+            context_list += self.env_agent.context.get_recent(2)
+            self.tag_agent.generate_tags(context_list)
+        
 
     ################################
     ### NARRATOR FUNCTIONS CALLS ###
@@ -462,7 +477,7 @@ class GameEngine:
                     
                     event_string = f"You enter the password at the elevator terminal {self.f3_password} and the elevator opens."
                     if self.state.endings.get("last_elevator_entered", None):
-                        self.state.endings["last_elevator_entered"]["description"] = self.ending_agent.generate_epilogue({"title": "custom_ending", "description": event_string})
+                        self.state.endings["last_elevator_entered"]["description"] = self.ending_agent.generate_epilogue({"title": "custom_ending", "description": event_string}, self.tag_agent.current_tags, self.state.player)
                     else:
                         raise ValueError("Custom ending not found in game state.")
                     
@@ -473,7 +488,7 @@ class GameEngine:
 
                 # Special case: floor 1 custom fail message
                 if not dest.is_unlockable(self.state) and s_floor == 1:
-                    return "The elevator is locked. There must be a way to activate it."
+                    return "You press the button but no response. The elevator is not working, there must be a way to activate it."
                 
                 
                 # Unlock the elevator if it was locked, floor 2 standard unlock logic is included.
@@ -520,20 +535,6 @@ class GameEngine:
 
         return f"No exit with id `{unlockable_id}` here."
 
-
-    def unlock_elevator(self, elevator_id: str) -> str:
-        """
-        Unlock an elevator by its ID.
-        """
-        elevator = self.state.map.get_by_id(elevator_id)
-        if elevator:
-            if elevator.locked:
-                elevator.unlock(self.state)
-                return f"The elevator {elevator_id} is now unlocked."
-            else:
-                return f"The elevator {elevator_id} is already unlocked."
-        else:
-            return f"No elevator found with ID: {elevator_id}"
         
     def enter_dialogue(self, npc_id: str):
         """
@@ -604,8 +605,7 @@ class GameEngine:
         """
         Enter dialogue with a specific NPC.
         """
-        print(f"DEBUG: exit_dialogue called with npc_id: {npc_id}")
-        print(f"DEBUG: Current in_dialogue state: {self.in_dialogue}")
+        print(f"DEBUG: exit_dialogue called with npc_id: {self.in_dialogue['npc_id']}")
         
         if not self.in_dialogue["npc_id"]:
             print(f"DEBUG: Not in dialogue, nothing to exit")
@@ -627,7 +627,6 @@ class GameEngine:
 
         npc_id = self.in_dialogue["npc_id"]
         npc = self.dialogue.find_agent(npc_id).persona.npc
-        from backend.model.ability import Healing
         for ability in npc.abilities:
             if isinstance(ability, Healing) and npc.trust.current >= 70:
                 # Heal the player
@@ -647,7 +646,6 @@ class GameEngine:
 
         npc_id = self.in_dialogue["npc_id"]
         npc = self.dialogue.find_agent(npc_id).persona.npc
-        from backend.model.ability import Poison
         for ability in npc.abilities:
             if isinstance(ability, Poison) and npc.anger.current >= 70:
                 # Heal the player
@@ -667,7 +665,6 @@ class GameEngine:
 
         npc_id = self.in_dialogue["npc_id"]
         npc = self.dialogue.find_agent(npc_id).persona.npc
-        from backend.model.ability import Attack
         for ability in npc.abilities:
             if isinstance(ability, Attack) and npc.anger.current >= 70:
                 # Heal the player
@@ -790,7 +787,8 @@ class GameEngine:
                     input_str)
                 self.state.current_map_render = visualize_map_blocks(
                     self.state.map, self.state.player.position, self.state.map.visited)
-         
+                self.collect_tags("ENVIRONMENT")
+
             elif self.state.player.is_dead():
                 response = "There's nothing left of you now. Just silence. The game ends here."
                 profiles["Player"] = self.get_updated_player_viz()
@@ -846,14 +844,8 @@ class GameEngine:
                 if sanity_change != 0:
                     self.update_sanity(sanity_change)
 
-                # self.fn_handler.handle(response)
-                # response = response.content
+                self.collect_tags("NPC")
 
-                # if not self.in_dialogue["npc_id"]:
-                #     # convo ended
-                #     profiles["NPC"] = None
-                #     profiles["Player"] = self.get_updated_player_viz()
-                #     return response, "Narrator", profiles, self.state.current_map_render
 
             step_result = self.game_step(input_str)
             print("STEP RESULT", step_result)
@@ -935,7 +927,7 @@ class GameEngine:
                 if p.position[1] == 3 and p.trust_block is False:
                     p.unblock_trust()
 
-            self.exit_dialogue("npc_drEliasVire")
+            self.in_dialogue["npc_id"] = None
 
             return (
                 "Dr Vire smiles grimly as he turns away from you:\n"
@@ -1123,13 +1115,13 @@ class GameEngine:
         if player.is_dead():
             ending = self.state.endings.get("health_zero")
             if ending:
-                return self.ending_agent.generate_epilogue(ending)
+                return self.ending_agent.generate_epilogue(ending, self.tag_agent.current_tags, self.state.player)
             return ("Your health has dropped to 0. You have died.\n")
         
         if player.is_insane():
             ending = self.state.endings.get("sanity_low")
             if ending:
-                return self.ending_agent.generate_epilogue(ending)
+                return self.ending_agent.generate_epilogue(ending, self.tag_agent.current_tags, self.state.player)
             return ("Your sanity has dropped to 0.\n")
 
         # Doctor anger ending (only on floor 3)
@@ -1138,7 +1130,7 @@ class GameEngine:
             if doctor and getattr(doctor, 'anger', None) and doctor.anger.current == 100:
                 ending = self.state.endings.get("doctor_anger_100")
                 if ending:
-                    return self.ending_agent.generate_epilogue(ending)
+                    return self.ending_agent.generate_epilogue(ending, self.tag_agent.current_tags, self.state.player)
                 return "Dr. Vire's anger has reached its peak. You are imprisoned as his patient."
 
         # --- Sanity Puzzle ---

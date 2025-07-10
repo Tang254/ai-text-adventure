@@ -246,13 +246,8 @@ class GameMap:
                     floor_npcs), "Not enough cells to place NPCs."
 
                 for i, npc in enumerate(floor_npcs):
-                    # testing
-                    if npc.id == "npc_annVire":
-                        self.get_cell_at_position(
-                            ([0, 0], 2)).add_npcs([npc])
 
-                    # testing
-                    elif npc.id == "npc_echo":
+                    if npc.id == "npc_echo":
                         self.get_cell_at_position(
                             player_position).add_npcs([npc])
                     else:

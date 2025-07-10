@@ -5,6 +5,7 @@ from backend.ai.chat_client import ChatClient, ChatMessage
 from backend.ai.context import Context
 from backend.ai.persona import Persona, Operator
 from typing import List, Dict, Optional, TYPE_CHECKING, Tuple
+from pydantic import BaseModel
 
 class Agent:
     def __init__(
@@ -685,27 +686,146 @@ class EnvironmentAgent(Agent):
 
 class EndingAgent:
     """
-    Agent for generating elaborate epilogues at the end of the game.
+    Narrative AI agent for generating final game epilogues based on ending type,
+    symbolic tags, and the player's physical/mental condition.
     """
     DEFAULT_SYSTEM_PROMPT = (
-        "You are the final voice of the story, delivering the concluding epilogue of a psychological text adventure game. "
-        "Your task is to provide a calm, rational, and thoughtful reflection on the player's journey, based on the provided ending context. "
-        "Do not continue the story or suggest further choices. This is the last message the player will see."
+        "You are the final voice of a psychological horror game. "
+        "Your goal is to deliver a profound, symbolic, and emotionally resonant epilogue.\n\n"
+        "You will receive:\n"
+        "- A raw or defined ending description\n"
+        "- A set of symbolic gameplay tags (e.g., paranoia_spike, mirror_fixation)\n"
+        "- The final physical and mental state of the player (e.g., health 12, sanity 8, bleeding, hallucinating)\n\n"
+        "You must:\n"
+        "1. Interpret tags and physical status to infer the player's psychological and emotional arc.\n"
+        "2. Decide the *tone* of the ending: tragic, hopeful, elusive, distorted, redemptive, apocalyptic, etc.\n"
+        "3. Describe whether the player escaped or remained trapped (physically, mentally, or symbolically).\n"
+        "4. Include a final symbolic moment or line from Echo, the facility AI (if appropriate based on emotional context).\n"
+        "5. Use emotionally layered imagery. Never explain tags directly — evoke them subtly through narrative.\n\n"
+        "This is the final thing the player will ever read. It must feel earned, disturbing or cathartic, and complete."
     )
 
     def __init__(self, client: ChatClient, system_prompt: str = None):
         self.client = client
         self.system_prompt = system_prompt or self.DEFAULT_SYSTEM_PROMPT
 
-    def generate_epilogue(self, ending: dict) -> str:
+    def generate_epilogue(
+        self,
+        ending: dict,
+        tags: Optional[List[str]] = None,
+        player: Player = None
+    ) -> str:
+        
+        title = ending.get("title", "").strip()
+        description = ending.get("description", "").strip()
+        tags = tags or []
+        tags_str = ", ".join(tags)
+        status_str = str(player) if player else "No data."
+
+        if title == "?ending?":
+            user_prompt = (
+                f"The player reached an undefined ending.\n"
+                f"Seed line: \"{description}\"\n\n"
+                f"Tags: [{tags_str}]\n"
+                f"Player final status: {status_str}\n\n"
+                f"Create a complete epilogue based on all this. Infer the tone, resolution, and psychological weight. "
+                f"Decide if Echo has a final line, and how their physical/sanity condition affects perception of reality."
+            )
+        elif title in {"Imprisoned", "Insanity", "Death"}:
+            user_prompt = (
+                f"Ending title: {title}\n"
+                f"Original description:\n\"{description}\"\n\n"
+                f"Tags: [{tags_str}]\n"
+                f"Player final status: {status_str}\n\n"
+                f"Write a powerful epilogue reflecting the symbolic meaning of this ending. "
+                f"Base the tone and imagery on both the symbolic tags and the player's condition. "
+                f"Hint at whether the outcome was deserved, inevitable, or escaped only in thought. "
+                f"Include a final note from Echo only if fitting."
+            )
+        else:
+            user_prompt = (
+                f"Ending title: {title}\n"
+                f"Original description:\n\"{description}\"\n\n"
+                f"Tags: [{tags_str}]\n"
+                f"Player final status: {status_str}\n\n"
+                f"Refine and expand the ending. Base the emotional tone and world detail on the tags and the player’s health/sanity state. "
+                f"If appropriate, conclude with a symbolic gesture, hallucination, or final message from Echo."
+            )
+
         messages = [
             ChatMessage(role="system", content=self.system_prompt),
-            ChatMessage(
-                role="user",
-                content=f"Ending: {ending.get('title', '')}\n{ending.get('description', '')}\n"
-                        f"Provide a slightly refined version of this ending description. "
-                        f"Stay close to the original text - make minor adjustments for clarity and flow."
-            )
+            ChatMessage(role="user", content=user_prompt)
         ]
+
         response = self.client.send(messages)
         return response.content
+
+
+class TagExtractionResult(BaseModel):
+    """
+    Result of tag extraction containing the tags and their descriptions.
+    """
+    tags: List[str]
+class TagTrackerAgent:
+    """
+    Agent for generating tags based on the player's journey and experiences.
+    """
+    SYSTEM_PROMPT = """
+        You are a psychological state tracker in a horror narrative game. Your task is to analyze the following interaction log and extract the most interesting and symbolically meaningful tags that reflect the player's mental state, emotional evolution, behavioral patterns, or thematic obsessions.
+
+        🎯 Output Rules:
+        - Output a list of **up to 3 tags**.
+        - Tags must be **short**, **lowercase**, and in **snake_case** (e.g., paranoia_spike, mirror_fixation).
+        - Tags should be **emotionally charged**, **symbolic**, or **psychologically revealing**.
+        - ❌ Do NOT output full sentences or generic actions (e.g., walked_down_hall, said_yes).
+        - Avoid repeating any tags already in the `current_tags` list.
+
+        💡 Focus on:
+        - Emerging **emotions** (e.g., guilt, paranoia, delusion)
+        - Recurring **themes** (e.g., abandonment, hallucinations, surveillance)
+        - Symbolic **obsessions** or **unusual behavior** (e.g., mirror_gaze, item_fixation)
+
+        ---
+
+        Current tags:
+        [mirror_gaze, loss_of_control]
+
+        Interaction Log:
+        Player: "Did you hear that? I swear something just whispered behind me."
+        Narrator: "The hallway is silent, but a cold draft brushes the back of your neck."
+        Player: "No... no, this place is alive. It's watching me."
+
+        Output:
+        Tags:
+        [paranoia_spike, surveillance_fear, whispered_presence]
+
+    """
+    QUERY_PROMPT = """
+        Below is a short interaction log between the player and the game (including narrator or NPCs). Based on this, extract up to 3 **new** tags that are symbolically or emotionally meaningful. Avoid generic or repetitive tags. Focus on what the player’s words or behavior suggest about their mental state, beliefs, or evolving patterns.
+
+        Format your output as a list of tags of max 3 items.
+
+        Current tags: {current_tags}
+    """
+
+    def __init__(self, client: ChatClient):
+        self.client = client
+        self.system_prompt = self.SYSTEM_PROMPT
+        self.query_prompt = self.QUERY_PROMPT
+        self.current_tags = []
+
+    def generate_tags(self, context_list) -> str:
+        messages = [
+            {"role":"system", "content": self.system_prompt},
+            *[{"role" : msg.role, "content": msg.content} for msg in context_list if msg.role != "function" and msg.role != "system"],
+            {"role": "user", "content": self.QUERY_PROMPT.format(current_tags=', '.join(self.current_tags))}
+        ]
+
+        response = self.client.client.beta.chat.completions.parse(
+            model = self.client.model,
+            messages = messages,
+            response_format = TagExtractionResult)
+
+        
+        event = response.choices[0].message.parsed
+        self.current_tags.extend(event.tags)
