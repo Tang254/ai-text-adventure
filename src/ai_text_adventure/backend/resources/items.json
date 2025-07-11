@@ -130,5 +130,33 @@
     "name": "Mimi's Diary - Page 3",
     "movable": true,
     "description": "''They said it would just be a game.'' Ann was crying again, so I agreed. They said I was special. That I could help. They put wires on my head and asked me to remember my favorite story.The one where the girl never grows old.I thought it was pretend.Then came the humming noise. And the lights. And the cold.When I woke up, I couldn't move my fingers.I couldn't breathe.But I could see Ann's face.She said: ''You're safe now. You're Mimi forever.''I tried to smile. I think I did.But my mouth won't move."
-  }
+  },
+  {
+    "id":"mandane_table",
+    "name": "Metal Table",
+    "movable": false,
+    "description": "A cold, institutional metal table sits bolted to the center of the cell — the only furnishing aside from the surveillance eye in the ceiling. Its surface is pristine, too clean to be honest — except for a single sheet of paper resting neatly at its center.",
+    "items": [
+      {
+        "id": "starting_node",
+        "name": "Paper Note",
+        "movable": true,
+        "description": "You can read: ''Subject: LEE, J. - Incident Archive 04C-A\n\nReinstated under Containment Protocol 7.\nUnauthorized egress attempt confirmed - timestamp sealed.\nTier-3 memory suppression authorized and completed.\n\nResearch output remains critical. Termination denied.\nMonitor for anomalies in behavior and residual intent.\n\n He ran once. He may run again.''",
+        "position": "On top of the metal table, probably placed by .. I dont remmber how i got here."
+      }
+    ]
+  },
+  {
+  "id": "solitary_cell_bed",
+  "name": "Secured Restraint Bed",
+  "movable": false,
+  "description": "A slab of steel posing as a bed — welded to the floor and wall, stripped of comfort or dignity. A single restraint strap remains, frayed and limp. You can see something sticking out from under the padding.",
+  "items": [{
+    "id":"note_under_bed",
+    "name": "Folded Note",
+    "movable": true,
+    "description": "A worn and sealed note containing a cryptic message about the Echo AI. You can read: ''Echo isn't who she seems to be. She can be reached through emotional, human dialogue - not just commands''.",
+    "position": "Hidden beneath the padding of the restraint bed, left behind by someone who wanted the next occupant to know the truth."
+  }]
+}
 ]

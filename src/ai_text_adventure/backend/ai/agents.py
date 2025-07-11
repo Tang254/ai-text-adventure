@@ -249,7 +249,7 @@ class TrustEvaluator:
         Returns:
             Tuple of(trust_change, anger_change) integers
         """
-
+        instructions_str = "\n".join(npc_info.get('instructions', []))
         evaluation_prompt = f"""
             NPC Evaluation Request
 
@@ -260,6 +260,9 @@ class TrustEvaluator:
             - Traits: {', '.join(npc_info['traits'])}
             - Current Trust: {npc_info['trust_level']}/100
             - Current Anger: {npc_info['anger_level']}/100
+            NPC Specific Instructions:
+            {instructions_str}
+
 
             Interaction Transcript:
             Player: {player_input}
@@ -347,7 +350,7 @@ class SanityEvaluator:
             - **Current mental fragility** (lower sanity = more vulnerable to minor stressors)
 
             Sanity reacts in the following ways:
-
+            - **No change (0)** for neutral, mundane, or emotionally flat exchanges
             - **Decreases slightly (−1 to −5)** from discomfort, contradiction, or subtle tension
             - **Decreases moderately (−6 to −10)** from strong psychological impact or surrealism
             - **Decreases heavily (−11 to −15)** from intense horror, breakdown triggers, or emotional destabilization
@@ -538,31 +541,9 @@ class NPCAgent(Agent):
                 }
             },
             {
-                "name": "increase_trust",
-                "description": "Increase the NPC's trust in the player",
+                "name": "open_cell_door",
+                "description": "Open the cell door for the player, call this whenever the Player asks for it or the NPC offers it",
                 "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "amount": {
-                            "type": "integer",
-                            "description": "Amount to increase trust by (10-20)"
-                        }
-                    },
-                    "required": ["amount"]
-                }
-            },
-            {
-                "name": "decrease_trust",
-                "description": "Decrease the NPC's trust in the player",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "amount": {
-                            "type": "integer",
-                            "description": "Amount to decrease trust by (10-20)"
-                        }
-                    },
-                    "required": ["amount"]
                 }
             }
         ]

@@ -12,7 +12,7 @@
         {
           "id": "d_22_1",
           "room_id": "r_22_1",
-          "locked": false,
+          "locked": true,
           "description": "A rusted metal door, slightly ajar, its hinges creak with a very unpleasant sound.",
           "connects_to": "c_21_1"
         },
@@ -35,7 +35,7 @@
         {
           "id": "r_22_1",
           "description": "A room with walls lined with padded material, though many panels have been torn open, revealing wires underneath.",
-          "items": ["doll_mimi"]
+          "items": ["doll_mimi", "mandane_table", "solitary_cell_bed"]
         },
         {
           "id": "r_23_1",
@@ -238,7 +238,7 @@
           "items": []
         }
       ],
-      "side_npc_count": 3
+      "side_npc_count": 0
     }
   ],
   "elevators": [
@@ -270,7 +270,7 @@
       "type": "starting_room",
       "id": "r_22_1",
       "description": "You wake on a rigid cot, the metal frame groaning beneath even your smallest movement. The room is dim, lit by a pale, flickering panel overhead. The air is dry and smells faintly of rust and antiseptic. The walls are lined with etched scratches\u2014some in straight rows, others spiraling erratically like frantic thoughts made tangible. There's no window, only a heavy door with a seam that hums gently, as though alive. You don\u2019t remember how you got here, but a weight presses on your chest\u2014a vague awareness that you\u2019re being observed, studied, or worse. You\u2019re not alone, even if no one is visible. Your sanity hums just above silence.",
-      "locked": false
+      "locked": true
     }
   ]
 }

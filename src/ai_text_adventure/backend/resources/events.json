@@ -1,5 +1,16 @@
 {"events": [
-
+    {"event_id": "starting_cell_authorized",
+    "description": "[EVENT] The interface glows faintly — a quiet shift, almost reverent. Echo's presence lingers in the stillness, like a breath held too long. Authorization accepted. The locks disengage with a soft, mechanical sigh. The door is no longer sealed — you may open it now. ",
+    "triggered": false
+    },
+    {"event_id": "escaped_starting_cell",
+    "description": "[EVENT]",
+    "triggered": false
+    },
+    {"event_id": "lever_activated",
+    "description": "[EVENT] The lights flicker once… then hold steady. Power pulses through the system. The elevator unlocks with a mechanical groan.",
+    "triggered": false
+    },
     {"event_id": "mimi_revived",
     "description": "[EVENT] Ann lets out a soft, unsettling laugh, her eye shimmering with mischief. “It's time,” she whispers. She draws a familiar doll from her pocket and places it on the floor. It's the same doll you gave her, 'mimi'. “She's waited long enough.” says ann, while kneeling. She begins a quiet chant. The air grows heavier. The doll's eyes flicker with a strange, pulsing light. “Mimi, my dear,” she whispers, “you're free now.” The doll's eyes snap open. It scans the room, then locks onto you. “You're it,” it says softly—then vanishes. A door creaks open somewhere nearby. Ann giggles. “Mimi's awake now. You should go find her.” ",
     "triggered": false

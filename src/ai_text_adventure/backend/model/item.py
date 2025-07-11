@@ -42,7 +42,8 @@ class Item:
         position: tuple = None,
         # Whether the item is currently activated (e.g., a power box)
         activated: bool = None,
-        args: dict = None
+        args: dict = None,
+        items: list = None
     ):
         self.id = id
         self.name = name
@@ -53,6 +54,7 @@ class Item:
         self.args = args
         # The NPC or room currently holding the item
         self.holder = None
+        self.items = items if items is not None else []
 
     def __str__(self):
         """
@@ -72,7 +74,8 @@ class Item:
             "movable": self.movable,
             "position": self.position,
             "activated": self.activated,
-            "args": self.args
+            "args": self.args,
+            "items": [item.to_dict() for item in self.items] if self.items else []
         }
 
     # Creates an Item from a dictionary (e.g., when loading from a file)
@@ -88,7 +91,8 @@ class Item:
             movable=d.get("movable", True),
             position=tuple(d["position"]) if "position" in d else None,
             activated=d.get("activated", None),
-            args=d.get("args", None)
+            args=d.get("args", None),
+            items=[cls.from_dict(item) for item in d.get("items", [])]
         )
 
     from backend.model.unlockable import Unlockable

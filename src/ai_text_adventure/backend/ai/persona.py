@@ -35,11 +35,11 @@ class Persona:
             ["ID", "Description", "Traits", "Abilities", "Background", "Knowledge"],
             [self.npc_id, self.npc.description, self.npc.character_traits, self.npc.abilities, self.npc.background, self.npc.knowledge])])
 
-        specific_instructions = load_json(
+        self.specific_instructions = load_json(
             "npc_instructions.json").get(self.npc_id, [])
 
         system_prompt = load_template("persona_system.txt").format(
-            character_description=character_description, specific_instructions="\n".join(specific_instructions))
+            character_description=character_description, specific_instructions="\n".join(self.specific_instructions))
         query_prompt = load_template("persona_query.txt")
 
         return system_prompt, query_prompt

@@ -84,7 +84,7 @@ class NPC:
             return
 
         # Clamp amount to [-10, 10]
-        clamped_amount = max(min(amount, 10), -3)
+        clamped_amount = max(min(amount, 25), -25)
 
         self.trust.increase(clamped_amount)
 
@@ -94,7 +94,7 @@ class NPC:
         Parameters:
             amount (int): Amount to change anger by (can be positive or negative)
         """
-        clamped_amount = max(min(amount, 10), -10)
+        clamped_amount = max(min(amount, 25), -25)
 
         self.anger.increase(clamped_amount)
 

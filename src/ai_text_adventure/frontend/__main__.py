@@ -4,6 +4,7 @@ import base64
 from io import BytesIO
 import os
 from PIL import Image
+import time
 
 st.set_page_config(layout="wide")
 
@@ -52,7 +53,30 @@ def load_css(css_file_path: str, font_file_path: str):
     """
     st.markdown(hide_button_css, unsafe_allow_html=True)
 
+def show_message_center(message):
+    html = """
+                <style>
+                .overlay-text {{
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    z-index: 9999;
+                    font-size: 1em;
+                    color: white;
+                    background-color: rgba(0, 0, 0, 0.7);
+                    padding: 20px 40px;
+                    border-radius: 10px;
+                    text-align: center;
+                }}
+                </style>
 
+                <div class="overlay-text">
+                    {msg}
+                </div>
+                """.format(msg=message)
+    st.markdown(html, unsafe_allow_html=True)
+            
 # Load styling
 load_css("css/style.css", "fonts/Cardo-Bold.ttf")
 
@@ -96,6 +120,11 @@ if "enter_game" not in st.session_state:
 if "game_finished" not in st.session_state:
     st.session_state.game_finished = False
 
+def show_online_status(status):
+     # 🟢 Engine status in sidebar
+    status_color = "green" if st.session_state.engine_online else "red"
+    status_label = "🟢 Online" if st.session_state.engine_online else "🔴 Offline"
+    status.markdown(f"<span style='color:{status_color}; font-weight:bold;'>{status_label}</span>", unsafe_allow_html=True)
 
 if not st.session_state.engine_started:
     st.markdown("""
@@ -110,20 +139,33 @@ if not st.session_state.engine_started:
         </style>
     """, unsafe_allow_html=True)
     status = st.sidebar.empty()
+    
 
  # 🧱 Centered title & buttons
 if not st.session_state.game_started and not st.session_state.game_loaded:
-    # Create an empty container and assign it the class to center children
-    if is_api_reachable("http://127.0.0.1:5000/api/ping"):
-        st.session_state.engine_online = True
-    else:
-        st.session_state.engine_online = False
-        st.rerun()
 
     with st.container():
         st.markdown("<br>"*5, unsafe_allow_html=True)
-        st.markdown("<h1 class='title'>Ascend into Freedom: Secret Laboratory</h1>", unsafe_allow_html=True)
+        st.markdown("<h1 class='title'>Ascent into Freedom: Secret Laboratory</h1>", unsafe_allow_html=True)
         st.markdown("<br>", unsafe_allow_html=True)
+
+    
+    # Create an empty container and assign it the class to center children
+    if is_api_reachable("http://127.0.0.1:5000/api/ping"):
+        st.session_state.engine_online = True
+        show_online_status(status)
+    else:
+        st.session_state.engine_online = False
+        show_online_status(status)
+        time.sleep(5)
+
+        st.markdown("""
+            <div style='display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 10vh; margin-bottom: 0px !important; paddingn-bottom: 0px !important;'>
+                <p style='font-size:1.2em;'> Game Server Offline. </p>
+            </div>""", unsafe_allow_html=True)
+        st.rerun()
+
+    with st.container():
 
         start_disabled = not st.session_state.engine_online
         load_disabled = not st.session_state.engine_online
@@ -166,12 +208,14 @@ if not st.session_state.game_started and not st.session_state.game_loaded:
 
 # Try to start the engine only once
 if not st.session_state.engine_started and st.session_state.game_started and st.session_state.engine_online:
+    
     try:
-        st.markdown("""
+        text_placeholder = st.empty()
+        text_placeholder.markdown("""
             <div style='display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 55vh; margin-bottom: 0px !important; paddingn-bottom: 0px !important;'>
                 <div style='display: flex; flex-direction: column; justify-content: center; align-items: center; height: 45vh; margin-bottom: 0px !important; padding-bottom: 0px !important;gap: 0px !important;'>
-                <p style='font-size:4em; margin: 0px 0px 0px 0px !important;'>  ⇈ △  ⍟ </p>
-                <p style='font-size:0.7em;'> Ascend INTO FREEDOM </p>
+                <p style='font-size:4em; margin: 0px 0px 0px 0px !important;'>  ⇈ △  ⍟  </p>
+                <p style='font-size:0.7em;'> ASCENT INTO FREEDOM </p>
                 </div>
                 <p style='font-size:1.2em;'>What does it mean to be human? Is it the weight of memory, or the burden of choice? The ache of consequence, perhaps or the simple, terrifying freedom to decide. You’ve been here before, though you don’t remember. Not clearly. Faces blur. Voices echo out of order. The walls recognize you even when you don’t recognize yourself. They never stopped the experiment. They just waited for you to return.</br> Welcome back, Doctor. </p>
             </div>
@@ -196,24 +240,50 @@ if not st.session_state.engine_started and st.session_state.game_started and st.
             st.stop()
 
     except Exception as e:
-        st.session_state.chat.append((
-            "Echo",
-            {},
-            """Engine startup sequence incomplete. System status: inactive."""
-        ))
-        print(e)
-        st.session_state.engine_online = False
-        st.session_state.game_started = False
+        text_placeholder.markdown("""
+            <div style='display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 55vh; margin-bottom: 0px !important; paddingn-bottom: 0px !important;'>
+                <div style='display: flex; flex-direction: column; justify-content: center; align-items: center; height: 45vh; margin-bottom: 0px !important; padding-bottom: 0px !important;gap: 0px !important;'>
+                <p style='font-size:4em; margin: 0px 0px 0px 0px !important;'>  👁  </p>
+                <p style='font-size:0.7em;'> ASCENT INTO FREEDOM </p>
+                </div>
+                <p style='font-size:1.2em;'>Engine startup sequence incomplete. System status: inactive. </p>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        
+        attempts = 0
+        success = False
+        while attempts < 3 and not is_api_reachable("http://127.0.0.1:5000/api/ping"):
+            attempts += 1
+            if attempts <= 3:
+                with st.spinner(f"Reconnecting {attempts}/3"):
+                    time.sleep(5)
+
+        if is_api_reachable("http://127.0.0.1:5000/api/ping"):
+            with st.spinner("Connection reestablished"):
+                st.session_state.engine_started = False
+                st.session_state.game_started = True
+                time.sleep(2)
+        else:
+            with st.spinner("Back to the place where all paths begin."):
+                st.session_state.engine_started = False
+                st.session_state.game_started = False
+                time.sleep(2)
+
         st.rerun()
+                
+
+        
 
 elif not st.session_state.engine_started and st.session_state.game_loaded and st.session_state.engine_online:
+    
     try:
-
-        st.markdown("""
+        text_placeholder = st.empty()
+        text_placeholder.markdown("""
             <div style='display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 55vh; margin-bottom: 0px !important; paddingn-bottom: 0px !important;'>
                 <div style='display: flex; flex-direction: column; justify-content: center; align-items: center; height: 45vh; margin-bottom: 0px !important; padding-bottom: 0px !important;gap: 0px !important;'>
                 <p style='font-size:4em; margin: 0px 0px 0px 0px !important;'>  ⇈ △  ⍟ </p>
-                <p style='font-size:0.7em;'> Ascend INTO FREEDOM </p>
+                <p style='font-size:0.7em;'> ASCENT INTO FREEDOM </p>
                 </div>
                 <p style='font-size:1.2em;'> We’ve been watching you. Not just your actions — but the flicker of doubt before them. The silence between decisions. What does it mean to be human, if not to carry the weight of choice, knowing every step echoes somewhere you’ll never see? You’ve been here before, though the details decay with every return. The walls remember. We remember. You were never just a subject. You were always the variable. There are consequences to coming back.
                 Welcome back, Doctor </p>
@@ -252,22 +322,40 @@ elif not st.session_state.engine_started and st.session_state.game_loaded and st
             st.stop()
 
     except Exception as e:
-        st.session_state.chat.append((
-            "Echo",
-            {},
-            """Engine startup sequence incomplete. System status: inactive."""
-        ))
-        print(e)
-        st.session_state.engine_online = False
-        st.session_state.game_loaded = False
+        text_placeholder.markdown("""
+            <div style='display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 55vh; margin-bottom: 0px !important; paddingn-bottom: 0px !important;'>
+                <div style='display: flex; flex-direction: column; justify-content: center; align-items: center; height: 45vh; margin-bottom: 0px !important; padding-bottom: 0px !important;gap: 0px !important;'>
+                <p style='font-size:4em; margin: 0px 0px 0px 0px !important;'>  👁  </p>
+                <p style='font-size:0.7em;'> ASCENT INTO FREEDOM </p>
+                </div>
+                <p style='font-size:1.2em;'>Engine startup sequence incomplete. System status: inactive. </p>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        attempts = 0
+        success = False
+        while attempts < 3 and not is_api_reachable("http://127.0.0.1:5000/api/ping"):
+            attempts += 1
+            if attempts <= 3:
+                with st.spinner(f"Reconnecting {attempts}/3"):
+                    time.sleep(5)
+
+        if is_api_reachable("http://127.0.0.1:5000/api/ping"):
+            with st.spinner("Connection reestablished"):
+                st.session_state.engine_started = False
+                st.session_state.game_loaded = True
+                time.sleep(2)
+        else:
+            with st.spinner("Back to the place where all paths begin."):
+                st.session_state.engine_started = False
+                st.session_state.game_loaded = False
+                time.sleep(2)
+
         st.rerun()
+                
     
 
-if not st.session_state.engine_started:
-     # 🟢 Engine status in sidebar
-    status_color = "green" if st.session_state.engine_online else "red"
-    status_label = "🟢 Online" if st.session_state.engine_online else "🔴 Offline"
-    status.markdown(f"<span style='color:{status_color}; font-weight:bold;'>{status_label}</span>", unsafe_allow_html=True)
+
 
 # Show intro screen if game hasn't started
 if not st.session_state.enter_game:
@@ -300,6 +388,11 @@ col1, col2, col3 = st.sidebar.columns([2, 2, 2])
 with col1:
     if st.button("👁 History" if st.session_state["show_history"] else " 👁️ History", key="history-btn"):
         st.session_state["show_history"] = not st.session_state["show_history"]
+        if st.session_state["show_history"]:
+            show_message_center("👁️ SHOW HISTORY")
+        elif not st.session_state["show_history"]:
+            show_message_center("👁 HIDE HISTORY")
+        time.sleep(2)
         st.rerun()
 
 with col2:
@@ -313,24 +406,20 @@ with col2:
 
             if data["message"]:
 
-                st.session_state.chat.append(
-                    ("Echo", last_profiles, """Memory checkpoint successfully created. Sector integrity verified..""")
-                )
+                show_message_center("👁 SAVED")
+                time.sleep(3)
                 st.rerun()
             else:
-                st.session_state.chat.append(
-                    ("Echo", last_profiles, """Archive integrity compromised. Subject memory could not be serialized..""")
-                )
+                show_message_center("👁 SAVE FAILED")
+                time.sleep(3)
                 st.rerun()
 
         except Exception:
-            st.session_state.chat.append((
-                "Echo",
-                last_profiles,
-                """
-                Connection to external interface: FAILED. Unable to establish communication protocol. 
-                """
-            ))
+            
+            show_message_center("👁 CONNECTION FAILURE")
+            
+            time.sleep(3)
+            st.rerun()
         
 with col3:
     if st.button("📖 Load", key="load-btn"):
@@ -470,13 +559,8 @@ if not st.session_state.game_finished:
                 st.session_state.chat.append(
                     (data["role_response"], data["profiles"], data["response"]))
             except Exception:
-                st.session_state.chat.append((
-                    "Echo",
-                    last_profiles,
-                    """
-                    Connection to external interface: FAILED. Unable to establish communication protocol. 
-                    """
-                ))
+                show_message_center("👁 Reality flickered. Try again ")
+                time.sleep(2)
 
 
         st.rerun()

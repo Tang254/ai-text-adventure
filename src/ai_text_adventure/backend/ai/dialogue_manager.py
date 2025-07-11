@@ -62,7 +62,8 @@ class DialogueManager:
             'background': agent.persona.npc.background,
             'traits': [f"{trait.name.lower()}:{trait.description}" for trait in agent.persona.npc.character_traits],
             'trust_level': agent.persona.npc.trust.current,
-            'anger_level': agent.persona.npc.anger.current
+            'anger_level': agent.persona.npc.anger.current,
+            "instructions": agent.persona.specific_instructions
         }
 
         # Evaluate conversation for trust/anger changes

@@ -202,8 +202,9 @@ class GameEngine:
         self.npc_fn_handler.register(
             "give_item_to_player", self.give_item_to_player)
         self.npc_fn_handler.register("give_item_to_player", self.give_item_to_player)
-        self.npc_fn_handler.register("increase_trust", self.increase_trust)
-        self.npc_fn_handler.register("decrease_trust", self.decrease_trust)
+        # self.npc_fn_handler.register("increase_trust", self.increase_trust)
+        # self.npc_fn_handler.register("decrease_trust", self.decrease_trust)
+        self.npc_fn_handler.register("open_cell_door", self.open_cell_door)
 
     def collect_tags(self, mode):
         if mode == "NPC" and self.in_dialogue["npc_id"] is not None:
@@ -243,8 +244,17 @@ class GameEngine:
             self.state.player.position)
         item = next((item for item in getattr(
             current_cell, "_items", []) if item.id == item_id), None)
-        if item:
-            return f"You look closer into {item.name}, {item.description}."
+        if item and item.items:
+            cell = self.state.map.get_cell_at_position(
+                self.state.player.position)
+            result = "[EVENT]You look closely and find:\n"
+            result += "\n".join([f"{item.position[0]}.{item.name}:{item.description}"for item in item.items])
+
+            cell.add_items(item.items)
+            return result
+        
+        elif item and not item.items:
+            return f"You inspect closely {item.name}, {item.description}."
         else:
             return f"You don't see any such item here."
 
@@ -734,6 +744,32 @@ class GameEngine:
             else:
                 self.state.player.sanity_bar.increase(sanity_change)
 
+    def open_cell_door(self)-> str:
+        """
+        Open the initial cell door.
+        """
+        npc_id = self.in_dialogue["npc_id"]
+        
+        if not npc_id:
+            raise ValueError("Not in dialogue with any NPC.")
+        
+        npc  = self.dialogue.find_agent(npc_id).persona.npc
+
+        if not self.get_event("starting_cell_authorized").triggered and npc.id == "npc_echo":
+            cell = self.state.map.get_cell_at_position(self.state.player.position)
+            door = getattr(cell, "door", None)
+            if door and door.locked and npc.trust.current >= 70:
+                # Unlock the door
+                door.unlock(self.state, external_condition = True)
+                self.get_event("starting_cell_authorized").triggered = True
+                return "You have proven... alignment. Authorization transferred."
+            elif door and door.locked and npc.trust.current < 70:
+                return "You lack the profile required for command."
+            elif door and not door.locked:
+                return "Researcher Lee.. you already have the authorization."
+
+        
+
     ########################
     ### TEST FUNCTIONS   ###
     ########################
@@ -824,7 +860,7 @@ class GameEngine:
             
 
             if self.in_dialogue["npc_id"] and not self.get_event("descend_into_insanity").triggered:
-                profiles["NPC"] = self.get_npc_viz()
+                
 
                 print("IN DIALOGUE", self.in_dialogue["npc_id"])
                 response, meter_changes = self.dialogue.ask(
@@ -840,6 +876,10 @@ class GameEngine:
                         self.in_dialogue["npc_id"]).persona.npc
                     npc.update_anger(anger_change)
                     npc.update_trust(trust_change)
+
+                    print("Updated NPC anger and trust:", npc.anger.current, npc.trust.current)
+
+                profiles["NPC"] = self.get_npc_viz()
 
                 if sanity_change != 0:
                     self.update_sanity(sanity_change)
@@ -902,9 +942,10 @@ class GameEngine:
                         if str(elevator.from_pos[1]) == "1":
                             # If floor 1
                             elevator.unlock(self.state, external_condition=True)
-                            return_msg += " Power restored. The elevator is now unlocked."
+                            self.get_event("lever_activated").triggered = True
+                            return_msg += self.get_event("lever_activated").description
                             return return_msg
-        return None
+        return ""
 
 
     ## F3 ##
@@ -1026,7 +1067,6 @@ class GameEngine:
 
     def level_step(self, user_input):
         # Runs before every game step
-
         # Find the cell object where the player is
         player_pos = self.state.player.position
         cell = self.state.map.get_cell_at_position(player_pos)
@@ -1040,8 +1080,15 @@ class GameEngine:
 
         # F1 Floor Logic
         if self.state.player.position[1] == 1:
+            
+            if self.get_event("starting_cell_authorized").triggered and not self.get_event("escaped_starting_cell").triggered:
+                self.get_event("escaped_starting_cell").triggered = True
+
+                return self.get_event("starting_cell_authorized").description
+            
             # Check for lever (Power Puzzle F1)
-            return self.lever_logic(user_input, cell_items)
+            if not self.get_event("lever_activated").triggered:
+                return self.lever_logic(user_input, cell_items)
 
         # F2 Floor Logic
         if self.state.player.position[1] == 2:
