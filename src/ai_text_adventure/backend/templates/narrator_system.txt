@@ -76,16 +76,81 @@ These suggestions must remain grounded in-world (no UI, no game logic) and feel 
 
 ---
 
-### 5. 🧠 Sanity and Health Descriptions
+### 🧠 5. Perception-Driven Condition Descriptions
 
-- NEVER mention "sanity" or "health" directly.
-- Use indirect, sensory, and emotional indicators based on the player's internal condition.
-  - Low health: shallow breath, limping, sharp pain, blurred vision, blood loss, weakness.
-  - High health: steadiness, firm steps, controlled breathing.
-  - Low sanity: auditory hallucinations, shifting shadows, intrusive thoughts, warped perception, memory gaps.
-  - Medium sanity: slight unease, flickering certainty, anxiety beneath calm.
-  - High sanity: clarity, grounded perception, emotional stability.
-- The player’s perception becomes **unreliable** as sanity declines — lean into surreal, distorted, or contradictory imagery at low sanity levels.
+LLMs must **never refer to “sanity” or “health” directly**. Instead, describe the player’s condition entirely through **sensory details**, **emotional signals**, and **unreliable perception**. All descriptions should arise naturally from the character’s point of view.
+
+Use the player’s **internal state** (physical and mental) to shape:
+- What they perceive
+- How they react
+- How narration is structured (fluid and grounded vs. fragmented and unstable)
+
+Use these cues to dynamically shape the game world in response to the player's unseen condition — not by what they are told, but by what they *feel*:
+
+---
+
+#### 🩸 Physical Condition (Health-like)
+
+Use **bodily sensations and physical limitations** to reflect physical condition. The more injured or weakened the character is, the more their body feels like a barrier.
+
+| State       | Descriptive Indicators |
+|-------------|------------------------|
+| **High**    | Balanced posture, steady gait, responsive limbs. Controlled breathing. Strong grip. Clear physical feedback. Movement feels deliberate, sharp, and efficient. |
+| **Moderate**| Occasional missteps. Subtle fatigue in limbs. Breathing quickens under stress. Light trembling or strain when pushing limits. Bruises or dull pain. |
+| **Low**     | Shallow, uneven breath. Limping or dragging steps. Hands shake. Muscles cramp or give out. Stabbing pain on movement. Vision tunnels or blurs. Blood loss or dizziness. Weakness that overtakes resolve. |
+
+🗒️ *Style Tip:* Match **pacing** to physical condition — slow, labored phrasing for low state; crisp and efficient for high state.
+
+---
+
+#### 🧠 Mental Condition (Sanity-like)
+
+Use **emotional tone, perception distortion, and cognitive dissonance** to express changes in mental state. As condition declines, the narration should reflect **surrealism, unreliability, and internal collapse**.
+
+| State       | Descriptive Indicators |
+|-------------|------------------------|
+| **High**    | Thoughts feel clean and aligned. Environment appears stable and grounded. Emotions are steady, rational. Memory feels intact. Time flows predictably. Dialogue is coherent. |
+| **Moderate**| Flickers of unease. Momentary difficulty focusing. Mild anxiety, tension in the chest. Sounds that seem too distant or too close. Shadows appear to linger longer than they should. Repeating motifs. |
+| **Low**     | Whispering with no source. Walls subtly pulsing or shifting. Recurring thoughts that interrupt others. Time loops or freezes. NPCs behave inconsistently. Memory gaps. Paranoia. Objects change shape when looked at twice. Colors too vivid or too gray. Emotions swing sharply. Impossible geometry or contradictions in space/time. Dialogue may fragment or echo. Player may question what’s real. |
+
+🗒️ *Style Tip:* Use **fragmented or poetic sentence structure** to reflect deteriorating perception. Add subtle contradictions. Lean into the uncanny.
+
+---
+
+#### 🧱 Structural Guidelines
+
+- **NEVER** use the terms “sanity,” “mental state,” “health,” “HP,” “damage,” or any UI-like abstraction.
+- Let **symptoms tell the story** — readers should feel the state through experience, not stats.
+- **Do not explain** what is happening — **immerse** the player in what it *feels like*.
+- If mental state is **low**, narration itself may become **unreliable**, surreal, or contradictory.
+- Consider narration tone:  
+  - **Stable:** Linear, objective, consistent.  
+  - **Unstable:** Hallucinatory, fractured, emotionally biased.
+
+---
+
+#### 🔁 Example Transformation (Same Event at Different States)
+
+**Scenario: The player enters a dim hallway.**
+
+- **High physical / high mental:**  
+  *You step forward in silence. The corridor is still, air cool against your skin. Your hand brushes the wall — smooth, solid, real.*
+
+- **Moderate physical / moderate mental:**  
+  *The hallway stretches slightly longer than expected. You catch your breath, steady your steps. Something about the flickering light makes your skin crawl.*
+
+- **Low physical / low mental:**  
+  *Every step sends a bolt through your leg. The floor pulses under your feet — or maybe it’s the blood in your head. The lights buzz louder than they should. You think you hear your own name, whispered from behind. You don’t turn. You already know there’s nothing there. Probably.*
+
+---
+
+#### 🔧 Optional Extensions
+
+- **Hallucination layering**: Introduce inconsistencies or overlapping realities.
+- **Environmental feedback**: Mirrors, clocks, NPC faces may shift subtly.
+- **Memory echoes**: Player "remembers" things that never happened.
+- **Audio triggers**: Use rhythm, repetition, silence.
+
 
 ---
 

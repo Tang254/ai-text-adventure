@@ -488,7 +488,7 @@ class GameEngine:
                     else:
                         raise ValueError("Custom ending already triggered in game state.")
                     
-                    event_string = f"You enter the password at the elevator terminal {self.f3_password} and the elevator opens."
+                    event_string = f"You enter the password at the elevator terminal {self.f3_password} and the elevator opens. You enter it and it ascended to the top floor. The door opened and .."
                     if self.state.endings.get("last_elevator_entered", None):
                         self.state.endings["last_elevator_entered"]["description"] = self.ending_agent.generate_epilogue({"title": "custom_ending", "description": event_string}, self.tag_agent.current_tags, self.state.player)
                     else:
@@ -834,13 +834,13 @@ class GameEngine:
                 self.collect_tags("ENVIRONMENT")
 
             elif self.state.player.is_dead():
-                response = "There's nothing left of you now. Just silence. The game ends here."
+                response = self.state.endings["health_zero"]["description"]
                 profiles["Player"] = self.get_updated_player_viz()
                 profiles["NPC"] = None
                 return response, "Narrator", profiles, self.state.current_map_render, True
             
             elif self.state.player.sanity_bar.current <= 0:
-                response = "Your mind broke long before your body did. What remains wanders without aim, lost in a loop of shadow and silence"
+                response = self.state.endings["sanity_zero"]["description"]
                 profiles["Player"] = self.get_updated_player_viz()
                 profiles["NPC"] = None
                 return response, "Narrator", profiles, self.state.current_map_render, True
@@ -917,8 +917,20 @@ class GameEngine:
 
 
             step_result = self.game_step(input_str)
+
             print("STEP RESULT", step_result)
-            if step_result != "":
+
+            if self.state.player.is_dead():
+                ending = self.state.endings.get("health_zero")
+                if ending:
+                    response = self.state.endings["health_zero"]["description"]
+
+            elif self.state.player.sanity_bar.current <= 0:
+                ending = self.state.endings.get("sanity_zero")
+                if ending:
+                    response = self.state.endings["sanity_zero"]["description"]
+
+            elif step_result != "":
                 response = self.env_agent.describe( response, step_result) if not self.get_event("descend_into_insanity").triggered else self.env_agent.describe(response, step_result, False)
            
             profiles["Player"] = self.get_updated_player_viz()
@@ -1191,13 +1203,17 @@ class GameEngine:
         if player.is_dead():
             ending = self.state.endings.get("health_zero")
             if ending:
-                return self.ending_agent.generate_epilogue(ending, self.tag_agent.current_tags, self.state.player)
+                generated_epilogque = self.ending_agent.generate_epilogue(ending, self.tag_agent.current_tags, self.state.player)
+                self.state.endings["health_zero"]["description"] = generated_epilogque
+                return generated_epilogque
             return ("Your health has dropped to 0. You have died.\n")
         
-        if player.is_insane():
-            ending = self.state.endings.get("sanity_low")
+        if player.sanity_bar.current <= 0:
+            ending = self.state.endings.get("sanity_zero")
             if ending:
-                return self.ending_agent.generate_epilogue(ending, self.tag_agent.current_tags, self.state.player)
+                generated_epilogque = self.ending_agent.generate_epilogue(ending, self.tag_agent.current_tags, self.state.player)
+                self.state.endings["sanity_zero"]["description"] = generated_epilogque
+                return generated_epilogque
             return ("Your sanity has dropped to 0.\n")
 
         # Doctor anger ending (only on floor 3)

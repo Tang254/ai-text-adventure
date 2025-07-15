@@ -15,7 +15,7 @@
     "id": "insanity",
     "title": "Insanity",
     "description": "Your sanity slips away. The world distorts. There's a voice in your head talking to you. It took you some time to realize it's yourself. And longer to realize it would be the last thing you hear as you lose yourself forever.",
-    "trigger": "sanity_low"
+    "trigger": "sanity_zero"
   },
   
     {
