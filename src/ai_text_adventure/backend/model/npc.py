@@ -32,7 +32,7 @@ class NPC:
         self.inventory = Inventory()
         self.floor = floor  # assigned at runtime
         self.trust = Bar(name="Trust", max_value=100,
-                         current=70)    # scale 0–100
+                         current=0)    # scale 0–100
         self.anger = Bar(name="Anger", max_value=100,
                          current=0)    # scale 0–100
         self.position = Tuple[Union[Tuple[int], int]]  # assigned at runtime
