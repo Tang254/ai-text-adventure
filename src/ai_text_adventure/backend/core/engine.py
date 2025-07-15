@@ -206,10 +206,13 @@ class GameEngine:
         # self.npc_fn_handler.register("decrease_trust", self.decrease_trust)
         self.npc_fn_handler.register("open_cell_door", self.open_cell_door)
 
-    def collect_tags(self, mode):
-        if mode == "NPC" and self.in_dialogue["npc_id"] is not None:
-
-            npc_id = self.in_dialogue["npc_id"]
+    def collect_tags(self, mode, n_id=None):
+        if mode == "NPC" :
+            if self.in_dialogue["npc_id"] is not None:
+                npc_id = self.in_dialogue["npc_id"]
+            elif n_id is not None:
+                npc_id = n_id
+                
             agent = self.dialogue.find_agent(npc_id)
             context_list = agent.context.get_recent(4)
             self.tag_agent.generate_tags(context_list)
@@ -295,7 +298,7 @@ class GameEngine:
             # Mark this item as evaluated
             self.sanity_affected_items.add(item_id)
 
-            return f"{res} [Sanity changed by {sanity_change:+d}]"
+            return f"{res} Sanity changed by {sanity_change:+d}"
 
         return res
 
@@ -740,9 +743,9 @@ class GameEngine:
     def update_sanity(self, sanity_change: int) -> None:
         if sanity_change != 0:
             if sanity_change < 0:
-                self.state.player.sanity_bar.decrease(abs(sanity_change))
+                return self.state.player.sanity_bar.decrease(abs(sanity_change))
             else:
-                self.state.player.sanity_bar.increase(sanity_change)
+                return self.state.player.sanity_bar.increase(sanity_change)
 
     def open_cell_door(self)-> str:
         """
@@ -762,6 +765,7 @@ class GameEngine:
                 # Unlock the door
                 door.unlock(self.state, external_condition = True)
                 self.get_event("starting_cell_authorized").triggered = True
+                self.in_dialogue["npc_id"] = None
                 return "You have proven... alignment. Authorization transferred."
             elif door and door.locked and npc.trust.current < 70:
                 return "You lack the profile required for command."
@@ -790,8 +794,12 @@ class GameEngine:
     ### INPUT PROCESSING ###
     ########################
 
-    def get_npc_viz(self) -> str:
-        npc_id = self.in_dialogue["npc_id"]
+    def get_npc_viz(self, n_id = None) -> str:
+        if n_id:
+            npc_id = n_id
+        else:
+            npc_id = self.in_dialogue["npc_id"]
+
         agent = self.dialogue.find_agent(npc_id)
         npc = agent.persona.npc
         return visualize_npc_bars(npc)
@@ -861,6 +869,7 @@ class GameEngine:
 
             if self.in_dialogue["npc_id"] and not self.get_event("descend_into_insanity").triggered:
                 
+                temp_in_dialogue = self.in_dialogue["npc_id"] ## secure the state in case of exit dialogue
 
                 print("IN DIALOGUE", self.in_dialogue["npc_id"])
                 response, meter_changes = self.dialogue.ask(
@@ -870,27 +879,47 @@ class GameEngine:
                     "trust_change", 0), meter_changes.get("anger_change", 0), meter_changes.get("sanity_change", 0)
                 print(
                     f"Trust change: {trust_change}, Anger change: {anger_change}, Sanity change: {sanity_change}")
-              
-                if anger_change != 0 or trust_change != 0:
+
+
+
+                if not self.in_dialogue["npc_id"]:
+                    new_response = self.env_agent.describe("you step back", f"{temp_in_dialogue} says ''{response}''.")
+                    response = new_response
+
+                if anger_change != 0 or trust_change != 0 or sanity_change != 0:
                     npc = self.dialogue.find_agent(
-                        self.in_dialogue["npc_id"]).persona.npc
-                    npc.update_anger(anger_change)
-                    npc.update_trust(trust_change)
+                        temp_in_dialogue).persona.npc
+                    changes = []
+                    if anger_change != 0:
+                        change_amount = npc.update_anger(anger_change)
+                        if change_amount != 0:
+                            changes.append("Anger {pre} by {anger_change}".format(pre = "increased" if anger_change > 0 else "decreased", anger_change=change_amount))
 
-                    print("Updated NPC anger and trust:", npc.anger.current, npc.trust.current)
+                    if trust_change != 0:
+                        change_amount = npc.update_trust(trust_change)
+                        if change_amount != 0:
+                            changes.append("Trust {pre} by {trust_change}".format(pre = "increased" if trust_change > 0 else "decreased", trust_change=change_amount))
+                        
+                    if sanity_change != 0:
+                        change_amount = self.update_sanity(sanity_change)
+                        if change_amount != 0:
+                            changes.append("Sanity {pre} by {sanity_change}".format(pre = "increased" if sanity_change > 0 else "decreased", sanity_change=change_amount))
 
-                profiles["NPC"] = self.get_npc_viz()
+                    if changes != []:  
+                        changes_str = "\n[" + ";".join(changes)+"]"
+                        response += changes_str
+                        print("Updated NPC anger and trust:", npc.anger.current, npc.trust.current)
 
-                if sanity_change != 0:
-                    self.update_sanity(sanity_change)
+                profiles["NPC"] = self.get_npc_viz(temp_in_dialogue)
+                    
 
-                self.collect_tags("NPC")
+                self.collect_tags("NPC", temp_in_dialogue)
 
 
             step_result = self.game_step(input_str)
             print("STEP RESULT", step_result)
             if step_result != "":
-                response = self.env_agent.describe(input_str, response+"\n"+step_result) if not self.get_event("descend_into_insanity").triggered else self.env_agent.describe(response, step_result, False)
+                response = self.env_agent.describe( response, step_result) if not self.get_event("descend_into_insanity").triggered else self.env_agent.describe(response, step_result, False)
            
             profiles["Player"] = self.get_updated_player_viz()
 

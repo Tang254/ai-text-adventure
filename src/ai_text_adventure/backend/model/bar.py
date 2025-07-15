@@ -16,11 +16,16 @@ class Bar:
         self.max = max_value
         self.current = current if current is not None else max_value
 
-    def decrease(self, amount: int) -> None:
-        self.current = max(0, self.current - amount)
+    def decrease(self, amount: int) -> int:
+        clamped_amount = min(amount, self.current)
+        self.current = max(0, self.current - clamped_amount)
+
+        return -clamped_amount
 
     def increase(self, amount: int) -> None:
-        self.current = max(min(self.max, self.current + amount), 0)
+        clamped_amount = min(amount, self.max - self.current)
+        self.current = min(self.max, self.current + clamped_amount)
+        return clamped_amount
 
     def to_emoji(self) -> str:
         full = "🟥"

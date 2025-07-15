@@ -32,7 +32,7 @@ class NPC:
         self.inventory = Inventory()
         self.floor = floor  # assigned at runtime
         self.trust = Bar(name="Trust", max_value=100,
-                         current=0)    # scale 0–100
+                         current=70)    # scale 0–100
         self.anger = Bar(name="Anger", max_value=100,
                          current=0)    # scale 0–100
         self.position = Tuple[Union[Tuple[int], int]]  # assigned at runtime
@@ -73,7 +73,7 @@ class NPC:
         """Allow this NPC's trust to start increasing."""
         self.trust_block = False
 
-    def update_trust(self, amount: int) -> None:
+    def update_trust(self, amount: int) -> int:
         """
         Update NPC's trust bar. Positive amount increases trust, negative amount decreases it.
         Parameters:
@@ -85,18 +85,24 @@ class NPC:
 
         # Clamp amount to [-10, 10]
         clamped_amount = max(min(amount, 25), -25)
+        if clamped_amount < 0:
+            change_amount = self.trust.decrease(abs(clamped_amount))
+        else:
+            change_amount = self.trust.increase(clamped_amount)
+        return change_amount
 
-        self.trust.increase(clamped_amount)
-
-    def update_anger(self, amount: int) -> None:
+    def update_anger(self, amount: int) -> int:
         """
         Update NPC's anger bar. Positive amount increases anger, negative amount decreases it.
         Parameters:
             amount (int): Amount to change anger by (can be positive or negative)
         """
         clamped_amount = max(min(amount, 25), -25)
-
-        self.anger.increase(clamped_amount)
+        if clamped_amount < 0:
+            change_amount = self.anger.decrease(abs(clamped_amount))
+        else:
+            change_amount = self.anger.increase(clamped_amount)
+        return change_amount
 
     # def update_bars(self, bar_name: BarName, change: int) -> None:
     #     """

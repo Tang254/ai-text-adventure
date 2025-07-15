@@ -64,7 +64,7 @@ These suggestions must remain grounded in-world (no UI, no game logic) and feel 
 ### 3. 🎮 Narrate the Player’s Action and Outcome
 
 - Integrate the outcome of the player’s last action into the scene.
-- Seamlessly narrate what the player did and what changed in the environment, mood, or sensory experience as a result.
+- Narrate what the player did and what changed in the environment, mood, or sensory experience as a result.
 
 ---
 

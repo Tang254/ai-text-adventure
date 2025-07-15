@@ -93,7 +93,7 @@ class Agent:
             if operator_reply.function_call:
                 print("Function call detected:",
                       operator_reply.function_call.name)
-                function_response = self.fn_handler.handle(operator_reply)
+                function_response = "[ACTION]\n" + self.fn_handler.handle(operator_reply)
 
                 function_response_msg = ChatMessage(
                     role=f"function",  # call: {reply_msg.function_call.name}",
@@ -109,10 +109,10 @@ class Agent:
                 role="system", content=self.persona.system_prompt))
 
             # b) context for narrator
-            if self.context.long_term_summary:
-                messages.append(ChatMessage(
-                    role="system", content=f"SUMMARY: {self.context.long_term_summary}"))
-            messages.extend(self.context.get_recent())
+            # if self.context.long_term_summary:
+            #     messages.append(ChatMessage(
+            #         role="system", content=f"SUMMARY: {self.context.long_term_summary}"))
+            # messages.extend(self.context.get_recent())
 
             # c) query for narrator
             narrator_msg = ChatMessage(
@@ -124,10 +124,10 @@ class Agent:
                 messages)
 
             # d) extend context of narrator
-            self.context.add_message(ChatMessage(
-                role="user", content=f" player_input:\n {player_input}\n command_outcome:\n {function_response}"))
+            # self.context.add_message(ChatMessage(
+            #     role="user", content=f" player_input:\n {player_input}\n command_outcome:\n {function_response}"))
 
-            self.context.add_message(narrator_reply)
+            # self.context.add_message(narrator_reply)
             return narrator_reply
 
         else:
