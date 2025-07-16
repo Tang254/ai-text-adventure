@@ -695,6 +695,7 @@ class EndingAgent:
         player: Player = None
     ) -> str:
         
+
         title = ending.get("title", "").strip()
         description = ending.get("description", "").strip()
         tags = tags or []
@@ -739,7 +740,15 @@ class EndingAgent:
             ChatMessage(role="user", content=user_prompt)
         ]
 
+        ## incease max tokens
+        self.client.set_max_tokens(1500)
+
+
         response = self.client.send(messages)
+
+        ## revert max tokens
+        self.client.set_max_tokens()
+        
         return response.content
 
 

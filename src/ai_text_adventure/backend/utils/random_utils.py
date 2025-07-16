@@ -328,7 +328,8 @@ def visualize_player_bars(player):
         "POISONED": "⚕️",
         "LOSING_SANITY": "🕯️",
         "INSANE": "🌀",
-        "DEAD": "🪦"
+        "DEAD": "🪦",
+        "IMPRISONED": "⛓️"
     }
     # Collect active statuses (except HEALTHY if others are present)
     active_statuses = [key for key in player.status]

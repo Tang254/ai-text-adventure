@@ -21,7 +21,7 @@ class Player:
         self.position = position
         self.direction = [-1, 0]
         self.status: Dict[Literal["POISONED",
-                                  "LOSING_SANITY", "INSANE"], int] = {"HEALTHY": 0}
+                                  "LOSING_SANITY", "INSANE", "IMPRISONED"], int] = {"HEALTHY": 0}
 
     @classmethod
     def init_at_position(cls, position: Tuple[Union[Tuple[int], int]]) -> 'Player':
@@ -45,6 +45,15 @@ class Player:
             return "Player is suffering from different poisons."
         self.status["POISONED"] = poison_dot
         return "Player is now poisoned."
+
+    def apply_imprisoned_status(self) -> None:
+        """
+        Apply imprisoned effect to the player.
+        """
+        if self.status.get("IMPRISONED", None):
+            return "Player is already imprisoned."
+        self.status["IMPRISONED"] = 0
+        return "Player is now imprisoned."
 
     def remove_poisoned_status(self) -> None:
         """
@@ -99,6 +108,12 @@ class Player:
         Check if player is insane.
         """
         return "INSANE" in self.status
+    
+    def is_imprisoned(self) -> bool:
+        """
+        Check if player is imprisoned.
+        """
+        return "IMPRISONED" in self.status
 
     def update_bars(self) -> None:
         """

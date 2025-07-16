@@ -46,6 +46,12 @@ class ChatClient:
         self.client = AzureOpenAI(api_version="2024-12-01-preview", azure_deployment=os.getenv("AZURE_OPENAI_DEPLOYMENT_NAME"),
                                   azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"), api_key=os.getenv("AZURE_OPENAI_API_KEY"))
 
+    def set_max_tokens(self, max_tokens: int = 512) -> None:
+        """
+        Set the maximum number of tokens for the response.
+        """
+        self.max_tokens = max_tokens
+        
     def send(self, messages: List[ChatMessage], functions: Optional[List[Dict]] = None, response_format: Optional[Dict] = None) -> ChatMessage:
         """
         Send the chat history (and optional function definitions) to Azure OpenAI,

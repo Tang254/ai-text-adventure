@@ -69,6 +69,8 @@ class GameEngine:
         # temp last response for re-fetching
         self.last_response = None
 
+        self.game_finished = False
+
 
     ### Initialization ###
 
@@ -99,7 +101,7 @@ class GameEngine:
 
             engine.register_game_functions()
             engine.register_npc_functions()
-            #engine.place_player(dialogue.find_agent("npc_annVire").persona.npc.position)
+            engine.place_player(dialogue.find_agent("npc_drEliasVire").persona.npc.position)
 
 
             return engine
@@ -830,6 +832,7 @@ class GameEngine:
 
         profiles = {"Player": None, "NPC": None}
         try:
+            ### ENV BLOCK ###
             if  not self.in_dialogue["npc_id"] and not self.get_event("descend_into_insanity").triggered:
                 print("NOT IN DIALOGUE", self.in_dialogue["npc_id"])
                 response = self.process_navigation_input(
@@ -837,9 +840,17 @@ class GameEngine:
                 self.state.current_map_render = visualize_map_blocks(
                     self.state.map, self.state.player.position, self.state.map.visited)
                 self.collect_tags("ENVIRONMENT")
-
+            
+            ### LONG TERM ENDING ###
             elif self.state.player.is_dead():
                 response = self.state.endings["health_zero"]["description"]
+                profiles["Player"] = self.get_updated_player_viz()
+                profiles["NPC"] = None
+                self.last_response = response, "Narrator", profiles, self.state.current_map_render, True
+                return response, "Narrator", profiles, self.state.current_map_render, True
+            
+            elif self.state.player.is_imprisoned():
+                response = self.state.endings["doctor_anger_100"]["description"]
                 profiles["Player"] = self.get_updated_player_viz()
                 profiles["NPC"] = None
                 self.last_response = response, "Narrator", profiles, self.state.current_map_render, True
@@ -854,8 +865,9 @@ class GameEngine:
             
             elif self.get_event("descend_into_insanity").triggered:
                 response = self.get_event("descend_into_insanity").description
+            ### LONG TERM ENDING ###
 
-            ## Special case: last elevator entered -> ending
+            ### GAME END THROUGH ELEVATOR ###
             if self.get_event("last_elevator_entered").triggered:
                 ending = self.state.endings.get("last_elevator_entered", None)
                 if ending:
@@ -873,8 +885,10 @@ class GameEngine:
 
                 self.last_response = response, "Narrator", profiles, None, True
                 return response, "Narrator", profiles, None, True
-            
+            ### GAME END THROUGH ELEVATOR ###
 
+
+            ### DIALOGUE BLOCK ###
             if self.in_dialogue["npc_id"] and not self.get_event("descend_into_insanity").triggered:
                 
                 temp_in_dialogue = self.in_dialogue["npc_id"] ## secure the state in case of exit dialogue
@@ -925,33 +939,46 @@ class GameEngine:
                 self.collect_tags("NPC", temp_in_dialogue)
 
 
+
+            ### IN TURN CHECK FOR ENDINGS ###
+            
             step_result = self.game_step(input_str)
 
             print("STEP RESULT", step_result)
 
             if self.state.player.is_dead():
+                self.game_finished = True
                 ending = self.state.endings.get("health_zero")
                 if ending:
                     response = self.state.endings["health_zero"]["description"]
 
+            elif self.state.player.is_imprisoned():
+                self.game_finished = True
+                ending = self.state.endings.get("doctor_anger_100")
+                print(1, True)
+                if ending:
+                    print(2, True)
+                    response = self.state.endings["doctor_anger_100"]["description"]
+
             elif self.state.player.sanity_bar.current <= 0:
+                self.game_finished = True
                 ending = self.state.endings.get("sanity_zero")
                 if ending:
                     response = self.state.endings["sanity_zero"]["description"]
 
+            ### IN TURN CHECK FOR ENDINGS ###
             elif step_result != "":
                 response = self.env_agent.describe( response, step_result) if not self.get_event("descend_into_insanity").triggered else self.env_agent.describe(response, step_result, False)
            
-            profiles["Player"] = self.get_updated_player_viz()
 
+           ### OUTPUT PARAMETERS ENDINGS ###
+            profiles["Player"] = self.get_updated_player_viz()
             role = "Narrator" if not self.in_dialogue["npc_id"] else self.in_dialogue["npc_id"]
             
-
-            
+            ### STATE MANAGEMENT ###
             self.update_chat_history(response, role, profiles, self.state.current_map_render)
-
-            self.last_response = response, role, profiles, self.state.current_map_render, False
-            return response, role, profiles, self.state.current_map_render, False
+            self.last_response = response, role, profiles, self.state.current_map_render, self.game_finished 
+            return response, role, profiles, self.state.current_map_render, self.game_finished 
 
         except Exception as e:
             error_message = f"CRITICAL. Exception in backend detected: {e}"
@@ -1213,27 +1240,29 @@ class GameEngine:
         if player.is_dead():
             ending = self.state.endings.get("health_zero")
             if ending:
-                generated_epilogque = self.ending_agent.generate_epilogue(ending, self.tag_agent.current_tags, self.state.player)
-                self.state.endings["health_zero"]["description"] = generated_epilogque
-                return generated_epilogque
+                generated_epilogue = self.ending_agent.generate_epilogue(ending, self.tag_agent.current_tags, self.state.player)
+                self.state.endings["health_zero"]["description"] = generated_epilogue
+                return generated_epilogue
             return ("Your health has dropped to 0. You have died.\n")
         
         if player.sanity_bar.current <= 0:
             ending = self.state.endings.get("sanity_zero")
             if ending:
-                generated_epilogque = self.ending_agent.generate_epilogue(ending, self.tag_agent.current_tags, self.state.player)
-                self.state.endings["sanity_zero"]["description"] = generated_epilogque
-                return generated_epilogque
+                generated_epilogue = self.ending_agent.generate_epilogue(ending, self.tag_agent.current_tags, self.state.player)
+                self.state.endings["sanity_zero"]["description"] = generated_epilogue
+                return generated_epilogue
             return ("Your sanity has dropped to 0.\n")
 
         # Doctor anger ending (only on floor 3)
         if self.state.player.position[1] == 3:
             doctor = next((npc for npc in self.state.map.npcs if npc.id == "npc_drEliasVire"), None)
             if doctor and getattr(doctor, 'anger', None) and doctor.anger.current == 100:
+                self.state.player.apply_imprisoned_status()
                 ending = self.state.endings.get("doctor_anger_100")
                 if ending:
-                    return self.ending_agent.generate_epilogue(ending, self.tag_agent.current_tags, self.state.player)
-                return "Dr. Vire's anger has reached its peak. You are imprisoned as his patient."
+                    generated_epilogue = self.ending_agent.generate_epilogue(ending, self.tag_agent.current_tags, self.state.player)
+                    self.state.endings["doctor_anger_100"]["description"] = generated_epilogue
+                return generated_epilogue
 
         # --- Sanity Puzzle ---
         sanity_puzzle = self.state.puzzles.get("sanity_limit")
