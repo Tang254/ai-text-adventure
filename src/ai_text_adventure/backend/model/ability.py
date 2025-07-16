@@ -27,7 +27,7 @@ class Healing(Ability):
     def logic(self) -> Callable:
         # update: direct effect on bar
         def heal(player: Player) -> None:
-            player.health_bar.increase(self.heal_power)
+            return player.health_bar.increase(self.heal_power)
         return heal
 
 
@@ -44,33 +44,17 @@ class Poison(Ability):
         return poison
 
 
-class FacilityControl(Ability):
-    def __init__(self, name: str, description: str, unlockable_ids: List[str]):
-        super().__init__(name, description)
-        self.unlockable_ids = unlockable_ids
-
-    @property
-    def logic(self) -> Callable:
-        def control(id_to_unlock: str) -> int:
-            pass
-        return control
 
 
 class Attack(Ability):
     def __init__(self, name: str, description: str, attack_power: int):
         super().__init__(name, description)
         self.attack_power = attack_power
-
+    
+    @property
     def logic(self) -> Callable:
         def attack(player: Player) -> int:
-            player.health_bar.decrease(self.attack_power)
+            return player.health_bar.decrease(self.attack_power)
         return attack
 
 
-class Mimic(Ability):
-    def logic(self) -> Callable:
-        def mimic(new_appearance: str) -> str:
-            # TODO: Implement the logic to change the NPC's appearance
-            # using llm maybe ?
-            return new_appearance
-        return mimic

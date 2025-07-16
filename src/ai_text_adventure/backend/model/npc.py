@@ -40,7 +40,7 @@ class NPC:
         self.is_narrator = is_narrator
         self.trust_block = False
 
-    def return_npc_info(self, player_message: str, context: List[str]) -> str:
+    def return_npc_info(self) -> str:
         """
         This method prepares NPC information to be used by the LLM for generating responses.
         It returns a string containing relevant NPC data that will help the LLM understand
@@ -59,15 +59,27 @@ class NPC:
             "description": self.description,
             "background": self.background,
             "knowledge": self.knowledge,
-            "traits": [trait.trait.name.lower() for trait in self.character_traits],
+            "traits": [trait.name.lower() for trait in self.character_traits],
+            "abilities": [ability.name for ability in self.abilities],
             "trust_level": self.trust.current,
             "anger_level": self.anger.current,
             "is_key_npc": self.is_key_npc
         }
+        
 
         # The LLM call will be implemented in the backend.ai module
         # This method just prepares the NPC information
         return str(npc_info)
+    
+    def get_abilities(self)-> str:
+        """
+        Returns a string representation of the NPC's abilities.
+        """
+        if not self.abilities:
+            return "This NPC has no abilities."
+        
+        abilities_str = ", ".join([f"{ability.name}: {ability.description}" for ability in self.abilities])
+        return f"Abilities: {abilities_str}"
 
     def unblock_trust(self):
         """Allow this NPC's trust to start increasing."""
@@ -169,15 +181,40 @@ class NPC:
         """
         Parse a list of NPC dicts into NPC objects.
         """
-        from backend.model.ability import Ability
+        from backend.model.ability import Ability, Attack, Healing, Poison
         from backend.model.traits import CharacterTrait
 
         npcs = []
         for npc_data in npc_dicts:
             if npc_data.get("floor") != floor:
                 continue
-            abilities = [Ability(a["name"], a["description"])
-                         for a in npc_data.get("abilities", [])]
+            abilities_dicts = npc_data.get("abilities", [])
+            abilities = []
+            for i, ability in enumerate(abilities_dicts):
+                if ability["name"] == "Attack":
+                    abilities.append(Attack(
+                        name=ability["name"],
+                        description=ability["description"],
+                        attack_power=ability.get("power", 10)
+                    ))
+                elif ability["name"] == "Heal":
+                    abilities.append(Healing(
+                        name=ability["name"],
+                        description=ability["description"],
+                        heal_power=ability.get("power", 10)
+                    ))
+                elif ability["name"] == "Poison":
+                    abilities.append(Poison(
+                        name=ability["name"],
+                        description=ability["description"],
+                        dot=ability.get("power", 1)
+                    ))
+                else:
+                    abilities.append(Ability(
+                        name=ability["name"],
+                        description=ability["description"]
+                    ))
+                print("TEST", npc_data["id"], abilities[i].__class__.__name__)
             npc = NPC(
                 id=npc_data["id"],
                 description=npc_data.get("description", ""),

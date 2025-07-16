@@ -93,7 +93,7 @@ class Agent:
             if operator_reply.function_call:
                 print("Function call detected:",
                       operator_reply.function_call.name)
-                function_response = "[ACTION]\n" + self.fn_handler.handle(operator_reply)
+                function_response = self.fn_handler.handle(operator_reply)
 
                 function_response_msg = ChatMessage(
                     role=f"function",  # call: {reply_msg.function_call.name}",
@@ -145,9 +145,8 @@ class Agent:
 
             # c) the new user message
             user_msg = ChatMessage(
-                role="user", content=self.persona.query_prompt.format(input=player_input, npc_alignment=self.get_npc_alignment(), npc_id=self.persona.npc_id, npc_inventory=str(self.persona.npc.inventory)))
+                role="user", content=self.persona.query_prompt.format(input=player_input, npc_alignment=self.get_npc_alignment(), npc_id=self.persona.npc_id, npc_inventory=str(self.persona.npc.inventory),npc_abilities = self.persona.npc.get_abilities()))
             messages.append(user_msg)
-
             # d) extend context of NPC
             self.context.add_message(ChatMessage(
                 role="user", content="player_input:\n" + player_input))
@@ -169,12 +168,11 @@ class Agent:
             if reply_msg.function_call:
                 print("Function call detected:", reply_msg.function_call.name)
 
-                function_response = self.fn_handler.handle(reply_msg)
+                function_response = "[ACTION]\n" + self.fn_handler.handle(reply_msg)
 
                 function_response_msg = ChatMessage(
-                    role=f"function",  # call: {reply_msg.function_call.name}",
+                    role=f"assistant",  # call: {reply_msg.function_call.name}",
                     content=function_response,
-                    name=reply_msg.function_call.name
                 )
 
                 # Update context and messages
@@ -709,8 +707,11 @@ class EndingAgent:
                 f"Seed line: \"{description}\"\n\n"
                 f"Tags: [{tags_str}]\n"
                 f"Player final status: {status_str}\n\n"
-                f"Create a complete epilogue based on all this. Infer the tone, resolution, and psychological weight. "
-                f"Decide if Echo has a final line, and how their physical/sanity condition affects perception of reality."
+                f"Write a complete and outcome-focused epilogue that finalizes the player’s journey. "
+                f"Ensure the ending reflects the consequences of their choices, their final physical and psychological condition, "
+                f"and the symbolic meaning of the tags. Anchor the tone in the player's perception of reality as shaped by their state. "
+                f"Resolve narrative tension fully — do not leave the outcome open-ended. "
+                f"If it fits, include a final line from Echo that frames the ending with insight or ambiguity."
             )
         elif title in {"Imprisoned", "Insanity", "Death"}:
             user_prompt = (

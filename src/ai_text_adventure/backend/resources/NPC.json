@@ -10,8 +10,10 @@
       "abilities": [
         {
           "name": "Attack",
-          "description": "Though weak, Ann can lash out unexpectedly if frightened or cornered."
+          "description": "Without a sound, she raises one hand. The shadows around her fingertips curl like smoke — then suddenly unravel into invisible vines that lash through the air. Each thorned strand slips through space itself, ignoring distance or direction, piercing the player's mind with pain wrapped in memory. You don't see blood… just feel something important tear.",
+          "power": 20
         }
+
       ],
       "inventory": ["mimi_dairies_p3"]
     },
@@ -24,11 +26,13 @@
       "abilities": [
         {
           "name": "Heal",
-          "description": "If Dr. Vire begins to trust the player—typically after multiple peaceful interactions or key item exchanges—he may administer medical treatment, restoring the player's health."
+          "description": "Dr.Vire forces a pill down your throat and grins, it appears an experimental drug of some kind.",
+          "power": 25
         },
         {
           "name": "Poison",
-          "description": "Should the player provoke Dr. Vire—by threatening him, betraying his trust, or interfering with his work—he may retaliate by lacing your environment or items with a slow-acting toxin, causing sanity loss."
+          "description": "The doctor attacks you with a weird purple looking needle. You feel your head spinning, it appears to be a neuro toxin of somekind.",
+          "power": 1
         },
         {
           "name": "Restrain",
@@ -48,7 +52,13 @@
         {
           "name": "Facility Control",
           "description": "Can directly control all electronic systems on Floor 1, including doors, lights, surveillance, and communications. Will cite 'protocol violations' when helping the player, to maintain the appearance of following programming."
+        },
+        {
+          "name": "Poison",
+          "description": "A soft click echoes from somewhere above. Then, a low hiss — steady, deliberate. The air thickens. No visible cloud, but the scent is sharp and wrong, like metal and wilted flowers. Vents open with a sigh, and the temperature drops by a single, noticeable degree. Something unseen begins to spread. Quiet. Patient. Inevitable.",
+          "power": 10
         }
+
       ],
       "inventory": ["cell_door_control", "elevator_activation_code"]
     }
@@ -72,11 +82,13 @@
       "possible_abilities": [
         {
           "name": "Attack",
-          "description": "Can attack the player when provoked."
+          "description": "Can attack the player when provoked.",
+          "power": 10
         },
         {
           "name": "Heal",
-          "description": "Can heal the player when gained trust."
+          "description": "Can heal the player when gained trust.",
+          "power": 10
         }
       ],
       "possible_inventory": [
@@ -115,11 +127,18 @@
       "possible_abilities": [
         {
           "name": "Attack",
-          "description": "Can attack the player when provoked."
+          "description": "Can attack the player when provoked.",
+          "power": 15
         },
         {
           "name": "Heal",
-          "description": "Can heal the player when gained trust."
+          "description": "Can heal the player when gained trust.",
+          "power": 10
+        },
+        {
+          "name": "Poison",
+          "description": "Can heal the player when gained trust.",
+          "power": 1
         }
       ],
       "possible_inventory": [
@@ -148,11 +167,13 @@
       "possible_abilities": [
         {
           "name": "Attack",
-          "description": "Can attack the player when provoked."
+          "description": "Can attack the player when provoked.",
+          "power": 20
         },
         {
           "name": "Heal",
-          "description": "Can heal the player when gained trust."
+          "description": "Can heal the player when gained trust.",
+          "power":30
         }
       ],
       "possible_inventory": [

@@ -19,6 +19,8 @@ Your Task:
 ## NPC INVENTORY
 {npc_inventory}
 
+## NPC ABILITIES
+{npc_abilities}
 
 ## NPC Alignment
 {npc_alignment}
@@ -43,5 +45,5 @@ Your Task:
 - If the player's input contains ANY farewell or exit phrase (e.g., "goodbye", "bye", "I must go", "I leave the conversation", "thanks, see you later", "farewell", "good night", "I'm done", "that's all", or walking away), you MUST immediately call the function `exit_dialogue` using the function calling mechanism. Do NOT write "exit_dialogue()" as text.**
 - If the player's input requests or triggers the transfer of an item from the NPC to the player, you MUST call the function `give_item_to_player` using the function calling mechanism, with `item_id` as explicit, valid arguments. Do NOT write `give_item_to_player(item_id)` as text. If either argument is missing or unknown, describe the hesitation or failure, but do NOT perform the action.**
 - If the player's input requests or implies a need for healing (e.g., the player asks for healing, mentions being hurt, requests help, or otherwise indicates they want to be healed), you MUST call the function `heal_player` using the function calling mechanism. Do NOT write `heal_player()` as text.
-- If the player's input is hostile, aggressive, or rude toward the NPC (e.g., insults, threats, attacks, or otherwise provokes the NPC), or if the player explicitly asks to be attacked or poisoned, you MUST call the function `attack_player` or `poison_player` (as appropriate) using the function calling mechanism. Do NOT write `attack_player()` or `poison_player()` as text.
 - If the player's input requests or implies opening the cell door (e.g., "open the cell door", "let me out", "unlock the door", "can you open the cell", "please free me", "release me from the cell"), you MUST call the function `open_cell_door` using the function calling mechanism. Do NOT write `open_cell_door()` as text.
+- If the player's input is hostile, aggressive, or rude toward the NPC (e.g., insults, threats, attacks, or otherwise provokes the NPC), or if the player explicitly asks to be attacked or poisoned, you MUST respond by using the appropriate function via the function calling mechanism.

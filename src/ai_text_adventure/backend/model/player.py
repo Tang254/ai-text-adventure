@@ -41,7 +41,8 @@ class Player:
         Apply poison effect to the player.
         """
         if self.status.get("POISONED", None):
-            return "Player is already poisoned."
+            self.status["POISONED"] += poison_dot
+            return "Player is suffering from different poisons."
         self.status["POISONED"] = poison_dot
         return "Player is now poisoned."
 

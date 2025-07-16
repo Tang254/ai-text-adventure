@@ -178,7 +178,7 @@ class GameMap:
     def get_rooms_at_floor(self, floor_number: int, locked: bool = None) -> List[Room]:
         from backend.model.room import Room
 
-        return [room for rooms in self.floors[floor_number-1].floor_grid for room in rooms if isinstance(room, Room) and (room.door.locked == locked or locked == False)]
+        return [room for rooms in self.floors[floor_number-1].floor_grid for room in rooms if isinstance(room, Room) and (room.door.locked == locked or locked == None)]
 
     def get_corridors_at_floor(self, floor_number: int) -> List[Corridor]:
         from backend.model.room import Corridor

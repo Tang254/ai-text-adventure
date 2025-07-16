@@ -81,7 +81,7 @@ class GameEngine:
             return engine
         else:
             state = GameState.new()
-                
+            
             fn_handler = FunctionCallHandler()
             npc_fn_handler = FunctionCallHandler()
 
@@ -96,6 +96,7 @@ class GameEngine:
 
             engine.register_game_functions()
             engine.register_npc_functions()
+            #engine.place_player(dialogue.find_agent("npc_annVire").persona.npc.position)
 
 
             return engine
@@ -197,7 +198,7 @@ class GameEngine:
         self.npc_fn_handler.register("exit_dialogue", self.exit_dialogue)
         self.npc_fn_handler.register("heal_player", self.heal_player)
         self.npc_fn_handler.register("poison_player", self.poison_player)
-        self.npc_fn_handler.register("attack_player", self.poison_player)
+        self.npc_fn_handler.register("attack_player", self.attack_player)
 
         self.npc_fn_handler.register(
             "give_item_to_player", self.give_item_to_player)
@@ -564,7 +565,7 @@ class GameEngine:
         # check if you have the doll to Ann Vire
         if npc_id == "npc_annVire":
             npc = self.dialogue.find_agent(npc_id).persona.npc
-            if not npc.inventory.has_item("doll_mimi"):
+            if not npc.inventory.has_item("doll_mimi") and False:
                 print(f"DEBUG: Ann Vire doesn't have doll_mimi, returning special message")
                 return "She looks at you with a blank stare, and asks: 'Have you seen mimi?'"
 
@@ -641,12 +642,12 @@ class GameEngine:
         npc_id = self.in_dialogue["npc_id"]
         npc = self.dialogue.find_agent(npc_id).persona.npc
         for ability in npc.abilities:
-            if isinstance(ability, Healing) and npc.trust.current >= 70:
+            if isinstance(ability, Healing) and npc.trust.current >= 60:
                 # Heal the player
                 heal = ability.logic
-                heal(self.state.player)
-                return f"The NPC gives you a weird potion that felt refreshing. You restored {ability.heal_power} HP."
-            if isinstance(ability, Healing) and npc.trust.current < 70:
+                healed_amnt = heal(self.state.player)
+                return f"{ability.description}. The NPC gives you a weird potion that felt refreshing. {healed_amnt} HP."
+            if isinstance(ability, Healing) and npc.trust.current < 60:
                 return f"NPC doesn't consider you a friend yet."
         return f"This character has no healing talent."
 
@@ -660,12 +661,12 @@ class GameEngine:
         npc_id = self.in_dialogue["npc_id"]
         npc = self.dialogue.find_agent(npc_id).persona.npc
         for ability in npc.abilities:
-            if isinstance(ability, Poison) and npc.anger.current >= 70:
+            if isinstance(ability, Poison) and npc.anger.current >= 60:
                 # Heal the player
                 poison = ability.logic
                 poison(self.state.player)
-                return f"Player is now poisoned."
-            if isinstance(ability, Poison) and npc.anger.current < 70:
+                return f"{ability.description} .Player is now poisoned."
+            if isinstance(ability, Poison) and npc.anger.current < 60:
                 return f"NPC is losing patience and gives a threatening look."
         return f"The player provoked but the character is harmless."
     
@@ -678,13 +679,14 @@ class GameEngine:
 
         npc_id = self.in_dialogue["npc_id"]
         npc = self.dialogue.find_agent(npc_id).persona.npc
+
         for ability in npc.abilities:
-            if isinstance(ability, Attack) and npc.anger.current >= 70:
+            if isinstance(ability, Attack) and npc.anger.current >= 60:
                 # Heal the player
                 attack = ability.logic
-                attack(self.state.player)
-                return f"Player is attacked."
-            if isinstance(ability, Attack) and npc.anger.current < 70:
+                damage = attack(self.state.player)
+                return f"{ability.description}. Player is attacked.  {damage} HP."
+            if isinstance(ability, Attack) and npc.anger.current < 60:
                 return f"NPC is losing patience and gives a threatening look."
         return f"The player provoked but the character is harmless."
     
@@ -716,7 +718,7 @@ class GameEngine:
         
         npc_id = self.in_dialogue["npc_id"]
         # Ensure amount is between 0 and 100
-        clipped_amount = max(10, min(amount, 20))
+        clipped_amount = max(10, min(amount, 60))
         print("Raising trust for NPC:", npc_id,
               f"by amount: {amount}->{clipped_amount} ")
         npc = self.dialogue.find_agent(npc_id).persona.npc
@@ -731,7 +733,7 @@ class GameEngine:
         
         npc_id = self.in_dialogue["npc_id"]
         # Ensure amount is between 0 and 100
-        clipped_amount = max(10, min(amount, 20))
+        clipped_amount = max(10, min(amount, 60))
         print("Decreasing trust for NPC:", npc_id,
               f"by amount: {amount}->{clipped_amount} ")
         npc = self.dialogue.find_agent(npc_id).persona.npc
@@ -761,13 +763,13 @@ class GameEngine:
         if not self.get_event("starting_cell_authorized").triggered and npc.id == "npc_echo":
             cell = self.state.map.get_cell_at_position(self.state.player.position)
             door = getattr(cell, "door", None)
-            if door and door.locked and npc.trust.current >= 70:
+            if door and door.locked and npc.trust.current >= 60:
                 # Unlock the door
                 door.unlock(self.state, external_condition = True)
                 self.get_event("starting_cell_authorized").triggered = True
                 self.in_dialogue["npc_id"] = None
                 return "You have proven... alignment. Authorization transferred."
-            elif door and door.locked and npc.trust.current < 70:
+            elif door and door.locked and npc.trust.current < 60:
                 return "You lack the profile required for command."
             elif door and not door.locked:
                 return "Researcher Lee.. you already have the authorization."
@@ -905,9 +907,10 @@ class GameEngine:
                         if change_amount != 0:
                             changes.append("Sanity {pre} by {sanity_change}".format(pre = "increased" if sanity_change > 0 else "decreased", sanity_change=change_amount))
 
-                    if changes != []:  
-                        changes_str = "\n[" + ";".join(changes)+"]"
+                    if changes:
+                        changes_str = "\n [" + ";".join(changes)+"]"
                         response += changes_str
+                        print(response)
                         print("Updated NPC anger and trust:", npc.anger.current, npc.trust.current)
 
                 profiles["NPC"] = self.get_npc_viz(temp_in_dialogue)
