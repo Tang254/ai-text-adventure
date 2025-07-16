@@ -66,6 +66,9 @@ class GameEngine:
         self.f3_password = "CZ-7219-OMEGA"
         self.f3_password_given = True
 
+        # temp last response for re-fetching
+        self.last_response = None
+
 
     ### Initialization ###
 
@@ -839,12 +842,14 @@ class GameEngine:
                 response = self.state.endings["health_zero"]["description"]
                 profiles["Player"] = self.get_updated_player_viz()
                 profiles["NPC"] = None
+                self.last_response = response, "Narrator", profiles, self.state.current_map_render, True
                 return response, "Narrator", profiles, self.state.current_map_render, True
             
             elif self.state.player.sanity_bar.current <= 0:
                 response = self.state.endings["sanity_zero"]["description"]
                 profiles["Player"] = self.get_updated_player_viz()
                 profiles["NPC"] = None
+                self.last_response = response, "Narrator", profiles, self.state.current_map_render, True
                 return response, "Narrator", profiles, self.state.current_map_render, True
             
             elif self.get_event("descend_into_insanity").triggered:
@@ -866,6 +871,7 @@ class GameEngine:
                 if update_chat_history:
                     update_chat_history(response, "Narrator", profiles, None)
 
+                self.last_response = response, "Narrator", profiles, None, True
                 return response, "Narrator", profiles, None, True
             
 
@@ -944,6 +950,7 @@ class GameEngine:
             
             self.update_chat_history(response, role, profiles, self.state.current_map_render)
 
+            self.last_response = response, role, profiles, self.state.current_map_render, False
             return response, role, profiles, self.state.current_map_render, False
 
         except Exception as e:

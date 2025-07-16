@@ -80,6 +80,28 @@ def start_engine():
     # response = engine.enter_dialogue("Idk what to put here?")
     # return {"response": response, "role_response": "NPC"}, 200
 
+@app.route("/api/fetch_last_response", methods=["POST", "GET"])
+def fetch_last_response():
+
+    last_response_found = True
+    response = role_response = profiles = map_file = game_finished = None
+
+    try:
+        if not engine: raise RuntimeError("DEAD_ENGINE")
+        if engine.last_response:
+            response, role_response, profiles, map_file, game_finished = engine.last_response
+            map_file = encode_b64(map_file) if map_file else None
+        else:
+            last_response_found = False
+    
+        return {"response": response, "profiles": profiles, "role_response": role_response, "map": map_file, "game_finished": game_finished, "found": last_response_found}, 200
+
+    except RuntimeError as e:
+        return {"error": str(e)}, 500
+    
+    except Exception as e:
+        print(e)
+        return { "error": str(e)}, 500
 
 @app.route("/api/interact/<prompt>", methods=["POST", "GET"])
 def interact(prompt: str):
@@ -87,11 +109,15 @@ def interact(prompt: str):
     Interact with the game engine using a prompt.
     """
     try:
+        if not engine: raise RuntimeError("DEAD_ENGINE")
         response, role_response, profiles, map_file, game_finished = engine.process_input(prompt)
         map_file = encode_b64(map_file) if map_file else None
         return {"response": response, "profiles": profiles, "role_response": role_response, "map": map_file, "game_finished": game_finished}, 200
 
+    except RuntimeError as e:
+        return {"error": str(e)}, 500
     except Exception as e:
+        print(e)
         return { "error": str(e)}, 500
 
 
@@ -109,7 +135,7 @@ def save_game():
 
 def main():
 
-    app.run(debug=True)
+    app.run(debug=True, use_reloader = False)
 
 
 if __name__ == "__main__":

@@ -62,8 +62,8 @@ def show_message_center(message):
                     left: 50%;
                     transform: translate(-50%, -50%);
                     z-index: 9999;
-                    font-size: 1em;
-                    color: white;
+                    font-size: 2em;
+                    color: #6a0dad;
                     background-color: rgba(0, 0, 0, 0.7);
                     padding: 20px 40px;
                     border-radius: 10px;
@@ -87,13 +87,13 @@ st.session_state.setdefault("engine_started", False)
 st.session_state.setdefault("show_history", False)
 st.session_state.setdefault("latest_map", None)
 
+
+# Initialize session state"
+
 if st.session_state.get("clear_text", False):
     st.session_state.user_input = ""
     st.session_state.clear_text = False
 
-
-
-# Initialize session state
 if "game_started" not in st.session_state:
     st.session_state.game_started = False
 
@@ -119,6 +119,8 @@ if "enter_game" not in st.session_state:
 
 if "game_finished" not in st.session_state:
     st.session_state.game_finished = False
+
+
 
 def show_online_status(status):
      # 🟢 Engine status in sidebar
@@ -186,7 +188,6 @@ if not st.session_state.game_started and not st.session_state.game_loaded:
                     resp.raise_for_status()
                     save_files = resp.json().get("response", [])
                 except Exception as e:
-                    print(e)
                     save_files = []
                     st.warning("Could not fetch save files.")
 
@@ -530,16 +531,17 @@ else:
 
 if not st.session_state.game_finished:
     # User input area
+    
+    
     text_input = st.text_area(
         " ", height=70, key="user_input", label_visibility="collapsed")
+
     # add_space()
 
     # Handle user submission
     if st.button(st.session_state["query_button_label"], key="hidden-button", type="primary"):
         # Input
         text = st.session_state.user_input.strip()
-
-        st.session_state.clear_text = True
 
         if text:
             # 3a) Nachricht speichern
@@ -558,9 +560,63 @@ if not st.session_state.game_finished:
                 st.session_state.latest_map = data["map"]
                 st.session_state.chat.append(
                     (data["role_response"], data["profiles"], data["response"]))
+                
+                st.session_state.clear_text = True
+
             except Exception:
-                show_message_center("👁 Reality flickered. Try again ")
-                time.sleep(2)
+                attempts = 1
+                while True:
+                    
+                    try:
+                        api_url = "http://127.0.0.1:5000/api/fetch_last_response"
+                        resp = requests.get(api_url)
+
+                        ### block for dealing with dead engine
+                        try:
+                            data = resp.json() 
+                            if "error" in data:
+                                if data["error"] == "DEAD_ENGINE":
+                                    show_message_center("Engine is Dead. Please restart the game.")
+                                    st.session_state.chat.pop()
+                                    time.sleep(2)
+                                    st.stop()
+                                    
+                        except Exception as e:
+                            show_message_center("Backend Error: Could not fetch response.")
+                            time.sleep(2)
+                        ####
+
+                        resp.raise_for_status()
+                        data = resp.json()            
+
+                        if data["found"]:
+                            map_data = data["map"]
+                            role = data["role_response"].strip()
+                            response = data["response"].strip()
+                            st.session_state.game_finished = data.get("game_finished", False)
+                            st.session_state.latest_map = data["map"]
+                            st.session_state.chat.append(
+                                (data["role_response"], data["profiles"], data["response"]))
+                            
+                            st.session_state.clear_text = True
+
+                        else:
+                            st.session_state.chat.pop()
+
+
+                    except Exception as e:
+
+                        with st.spinner(f"Retrying {attempts}/3"):
+                            attempts += 1
+                            if attempts > 3:
+                                show_message_center("Failed to fetch response. Try again.")
+                                st.session_state.chat.pop()
+                                time.sleep(2)
+                                break
+                            time.sleep(3)
+                                
+                
+                
 
 
         st.rerun()
