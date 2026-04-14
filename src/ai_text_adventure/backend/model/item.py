@@ -14,7 +14,7 @@ def load_items(filename: str) -> None:
     Lädt Item-Definitionen aus JSON-Datei
     """
     abs_path = Path(__file__).parent.parent / "resources" / filename
-    with open(abs_path) as f:
+    with open(abs_path, "r", encoding="utf-8") as f:
         raw_items = json.load(f)
 
     global items

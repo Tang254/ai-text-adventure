@@ -186,7 +186,7 @@
           "leads_to": ["c_12_2", "e_31_1", "d4_2"]
         }
       ],
-      "side_npc_count": 0
+      "side_npc_count": 2
     },
     {
       "level": 3,
@@ -246,7 +246,7 @@
           "leads_to": ["c_32_3", "d2_3"]
         }
       ],
-      "side_npc_count": 0
+      "side_npc_count": 2
     }
   ],
   "elevators": [

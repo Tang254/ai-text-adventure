@@ -223,8 +223,9 @@ class TrustEvaluator:
                                     ** score > 0 indicates Offense and 0 indicates Neutrality **
 
                                 Important:
-                                - Do not infer positive alignment from vague or generic questions. Neutral or surface-level messages (e.g., “Who are you?”) should receive a score close to 0 unless the character has a specific reason to interpret them differently.
-                                - Evaluate all responses strictly from the character's point of view, based on their description, traits, background and current trust/anger levels.
+                                - Focus ONLY on the player's input message, not on the conversation context or NPC responses.
+                                - Do not infer positive alignment from vague or generic questions. Neutral or surface-level messages (e.g., "Who are you?") should receive a score close to 0 unless the character has a specific reason to interpret them differently.
+                                - Evaluate the message strictly from the character's point of view, based on their description, traits, background and current trust/anger levels.
                                 - The Game is running on EASY Mode
                                 """
 
@@ -234,15 +235,15 @@ class TrustEvaluator:
         self,
         npc_info: Dict,
         player_input: str,
-        npc_response: str
+        npc_response: str = None
     ) -> Tuple[int, int]:
         """
-        Evaluate a conversation exchange and return trust/anger adjustments.
+        Evaluate the player's input and return trust/anger adjustments.
 
         Args:
             npc_info: Dictionary containing NPC's description, traits, background, and current trust/anger
             player_input: The player's message
-            npc_response: The NPC's response
+            npc_response: The NPC's response (optional, not used in evaluation)
 
         Returns:
             Tuple of(trust_change, anger_change) integers
@@ -261,15 +262,14 @@ class TrustEvaluator:
             NPC Specific Instructions:
             {instructions_str}
 
+            Player Input to Evaluate:
+            "{player_input}"
 
-            Interaction Transcript:
-            Player: {player_input}
-            NPC: {npc_response}
-
-            You are evaluating the impact of this interaction on the NPC's emotions and perception of the player.
+            You are evaluating how this player's message affects the NPC's emotions and perception of the player.
+            Focus ONLY on the player's input - how would this specific message be received by the NPC?
             Use the definitions below when assigning scores:
 
-            - **alignment_score** (-5 to 5): Measures how well the player's values and behavior align with the NPC's personality, background, and traits.
+            - **alignment_score** (-5 to 5): Measures how well the player's message aligns with the NPC's personality, background, and traits.
             - +5 = Deep alignment or ideological support
             -  0 = Neutral or ambiguous behavior
             - -5 = Strong ideological clash or betrayal

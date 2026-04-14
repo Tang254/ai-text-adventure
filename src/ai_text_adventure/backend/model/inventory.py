@@ -15,7 +15,7 @@ def load_combinations(filename):
     Maps a sorted tuple of ingredient IDs to the resulting item ID.
     """
     abs_path = Path(__file__).parent.parent / "resources" / filename
-    with open(abs_path) as f:
+    with open(abs_path, "r", encoding="utf-8") as f:
         return {
             # Use sorted tuple of ingredients as key
             tuple(sorted(entry["ingredients"])): entry["result"]

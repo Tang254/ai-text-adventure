@@ -162,7 +162,7 @@
           "items": []
         }
       ],
-      "side_npc_count": 0
+      "side_npc_count": 2
     },
     {
       "level": 3,
@@ -238,7 +238,7 @@
           "items": []
         }
       ],
-      "side_npc_count": 0
+      "side_npc_count": 2
     }
   ],
   "elevators": [
